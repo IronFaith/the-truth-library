@@ -10,6 +10,8 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from engraving import landscape
+import guide
+import visits
 
 out = Path('_site')
 if out.exists():
@@ -43,10 +45,13 @@ studies = {
 }
 
 
-def verse(m):
-    ref = m[1]
+def passage_url(ref):
     version = 'NABRE' if 'Maccabees' in ref else 'ESV'
-    return f'[{ref}](https://www.biblegateway.com/passage/?search={quote(ref)}&version={version})'
+    return f'https://www.biblegateway.com/passage/?search={quote(ref)}&version={version}'
+
+
+def verse(m):
+    return f'[{m[1]}]({passage_url(m[1])})'
 
 
 def source_type(url):
@@ -104,13 +109,15 @@ for block in re.split(r'^# ', read('debates.md'), flags=re.M)[1:]:
     article(slug, category, title, text)
 
 debates = list(pages)
-article('traditions', 'Compare churches', '', read('traditions.md'))
+profile_text, teaching_text = read('traditions.md'), read('teachings.md')
+article('traditions', 'Church guide', 'Church guide', profile_text + '\n\n' + teaching_text,
+        'Check a teaching in one church or compare it across six traditions, with sources.')
 article('method', 'Method', '', read('method.md'))
 for slug, (kind, summary) in studies.items():
     article(slug, kind, '', read('studies/' + slug + '.md'), summary)
 
-nav = {'index': 'Debates', 'traditions': 'Compare churches', 'studies': 'Studies',
-       'sources': 'Sources', 'method': 'Method'}
+nav = {'index': 'Start here', 'traditions': 'Church guide', 'topics': 'Topics',
+       'studies': 'Studies', 'sources': 'Sources'}
 glass = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>'
 brand = '<a class="brand" href="index.html"><img src="book.svg" width="40" height="40" alt="">The Truth</a>'
 
@@ -118,7 +125,7 @@ brand = '<a class="brand" href="index.html"><img src="book.svg" width="40" heigh
 def shell(slug, title, active, content, desc):
     links = ''.join(f'<a href="{s}.html" ' + ('aria-current="page"' if active == s else '') +
                     f'>{label}</a>' for s, label in nav.items())
-    search = '' if slug in ('index', 'sources') else f'<a href="index.html#q" aria-label="Search library">{glass}</a>'
+    search = '' if slug in ('topics', 'sources') else f'<a href="topics.html#q" aria-label="Search library">{glass}</a>'
     write(slug + '.html', f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · The Truth</title><meta name="description" content="{esc(desc)}">
@@ -127,8 +134,8 @@ def shell(slug, title, active, content, desc):
 <body id="top"><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap">{brand}<nav aria-label="Library">{links}</nav>{search}</div></header>
 <main class="wrap" id="main">{content}</main>
-<footer><div class="wrap"><a href="#top">Back to top ↑</a><a href="method.html">Research method</a>
-<a href="https://github.com/IronFaith/the-truth-library">GitHub ↗</a></div></footer></body></html>''')
+<footer><div class="wrap"><a href="#top">Back to top</a><a href="method.html">Research method</a>
+<a href="https://github.com/IronFaith/the-truth-library">GitHub</a></div></footer></body></html>''')
 
 
 def search_box(placeholder):
@@ -146,21 +153,21 @@ def card(slug):
     p = pages[slug]
     return f'''<a class="entry" data-id="{slug}" data-kind="{esc(p['category'])}" href="{slug}.html">
 <span class="tag">{esc(p['category'])}</span><h3>{esc(p['title'])}</h3><p>{esc(p['summary'])}</p>
-<span class="arrow" aria-hidden="true">↗</span></a>'''
+</a>'''
 
 
 def route(slug, label):
-    return f'<a href="{slug}.html">{esc(label)} <span aria-hidden="true">→</span></a>'
+    return f'<a href="{slug}.html">{esc(label)}</a>'
 
 
 status = '<p id="status" role="status"></p><button hidden id="reset">Show all</button>'
-hero = '''<section class="hero"><div><p class="tag">A Scripture-first library</p>
-<h1>What do Christians<br>believe, <em>and why?</em></h1>
-<p>Explore the case for Christianity and the questions that divide churches. Compare biblical passages, historical sources and the strongest objections.</p>'''
-hero += search_box('Search topics, verses or sources') + '</div><img src="hill.svg" alt=""></section>'
-shell('index', 'Christian belief and disputed doctrine', 'index', hero + f'''
-<section id="browse"><div class="head"><h2>Explore the debates</h2>{route("traditions","Compare churches")}</div>
-{filters(groups)}{status}<a id="lookup" hidden href="sources.html">Search the source library →</a>
+home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(debates))
+shell('index', 'Which church should I visit?', 'index', home,
+      'Compare six Christian traditions, find a church to visit and test its teaching against Scripture.')
+shell('topics', 'All questions', 'topics', f'''
+<section id="browse"><div class="head"><h1>All questions</h1>{route("index","Help me choose")}</div>
+{search_box('Search topics, verses or sources')}
+{filters(groups)}{status}<a id="lookup" hidden href="sources.html">Search the source library</a>
 <div class="grid" id="debates">{''.join(map(card, debates))}</div>
 <section hidden id="more"><h2>Elsewhere in the library</h2>
 <div class="grid">{''.join(card(s) for s in pages if s not in debates)}</div></section>
@@ -168,25 +175,82 @@ shell('index', 'Christian belief and disputed doctrine', 'index', hero + f'''
       'Read short answers, compare Christian traditions and follow the biblical and historical evidence.')
 write('search.json', json.dumps({s: p['text'] for s, p in pages.items()}, ensure_ascii=False))
 
+
+def brief(slug, page):
+    # Keep the conclusion and opening argument visible; let the reader choose
+    # which objections, primary sources and discussion prompts to unpack.
+    body = BeautifulSoup(page['body'], 'html.parser')
+    paragraphs = body.find_all('p', recursive=False)
+    lead, reason, *rest = paragraphs
+    sections = []
+    for p in rest:
+        heading = p.find('strong', recursive=False)
+        assert heading, f'Add a short bold section heading to {slug}'
+        label = heading.extract().get_text().rstrip('.:')
+        if label == 'Discuss':
+            label = 'Question for discussion'
+        sections.append(f'<details><summary>{esc(label)}</summary>{p}</details>')
+    topic = {'jesus': 'trinity', 'succession': 'scripture'}.get(slug, slug)
+    church_link = f'<a href="traditions.html?topic={topic}">Who teaches this?</a>' if topic in subjects else ''
+    return f'''<article class="brief"><div id="position"><div class="crumb"><a href="topics.html">All questions</a>
+ / {esc(page["category"])}</div></div><h1>{esc(page["title"])}</h1>
+<h2 class="tag">Our conclusion</h2>{lead}
+{reason}<div class="evidence">{"".join(sections)}</div>
+<div class="checks">{church_link}<a class="citations" href="sources.html?page={slug}">Sources for this question</a></div>
+{guide.reading(slug, pages)}</article>'''
+
+
+def chapters(body):
+    """Let readers choose a section after the answer instead of scrolling long tables."""
+    for h in body.select('h2'):
+        if h['id'] == 'short-answer':
+            continue
+        section = body.new_tag('details', id=h['id'], attrs={'class': 'chapter'})
+        label = body.new_tag('summary')
+        label.string = h.get_text()
+        section.append(label)
+        while h.next_sibling and h.next_sibling.name != 'h2':
+            section.append(h.next_sibling.extract())
+        h.replace_with(section)
+    return str(body)
+
+
+profiles = BeautifulSoup(pages['traditions']['body'], 'html.parser')
+subjects = visits.read_subjects(profiles, pages)
+guide_html = visits.compare(profiles, subjects)
+guide_sources = {}
+for section in BeautifulSoup(guide_html, 'html.parser').select('.teaching, .profile'):
+    key = section['id']
+    if key.startswith('topic-'):
+        label = subjects[key[6:]][0]
+        target = 'traditions.html?topic=' + key[6:]
+    else:
+        label = visits.churches[key]['name']
+        target = 'traditions.html#' + key
+    for link in section.select('a[href^="https:"]'):
+        if link['href'] in sources:
+            guide_sources.setdefault(link['href'], {})[key] = (target, label)
 for slug, p in pages.items():
-    debate = slug in debates
-    active = 'index' if debate else 'studies' if slug in studies else slug
-    toc = BeautifulSoup(p['body'], 'html.parser').select('h2')
+    if slug == 'traditions':
+        shell(slug, p['title'], slug, guide_html, p['summary'])
+        continue
+    if slug in debates:
+        shell(slug, p['title'], 'topics', brief(slug, p), p['summary'])
+        continue
+    active = 'studies' if slug in studies else slug
+    content = BeautifulSoup(p['body'], 'html.parser')
+    if slug in studies and slug not in ('handout', 'slides'):
+        p['body'] = chapters(content)
+    toc = content.select('h2')
     aside = ''
-    if toc:
+    if len(toc) > 1:
         aside = '<p class="tag">On this page</p>' + ''.join(
             f'<a href="#{h["id"]}">{esc(h.get_text())}</a>' for h in toc)
-    if debate:
-        same = groups[p['category']]
-        start = same.index(slug) + 1
-        related = (same[start:] + same[:start-1])[:3]
-        aside = '<p class="tag">Related questions</p>' + ''.join(route(s, pages[s]['title']) for s in related)
     aside += f'<p class="tag">Further reading</p>{route("sources", "Sources on this page").replace("sources.html", "sources.html?page="+slug)}'
-    aside += route('traditions' if slug != 'traditions' else 'studies',
-                   'Compare churches' if slug != 'traditions' else 'All studies')
-    crumb = 'studies' if slug in studies else 'index'
-    body = f'''<div class="reading"><article class="{"brief" if debate else ""}">
-<div class="crumb"><a href="{crumb}.html">← {nav[crumb]}</a> / {esc(p['category'])}</div>
+    aside += route('traditions', 'Compare churches')
+    crumb = 'studies' if slug in studies else 'topics'
+    body = f'''<div class="reading"><article>
+<div class="crumb"><a href="{crumb}.html">{nav[crumb]}</a> / {esc(p['category'])}</div>
 <h1>{esc(p['title'])}</h1>{p['body']}</article><aside>{aside}</aside></div>'''
     shell(slug, p['title'], active, body, p['summary'])
 
@@ -221,6 +285,10 @@ names = {
     'bfm2000': 'Southern Baptist Convention · Baptist Faith and Message 2000',
     'canons-dort': 'Canons of Dort · Election and perseverance',
     'of-new-obedience': 'Augsburg Confession VI · New obedience',
+    'of-god': 'Augsburg Confession I · God',
+    'of-the-son-of-god': 'Augsburg Confession III · The Son of God',
+    '__P17.HTM': 'Catholic Catechism 242, 245–248 · The Son and the Holy Spirit',
+    '__P3K.HTM': 'Catholic Catechism 1250–1252 · Infant baptism',
     'of-the-church': 'Augsburg Confession VII · The Church',
     'of-the-lords-supper': 'Augsburg Confession X · The Lord’s Supper',
     'of-baptism': 'Augsburg Confession IX · Baptism',
@@ -244,20 +312,27 @@ for url, data in sources.items():
     host = urlsplit(url).netloc.removeprefix('www.')
     key = urlsplit(url).path.rstrip('/').split('/')[-1]
     label = names.get(key, max(data['labels'], key=len))
-    uses = ' · '.join(f'<a href="{s}.html">{esc(pages[s]["title"])}</a>' for s in data['uses'])
-    aliases = ' '.join(data['labels'])
-    row = f'''<li data-kind="{esc(data['kind'])}" data-pages="{' '.join(data['uses'])}" data-alias="{esc(aliases)}">
+    guide_uses = guide_sources.get(url, {})
+    links = [f'<a href="{s}.html">{esc(pages[s]["title"])}</a>' for s in data['uses'] if s != 'traditions']
+    links.extend(f'<a href="{target}">Guide: {esc(title)}</a>' for target, title in guide_uses.values())
+    uses = ' · '.join(links)
+    assert uses, url
+    aliases = ' '.join(data['labels'] + list(guide_uses))
+    row = f'''<li data-kind="{esc(data['kind'])}" data-pages="{' '.join([*data['uses'], *guide_uses])}" data-alias="{esc(aliases)}">
 <span class="tag">{esc(data['kind'])} · {esc(host)}</span>
-<a class="ref" href="{esc(url)}">{esc(label)} ↗</a><div>Used in: {uses}</div></li>'''
+<a class="ref" href="{esc(url)}">{esc(label)}</a><div>Used in: {uses}</div></li>'''
     records.append((label.casefold(), row))
 options = ''.join(f'<option value="{s}">{esc(p["title"])}</option>' for s, p in pages.items())
+options += '<optgroup label="Church guide">' + ''.join(
+    f'<option value="topic-{s}">{esc(subjects[s][0])}</option>' for s in subjects) + '</optgroup>'
 shell('sources', 'Source library', 'sources', f'''<section class="intro"><p class="tag">Evidence index</p>
 <h1>Source library</h1><p>{len(sources)} linked resources. Multiple editions may represent one witness.
 Reading queue entries are leads only. <a href="collections.html">Read the collection guide</a>.</p></section>
 <div class="tools">{search_box('Find a passage, author or document')}<select id="page" aria-label="Filter by page">
 <option value="">All pages</option>{options}</select></div>
 {filters(dict.fromkeys(d['kind'] for d in sources.values()))}{status}
-<ul class="sources">{''.join(r for _, r in sorted(records))}</ul>''', 'Find Scripture, primary texts, church statements and scholarship by topic.')
+<ul class="sources">{''.join(r for _, r in sorted(records))}</ul>
+<button type="button" class="primary" id="load" hidden>Show more sources</button>''', 'Find Scripture, primary texts, church statements and scholarship by topic.')
 
 # Check the actual generated site, including cross-page fragment targets.
 docs = {f.name: BeautifulSoup(read(f), 'html.parser') for f in out.glob('*.html')}
@@ -271,7 +346,14 @@ for name, doc in docs.items():
             continue
         target = link.path or name
         assert (out / target).is_file(), (name, target)
+        if target == 'traditions.html':
+            for key, values in parse_qs(link.query).items():
+                assert values[0] in (subjects if key == 'topic' else visits.churches), link
+        if target == 'sources.html' and 'page' in parse_qs(link.query):
+            scope = parse_qs(link.query)['page'][0]
+            assert docs[target].find('option', value=scope), link
         if link.fragment:
             assert docs[target].find(id=link.fragment), (name, target, link.fragment)
 assert len(docs['slides.html'].select('details')) == 8
 print(f'{len(docs)} pages, {len(debates)} debates, {len(sources)} unique source URLs; all internal links and anchors verified.')
+print(f'Church guide: {len(subjects)} teachings x {len(visits.churches)} profiles with church sources.')

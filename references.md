@@ -63,3 +63,16 @@
 [filioque]: https://www.vatican.va/archive/ENG0015/__P17.HTM
 [ccc]: https://www.vatican.va/archive/ENG0015/__P2N.HTM
 [saints]: https://www.vatican.va/archive/ENG0015/__P9H.HTM
+[ccc-baptism]: https://www.vatican.va/archive/ENG0015/__P3K.HTM
+[ccc-effects]: https://www.vatican.va/archive/ENG0015/__P3N.HTM
+[ccc-grace]: https://www.vatican.va/archive/ENG0015/__P6C.HTM
+[ac1]: https://www.bookofconcord.org/augsburg-confession/of-god/
+[ac3]: https://www.bookofconcord.org/augsburg-confession/of-the-son-of-god/
+[rule]: https://www.bookofconcord.org/formula-of-concord-epitome/summary/
+[smalcald]: https://www.bookofconcord.org/smalcald-articles/ii/the-mass/
+[smalcald-pope]: https://www.bookofconcord.org/smalcald-articles/ii/of-the-papacy/
+[councils]: https://www.oca.org/orthodoxy/the-orthodox-faith/doctrine-scripture/sources-of-christian-doctrine/the-councils
+[oca-pope]: https://www.oca.org/questions/romancatholicism/the-pope-christian-unity
+[oca-prayers]: https://www.oca.org/orthodoxy/prayers/morning-prayers
+[oca-purgatory]: https://www.oca.org/questions/romancatholicism/indulgences
+[visitation]: https://www.churchofengland.org/liturgy/book-of-common-prayer/visitation-sick

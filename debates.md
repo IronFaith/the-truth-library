@@ -14,7 +14,7 @@ Christianity stands or falls on what happened to Jesus. The earliest evidence ma
 
 # resurrection | Foundations | Did Jesus rise from the dead?
 
-Paul personally claims an appearance. His list of other witnesses is one surviving report, not hundreds of independent accounts. The distinction matters for assessing a bodily resurrection.
+Paul’s letters give strong evidence that belief in a risen Jesus began early. He reports seeing Jesus himself. His list of others is one report, not hundreds of independent accounts, so it cannot settle the cause of those experiences on its own.
 
 **Earliest layer.** [Bible Odyssey on Paul][paul] places his authentic letters before the written Gospels. [Early Christian Writings dates 1 Corinthians to AD 50–60](https://www.earlychristianwritings.com/1corinthians.html). This is an estimate for the letter. In {1 Corinthians 15:1-22}, Paul distinguishes what he received from his own claim. The tradition predates the letter; Paul does not say exactly when he received it. Death, burial, raising and appearances belong together. In {1 Corinthians 15:35-58}, his contrast is between a perishable and a transformed body, not simply between having a body and having none.
 
@@ -28,7 +28,9 @@ Paul personally claims an appearance. His list of other witnesses is one survivi
 
 # churches | Authority | Why choose one church over another?
 
-Start with the rule for resolving disagreement. Catholic, Orthodox and Protestant Christians confess Jesus as God, yet give different answers about who can settle a disputed interpretation.
+If you trust the pope to settle disputes, start with a Catholic Mass. If you trust councils without a pope, visit an Orthodox liturgy. If Scripture must be able to correct either one, compare Protestant churches on baptism and Communion.
+
+**Choose a first visit.** [Start with the evidence](index.html?start=evidence) or [answer three questions](index.html?start=visit). For example, visit a Baptist church if you think baptism should follow a personal profession of faith. Try a Lutheran service if you think God gives grace to infants through baptism. Both appeal to Scripture; ask each how they read {Acts 2:37-42}.
 
 **The biblical tension.** {2 Thessalonians 2:15} requires fidelity to spoken and written apostolic teaching. {Acts 17:10-12} commends testing a message against Scripture. In {Acts 15:1-29} a council weighs testimony, Scripture and the Spirit’s guidance. Which feature of that meeting should govern a church without living apostles?
 
@@ -42,7 +44,7 @@ Start with the rule for resolving disagreement. Catholic, Orthodox and Protestan
 
 # jesus | Foundations | Does the Bible call Jesus God?
 
-John distinguishes Jesus from the Father while applying divine language to him. That combination is stronger evidence than an isolated title or miracle.
+Yes. John calls the Word God, identifies him with the one who became flesh, and records Thomas addressing Jesus as God. John also distinguishes Jesus from the Father.
 
 **For divine identity.** {John 1:1-18} distinguishes the Word from the one he is with, calls the Word God and describes the Word becoming flesh. In {John 20:19-31}, Thomas addresses the risen Jesus as his Lord and God. {1 Corinthians 8:4-6} includes Jesus in the work of creation while affirming one God.
 
@@ -80,7 +82,7 @@ Paul excludes earning acceptance with God. James excludes a faith that produces 
 
 # scripture | Authority | Scripture alone or sacred tradition?
 
-The apostles taught both orally and in writing. Showing that a later teaching preserves their voice is the crucial step for any appeal to tradition.
+The apostles taught both orally and in writing. That rules out dismissing all tradition. It does not make a later teaching binding without evidence that it preserves what the apostles taught.
 
 **Read both sides.** {2 Timothy 3:14-17} says Scripture equips the servant of God for every good work. {Mark 7:8-13} rejects a tradition that cancels God’s command. Yet {2 Thessalonians 2:15} binds its readers to oral apostolic teaching, and {1 Timothy 3:14-16} describes the Church as a pillar and support of truth.
 
@@ -130,7 +132,7 @@ Christians disagreed about these books long before the Reformation. Opposition t
 
 # baptism | Sacraments | Does baptism save?
 
-The apostles connect baptism to forgiveness and union with Christ. They also distinguish saving faith from the physical act of washing.
+Peter says baptism saves through Christ’s resurrection, not by washing dirt away. This goes beyond a claim about water alone. Christians disagree on whether baptism gives grace or expresses faith already present.
 
 **Read closely.** In {Acts 2:37-42}, repentance and baptism belong together. {Romans 6:1-11} describes participation in Christ’s death and resurrection. {1 Peter 3:18-22} says baptism saves, immediately ruling out dirt removal and connecting it to conscience and Christ’s resurrection.
 
@@ -178,7 +180,7 @@ The New Testament gives the Church a real ministry of reconciliation. The obliga
 
 # purgatory | Prayer & worship | Does Scripture teach purgatory?
 
-Scripture distinguishes discipline from condemnation. The passages most often cited do not explicitly locate a process of purification between death and resurrection.
+The shared biblical passages do not clearly establish purgatory. They distinguish discipline from condemnation but do not explicitly place purification between death and resurrection.
 
 **The best case.** {1 Corinthians 3:5-17} pictures someone saved through fire. {1 Corinthians 11:27-32} distinguishes discipline from final condemnation. {2 Maccabees 12:38-46} commends aid for the dead. The [Catholic Catechism 1030–1032][ccc] concerns final purification of those already assured of salvation, not another chance to convert.
 
@@ -202,7 +204,7 @@ The narrator of 2 Maccabees approves prayer for the dead. The case for continuin
 
 # saints | Prayer & worship | Should Christians ask saints to pray?
 
-Heavenly prayer and requests addressed to departed saints are distinct claims. The first has clearer biblical examples than the second.
+Prayer to God has the clearest biblical support. Scripture depicts prayer in heaven, but the passages examined do not tell living Christians to address departed saints. That falls short of proving every such request forbidden.
 
 **For intercession.** {1 Timothy 2:1-6} urges intercession while affirming one mediator. {2 Maccabees 15:11-16} portrays Onias and Jeremiah praying for the people. {Revelation 5:8-10} associates elders with prayers. These passages support a serious case for participation in heavenly prayer.
 
