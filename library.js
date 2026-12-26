@@ -32,7 +32,9 @@ document.addEventListener('keydown', event => {
   if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey ||
       event.target.matches('input,select,textarea')) return;
   event.preventDefault();
-  if (!input) location.href = 'topics.html#q';
+  const search = document.querySelector('#welcome:not([hidden]) input');
+  if (search) search.focus();
+  else if (!input) location.href = 'topics.html#q';
   else input.focus();
 });
 
@@ -76,13 +78,22 @@ if (guide) {
       return {profile, score};
     }).sort((a, b) => b.score - a.score);
     const best = ranked[0].score;
-    const matches = best ? ranked.filter(item => item.score === best).map(item => item.profile)
-      : [document.querySelector('#visit-lutheran'), document.querySelector('#visit-baptist')];
+    const matches = ranked.filter(item => item.score === best).map(item => item.profile);
     const verdict = guide.querySelector('#verdict');
     const pick = guide.querySelector('#pick');
     const alternatives = guide.querySelector('#alternatives');
-    verdict.textContent = !best ? 'No preference yet · Two contrasting visits' :
+    verdict.textContent = !best ? 'No preferences selected' :
       `${best} of ${answered} ${answered === 1 ? 'answer matches' : 'answers match'} · ${matches.length > 1 ? 'Tied starting points' : 'First visit'}`;
+    alternatives.replaceChildren();
+    pick.replaceChildren();
+    if (!best) {
+      pick.innerHTML = `<h2>Start with something you can see.</h2>
+        <p>At a baptism, who goes into the water? Baptists wait for someone to choose faith. The other five churches also baptize babies. Ask each church why.</p>
+        <div class="choices"><a href="traditions.html?topic=infants">Compare baptism in all six churches</a>
+        <a href="index.html?start=identify">Identify a church by its service</a>
+        <a href="traditions.html">Compare all teachings</a></div>`;
+      return;
+    }
     function display(profile) {
       pick.replaceChildren(profile.content.cloneNode(true));
       pick.querySelectorAll('[data-position]').forEach((li, i) => {
@@ -109,11 +120,9 @@ if (guide) {
       alternatives.querySelectorAll('button').forEach(btn =>
         btn.setAttribute('aria-pressed', btn.textContent === profile.dataset.name));
     }
-    alternatives.replaceChildren();
     if (matches.length > 1) {
       const intro = document.createElement('p');
-      intro.textContent = best ? 'These fit equally well. Choose one to see what to test.' :
-        'Try a Lutheran service and a Baptist service. Ask both what baptism does. These are contrasting examples, not a match.';
+      intro.textContent = 'These fit equally well. Choose one to see what to test.';
       alternatives.append(intro);
       for (const profile of matches) {
         const button = document.createElement('button');
@@ -138,7 +147,7 @@ if (guide) {
     const {step, answers = []} = history.state || {};
     const screen = history.state?.screen || new URL(location).searchParams.get('start');
     let active = guide.querySelector('#welcome');
-    if (['find', 'catholic', 'church'].includes(screen)) active = document.getElementById(screen);
+    if (['find', 'catholic', 'church', 'identify'].includes(screen)) active = document.getElementById(screen);
     if (screen === 'evidence') {
       active = guide.querySelector('#biblical-start');
       showCase(history.state?.priority || 0);
@@ -154,7 +163,7 @@ if (guide) {
     }
     for (const el of guide.querySelectorAll(':scope > div > :is(div,section)')) el.hidden = el !== active;
     navigation(active.id === 'welcome');
-    guide.classList.toggle('show-result', active === result || screen === 'evidence' || screen === 'catholic');
+    guide.classList.toggle('show-result', active === result || ['evidence', 'identify', 'catholic'].includes(screen));
     guide.parentElement.classList.toggle('in-guide', active.id !== 'welcome');
     if (focus) {
       active.querySelector(':not([hidden]) > [tabindex="-1"]').focus({preventScroll: true});
@@ -199,50 +208,57 @@ if (compare) {
   const right = left && left !== params.get('right') && names.has(params.get('right')) ? params.get('right') : '';
   const selected = [left, right].filter(Boolean);
   const topic = document.getElementById('topic-' + params.get('topic'));
-  const choosing = params.has('pair') || (!left && !topic);
+  const choosing = params.has('pair');
   function path(values) {
     const query = new URLSearchParams(Object.entries(values).filter(([,v]) => v));
     return 'traditions.html' + (query.size ? '?' + query : '');
   }
   const title = compare.querySelector('h1');
-  const subjects = compare.querySelector('#choose-topic');
+  const overview = compare.querySelector('#overview');
   compare.querySelector('#choose-church').hidden = !choosing;
   compare.querySelector('#change').hidden = choosing;
-  compare.querySelector('.scope').hidden = choosing;
-  subjects.hidden = choosing || !!topic;
+  compare.querySelector(':scope > .scope').hidden = choosing;
+  overview.hidden = choosing || !!topic;
   if (choosing) {
     title.textContent = left ? `Compare ${names.get(left)} with…` : 'Which church should we look at first?';
-    if (left) for (const link of links) {
+    for (const link of links) {
       link.hidden = link.dataset.key === left;
-      link.href = path({left, right:link.dataset.key, topic:params.get('topic')});
+      link.href = path(left ? {left, right:link.dataset.key, topic:params.get('topic')} :
+        {left:link.dataset.key, pair:1, topic:params.get('topic')});
     }
   } else {
-    title.textContent = selected.map(key => names.get(key)).join(' and ') || 'All six churches';
-    for (const link of subjects.querySelectorAll('[data-topic]')) {
+    title.textContent = selected.map(key => names.get(key)).join(' vs. ') || 'Compare churches';
+    for (const link of overview.querySelectorAll('[data-topic]')) {
       link.href = path({left, right, topic:link.dataset.topic});
     }
-    if (left && !right && !topic) {
-      const overview = subjects.querySelector('#overview');
-      overview.hidden = false;
-      for (const link of subjects.querySelectorAll('[data-topic]')) {
-        const section = document.getElementById('topic-' + link.dataset.topic);
-        const text = section.querySelector(`[data-church="${left}"] div`).firstChild.textContent;
-        overview.querySelector('div').append(link.cloneNode(true), text.trim());
+    if (selected.length && !topic) {
+      for (const row of overview.querySelectorAll('tr, .line')) {
+        const cells = [...row.querySelectorAll('[data-col]')];
+        cells.forEach(cell => cell.hidden = !selected.includes(cell.dataset.col));
+        for (const key of selected) row.append(cells.find(cell => cell.dataset.col === key));
       }
+      overview.style.setProperty('--cols', selected.length);
+      overview.querySelector('.matrix-help').textContent = 'Select a teaching to read the reasons, Bible passages and church documents.';
     }
     const change = compare.querySelector('#other-topic');
     change.hidden = !topic;
-    change.href = left ? path({left, right}) : 'topics.html';
+    change.href = path({left, right});
+    const all = compare.querySelector('#all-churches');
+    all.hidden = !left;
+    all.href = path({topic:params.get('topic')});
     const pair = compare.querySelector('#other-church');
-    if (left) pair.href = path({left, pair:1, topic:params.get('topic')});
+    pair.href = path({left, pair:1, topic:params.get('topic')});
+    if (left) pair.textContent = 'Add a church to compare';
     if (right) pair.textContent = 'Change second church';
   }
+  compare.classList.toggle('six', !selected.length && !choosing && !topic);
   compare.classList.toggle('two', !!right);
   for (const section of compare.querySelectorAll('.teaching')) section.hidden = choosing || section !== topic;
   for (const row of compare.querySelectorAll('[data-church], .profile')) {
     const index = selected.indexOf(row.dataset.church || row.id);
     row.hidden = choosing || ((selected.length > 0 || row.classList.contains('profile')) && index < 0);
-    row.style.order = index;
+    row.classList.toggle('first', index === 0);
+    row.classList.toggle('second', index === 1);
   }
   if (names.has(anchor)) document.getElementById(anchor).querySelector('details').open = true;
 }

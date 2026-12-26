@@ -89,7 +89,7 @@
 - lutheran: No. Remember their faith rather than invoking them. [Augsburg XXI][ac21]
 - reformed: No. Religious prayer is directed to God. [Westminster XXI.2–3][wcf]
 - anglican: The historic articles reject invocation. Local practice varies. [Article XXII][anglican]
-- baptist: The statement identifies Christ as mediator but does not directly discuss invocation. Ask the congregation. [Baptist Faith and Message II.B][baptist]
+- baptist: The 1689 confession directs worship to God alone and describes prayer as worship. The Southern Baptist statement names Christ as mediator without discussing invocation. [Second London Baptist Confession 22.2–3][baptist-prayer] and [Baptist Faith and Message II.B][baptist]
 
 ## purgatory | Is there purification after death?
 
@@ -102,7 +102,20 @@
 - lutheran: Rejects purgatory. The Apology does not forbid all prayer for the dead. [Smalcald II.II.12–15][smalcald] and [Apology XXIV.94][apology]
 - reformed: No. Righteous souls are made holy at death. [Westminster XXXII.1][wcf]
 - anglican: The historic articles reject the Roman teaching on purgatory. [Article XXII][anglican]
-- baptist: The statement describes resurrection and judgment without teaching purgatory. [Baptist Faith and Message X][baptist]
+- baptist: The 1689 confession places perfected souls in paradise at death. The Southern Baptist statement does not name purgatory. [Second London Baptist Confession 31.1][baptist-death] and [Baptist Faith and Message X][baptist]
+
+## departed | Can I pray for someone who died?
+
+**Our reading.** {2 Maccabees 12:38-46} praises prayer for fallen soldiers. In {2 Timothy 1:15-18} Paul asks for mercy for Onesiphorus, but we cannot tell for certain that he had died. The strength of the case depends on which books count as Scripture.
+
+**Historical evidence.** [Tertullian, On the Crown 3][crown] mentions anniversary offerings for the dead in the early third century. This shows a practice, not an apostolic command or a full account of purgatory.
+
+- roman-catholic: Yes. The Church prays for the dead, especially at Mass. [Catholic Catechism 1032][ccc]
+- eastern-orthodox: Yes. The prayers of the Church can help the departed. [Jerusalem 1672, decree 18][jerusalem]
+- lutheran: The Apology does not prohibit such prayers. It disputes claims about the effect of offering the Lord’s Supper for the dead. [Apology XXIV.94][apology]
+- reformed: No. Pray for the living and those yet to live. [Westminster XXI.4][wcf]
+- anglican: The Church of England’s funeral service commends the deceased to God’s mercy. Local practice varies. [Common Worship, Commendation and Farewell][funeral]
+- baptist: The 1689 confession explicitly rejects prayers for the dead. [Second London Baptist Confession 22.4][baptist-prayer]
 
 ## confession | Do I have to confess to a priest?
 
@@ -151,10 +164,10 @@
 
 - roman-catholic: Yes, both books. [Trent IV, decree on canonical Scriptures][trent4]
 - eastern-orthodox: Both are received; other books may also be included. [Jerusalem, question 3][jerusalem] and [OCA: History](https://www.oca.org/orthodoxy/the-orthodox-faith/doctrine-scripture/old-testament/history)
-- lutheran: Luther printed both separately, praising the first more highly. This is an editorial witness. [Prefaces to 1][luther1] and [2 Maccabees][luther]
+- lutheran: Luther’s 1545 Bible prints both as Apocrypha, separately from the Old Testament. This is evidence from his edition, not a binding Lutheran book list. [Preface to 1 Maccabees][luther1] and [Preface to 2 Maccabees][luther]
 - reformed: Neither is Scripture. [Westminster I.2–3][wcf]
 - anglican: Read for instruction but not to establish doctrine. [Article VI][anglican]
-- baptist: The statement affirms Scripture’s authority without listing individual books. Check the local church’s Bible. [Baptist Faith and Message I][baptist]
+- baptist: The 1689 confession excludes the Apocrypha from Scripture. The Southern Baptist statement does not list the books. [Second London Baptist Confession 1.2–3][baptist-books] and [Baptist Faith and Message I][baptist]
 
 ## trinity | Is Jesus God?
 

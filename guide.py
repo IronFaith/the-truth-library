@@ -93,6 +93,46 @@ def evidence():
 <div class="guide-links"><button type="button" data-begin>Match my beliefs instead</button></div></section>'''
 
 
+def starting_points():
+    # Original line drawings: a comparison, two books, a church, an open
+    # Bible, a cross above hills and a route to a destination.
+    routes = [
+        ('traditions.html', 'Compare churches', 'Six churches, fourteen teachings, one chart',
+         'M5 8h14v32H5zM25 8h14v32H25zM9 15h6m-6 7h6m-6 7h6m14-14h6m-6 7h6m-6 7h6'),
+        ('index.html?start=catholic', 'Catholic vs. Protestant', 'Purgatory, saints, Maccabees and more',
+         'M4 9h8v30H4zM4 14h8M4 34h8M15 6h8v33h-8zM15 11h8m-8 23h8M26 12l7-2 7 27-7 2zM28 17l6-2m-2 18 6-2'),
+        ('index.html?start=church', 'Look up a church', 'Find its beliefs by name or clues from a service',
+         'M4 39h36M9 39V24l13-9 13 9v15M6 26l16-12 16 12M22 4v10m-4-6h8M18 39v-8a4 4 0 0 1 8 0v8M14 30v4m16-4v4'),
+        ('topics.html', 'Bible questions', 'Browse answers and read the passages',
+         'M22 36Q14 30 3 32V10q11-2 19 4 8-6 19-4v22q-11-2-19 4V14M8 16l9 2m-9 3 9 2m-9 3 9 2m10-10 9-2m-9 7 9-2m-9 7 9-2'),
+        ('index.html?start=faith', 'Who is Jesus?', 'His identity and the evidence for the resurrection',
+         'M22 4v22m-7-15h14M2 35q20-18 40 0M6 38q16-14 32 0M4 13l6 3m-6 6 5-1m31-8-6 3m6 6-5-1'),
+        ('index.html?start=find', 'Plan a church visit', 'Match your beliefs or start with a Bible passage',
+         'M30 26c-1-2-9-10-9-15a9 9 0 0 1 18 0c0 5-8 13-9 15ZM27 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 18h-2a6 6 0 0 0 0 12h21a4 4 0 0 1 0 8H12M5 38a3 3 0 1 0 6 0 3 3 0 1 0-6 0'),
+    ]
+    return ''.join(f'''<a href="{link}"><svg viewBox="0 0 44 44" aria-hidden="true">
+<circle cx="29" cy="16" r="13"/><path d="{drawing}"/></svg>
+<span>{title}<small>{hint}</small></span></a>''' for link, title, hint, drawing in routes)
+
+
+def identify():
+    clues = [
+        ('The priest mentions the pope by name at Mass', 'Check whether the parish belongs to a Roman Catholic diocese.', 'roman-catholic'),
+        ('“Divine Liturgy,” icons and a screen in front of the altar', 'Look up the bishop. Eastern Orthodox and Eastern Catholic churches can look very similar. Ask whether the parish is in communion with Rome.', 'eastern-orthodox'),
+        ('Only people who profess faith are baptized, by immersion', 'Baptists do this, as do many independent churches. Ask whether the church belongs to a Baptist association.', 'baptist'),
+        ('Babies are baptized and the service follows a printed order', 'Listen for “Book of Common Prayer” (Anglican) or “Augsburg Confession” (Lutheran). Other churches also baptize babies.', 'anglican&right=lutheran'),
+        ('Elders govern and the church mentions a presbytery', 'Ask whether it uses the Westminster Confession. That is a strong clue for the Presbyterian tradition.', 'reformed'),
+    ]
+    items = ''.join(f'''<details><summary>{title}</summary><p>{hint}</p>
+<a href="traditions.html?left={escape(keys)}">See the beliefs</a></details>''' for title, hint, keys in clues)
+    return f'''<section id="identify" hidden><h2 tabindex="-1">What do you remember from a service?</h2>
+<p>These are clues. Confirm the name on the church’s “About” or “Beliefs” page.</p>{items}
+<details><summary>None of these, or it says “non-denominational”</summary>
+<p>Ask, “Who can be baptized, and what do the bread and cup mean here?” Compare the answers even if the church has no formal affiliation.</p>
+<div class="checks"><a href="traditions.html?topic=infants">Who gets baptized?</a>
+<a href="traditions.html?topic=communion">What does Communion mean?</a></div></details></section>'''
+
+
 def home(quick):
     buttons, branches = [], []
     for n, (answer, (question, choices)) in enumerate(questions.items()):
@@ -106,33 +146,34 @@ def home(quick):
             links.append(f'<a href="{first}.html#read-{path}">{escape(label)}</a>')
         branches.append(f'<div data-question="{n}" hidden><h2 tabindex="-1">{escape(question)}</h2>'
                         f'<div class="choices">{"".join(links)}</div></div>')
-    churches = ''.join(f'<a href="traditions.html?left={key}">{c["name"]}</a>'
-                       for key, c in visits.churches.items())
+    hints = ['Mass, diocese', 'Divine Liturgy', 'Augsburg Confession', 'Westminster Confession',
+             'Episcopal, Book of Common Prayer', 'Believers’ baptism by immersion']
+    churches = ''.join(f'<a href="traditions.html?left={key}"><span>{c["name"]}<small>{hint}</small></span></a>'
+                       for (key, c), hint in zip(visits.churches.items(), hints))
     return f'''<section class="hero" id="guide"><div>
 <div id="welcome">
-<h1 tabindex="-1">What are you trying to figure out?</h1>
+<div class="mast"><div><h1 tabindex="-1">What do Christians believe?</h1>
+<p>See where churches agree, where they differ and what the Bible says.</p>
+<form action="topics.html" role="search" class="search"><input name="q" type="search" aria-label="Search Bible questions" placeholder="Try “praying to saints”"><button>Search</button></form>
+</div><img src="hill.svg" alt=""></div>
+<div class="choices">{starting_points()}</div></div>
+<section id="find" hidden><h2 tabindex="-1">How would you like to choose a first visit?</h2>
 <div class="choices">
-<a href="index.html?start=find">Which church should I visit?</a>
-<a href="index.html?start=catholic">What’s the difference between Catholic and Christian?</a>
-<a href="index.html?start=church">What does my church believe?</a>
-<a href="index.html?start=faith">Who is Jesus?</a>
-<a href="topics.html">I have a question about the Bible</a>
-</div></div>
-<section id="find" hidden><h2 tabindex="-1">Where are you starting from?</h2>
-<div class="choices">
-<a href="index.html?start=evidence">I’m new. Suggest a first visit.</a>
-<a href="index.html?start=visit">I know some of my beliefs. Ask me three questions.</a>
-<a href="traditions.html">I’m deciding between two churches.</a>
+<a href="index.html?start=visit">Match my beliefs in three questions</a>
+<a href="index.html?start=evidence">See a suggested visit and the biblical reasons</a>
+<a href="traditions.html">Compare churches</a>
 </div></section>
 <section id="catholic" hidden>
-<h2 tabindex="-1">Catholics are Christians.</h2>
-<p>“Christian” is the larger group. It includes Catholics, Orthodox Christians and Protestants such as Baptists and Lutherans. All three affirm that Jesus is God and rose from the dead.</p>
-<p>Catholics trust the pope and bishops to interpret the Bible and the teachings passed down from the apostles. Most Protestants say the Bible can overrule any church decision.</p>
-<h3>Where do Catholics and Protestants differ?</h3>
-<div class="choices">{quick}</div></section>
+<h2 tabindex="-1">Catholic vs. Protestant</h2>
+<p><strong>Catholics are Christians.</strong> So are Protestants and Orthodox Christians. All three affirm that Jesus is God and rose from the dead.</p>
+{quick}
+<div class="checks"><a href="traditions.html?left=roman-catholic&amp;right=lutheran">Catholic vs. Lutheran</a>
+<a href="traditions.html">Compare all six churches</a><a href="method.html">How we weigh evidence</a></div></section>
 <section id="church" hidden>
-<h2 tabindex="-1">Which church do you go to?</h2>
-<div class="choices">{churches}<a href="index.html?start=find">I’m not sure</a></div></section>
+<h2 tabindex="-1">Look up a church’s beliefs</h2>
+<p>Choose the name closest to yours to see its teaching on fourteen questions.</p>
+<div class="choices"><a href="index.html?start=identify">I’m not sure. Help me identify it.</a>{churches}</div></section>
+{identify()}
 {evidence()}
 {visits.finder()}
 <div id="opening" hidden><div class="tag">Exploring Christianity · 1 of 2</div>

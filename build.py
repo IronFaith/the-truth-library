@@ -61,7 +61,7 @@ def source_type(url):
     if 'doi.org' in host:
         return 'Reading queue'
     if any(x in host for x in ('vatican', 'hanover.edu', 'churchofengland', 'oca.org', 'opc.org',
-                               'crivoice', 'bookofconcord', 'crcna', 'sbc.net', 'ewtn')):
+                               'crivoice', 'bookofconcord', 'crcna', 'sbc.net', 'ewtn', 'founders.org')):
         return 'Church teaching'
     if any(x in url for x in ('/fathers/', 'lexundria', 'earlychristian', 'stilkunst', 'ccel.org',
                               'augustinus', 'livius', 'sefaria', 'classics.mit', 'papalencyclicals')):
@@ -114,7 +114,7 @@ for block in re.split(r'^# ', read('debates.md'), flags=re.M)[1:]:
 
 debates = list(pages)
 profile_text, teaching_text = read('traditions.md'), read('teachings.md')
-article('traditions', 'Church guide', 'Church guide', profile_text + '\n\n' + teaching_text,
+article('traditions', 'Church guide', 'Compare churches', profile_text + '\n\n' + teaching_text,
         'Check a teaching in one church or compare it across six traditions, with sources.')
 article('method', 'Method', '', read('method.md'))
 for slug, (kind, summary) in studies.items():
@@ -140,9 +140,10 @@ def shell(slug, title, active, content, desc):
 <a id="home" href="index.html">Home</a>
 <a href="topics.html#q" aria-label="Search">{glass}</a>
 <details id="menu"><summary>Menu</summary><div>
-<a href="index.html?start=find">Find a church</a>
 <a href="index.html?start=catholic">Catholic vs. Protestant</a>
-<a href="index.html?start=faith">Who is Jesus?</a>{links}
+{links}<a href="index.html?start=church">Look up a church</a>
+<a href="index.html?start=faith">Who is Jesus?</a>
+<a href="index.html?start=find">Plan a church visit</a>
 <a href="method.html">How we weigh the evidence</a></div></details>
 </nav></div></header>
 <main class="wrap" id="main">{content}</main>
@@ -172,31 +173,71 @@ def route(slug, label):
     return f'<a href="{slug}.html">{esc(label)}</a>'
 
 
+def publisher(url):
+    host = urlsplit(url).netloc.removeprefix('www.')
+    return {
+        'vatican.va': 'Vatican', 'history.hanover.edu': 'Hanover College · Council of Trent',
+        'opc.org': 'Orthodox Presbyterian Church', 'bookofconcord.org': 'Book of Concord',
+        'churchofengland.org': 'Church of England', 'oca.org': 'Orthodox Church in America',
+        'bfm.sbc.net': 'Southern Baptist Convention', 'founders.org': 'Founders Ministries · 1689 confession',
+        'crivoice.org': 'CRI/Voice · Jerusalem, 1672', 'newadvent.org': 'New Advent · historical text',
+        'biblegateway.com': 'Bible Gateway · ' + parse_qs(urlsplit(url).query).get('version', [''])[0],
+    }.get(host, host)
+
+
+def source_link(link):
+    address = link['href']
+    return f'<a href="{esc(address)}"><small>{esc(publisher(address))}</small><span>{esc(link.get_text())}</span></a>'
+
+
 def short_answers():
     answers = {}
-    buttons = []
-    for block in re.split(r'^## ', read('answers.md'), flags=re.M)[1:]:
+    rows = {}
+
+    def render(text):
+        fragment = BeautifulSoup(md.render(re.sub(r'\{([^{}]+)\}', verse, text) + '\n\n' + refs), 'html.parser')
+        assert not re.search(r'\]\[|\]\(', fragment.get_text()), text
+        return fragment
+
+    opening, *blocks = re.split(r'^## ', read('answers.md'), flags=re.M)
+    verdict = render(opening)
+    index_sources('index', verdict)
+    lead = verdict.p.extract()
+    for block in blocks:
         header, text = block.split('\n', 1)
         slug, label, question = header.split(' | ')
         assert slug in debates and slug not in answers
-        fragment = BeautifulSoup(md.render(re.sub(r'\{([^{}]+)\}', verse, text) + '\n\n' + refs), 'html.parser')
+        summary, text = text.strip().split('\n\n', 1)
+        left, right = summary.split(' | ')
+        fragment = render(text)
         catholic, protestant, assessment, documents, visit = fragment.select('p')
-        assert documents.a and not re.search(r'\]\[|\]\(', fragment.get_text()), slug
         assert all(p.strong for p in (catholic, protestant, assessment))
         index_sources(slug, fragment)
-        answer = f'<div class="sides">{catholic}{protestant}</div><div class="takeaway">{assessment}</div>'
+        first, *other = documents.select('a')
+        assert other
+        sides = f'''<div class="sides"><div>{catholic}{source_link(first)}</div>
+<div>{protestant}{source_link(other[0])}</div></div>'''
+        answer = f'{sides}<div class="takeaway">{assessment}</div>'
         answers[slug] = (answer, documents, visit)
         pages[slug]['text'] += f' Catholic vs Christian Protestant {label} {question} ' + fragment.get_text(' ', strip=True)
-        buttons.append(f'<a href="{slug}.html?from=catholic">{esc(question)}</a>')
+        rows[slug] = f'''<div class="line"><a href="{slug}.html?from=catholic">{esc(question)}</a>
+<div>{esc(left)}</div><div>{esc(right)}</div></div>'''
         pages[slug]['title'] = question
-    return answers, ''.join(buttons)
+    order = ('scripture', 'canon', 'purgatory', 'departed', 'saints', 'salvation')
+    assert rows.keys() == set(order)
+    return answers, f'''<div class="verdict">{lead}
+<details><summary>Why Protestant over Catholic?</summary>{verdict}
+<a href="sources.html?page=index">Sources for this judgment</a></details></div>
+<div class="contrast-table"><div class="line column-names"><span>See the evidence</span><strong>Catholic</strong><strong>Protestant views</strong></div>
+{''.join(rows[k] for k in order)}</div>
+<p class="scope">Choose a question for the passages and church documents. Protestant summaries reflect the examples here, not every congregation.</p>'''
 
 
 answers, quick = short_answers()
 status = '<p id="status" role="status"></p><button hidden id="reset">Show all</button>'
 home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick))
-shell('index', 'Where should I go to church?', 'index', home,
-      'Choose a first church visit, understand a belief or compare Catholic and Protestant answers with Scripture.')
+shell('index', 'What do Christians believe?', 'index', home,
+      'Compare six churches, read the Bible passages and check the original church documents.')
 group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches and the Bible',
                 'Salvation': 'Faith and salvation', 'Sacraments': 'Baptism, Communion and confession',
                 'Prayer & worship': 'Prayer, saints and life after death'}
@@ -210,10 +251,15 @@ shell('topics', 'All questions', 'topics', f'''
 {status}<a id="lookup" hidden href="sources.html">Search the source library</a>
 <div class="grid" id="debates">{''.join(map(card, debates))}</div>
 <section hidden id="more"><h2>Elsewhere in the library</h2>
-<div class="grid">{''.join(card(s) for s in pages if s not in debates)}</div></section>
+<div class="grid"><a class="entry" data-id="compare-faith" data-kind="Authority" href="index.html?start=catholic">
+<span class="tag">Side by side</span><h3>Why Protestant over Catholic?</h3>
+<p>Catholic vs. Protestant beliefs, our judgment and the strongest Catholic reply.</p></a>
+{''.join(card(s) for s in pages if s not in debates)}</div></section>
 </section>''',
       'Read short answers, compare Christian traditions and follow the biblical and historical evidence.')
-write('search.json', json.dumps({s: p['text'] for s, p in pages.items()}, ensure_ascii=False))
+search = {s: p['text'] for s, p in pages.items()}
+search['compare-faith'] = 'Catholics and Christians differences comparison ' + BeautifulSoup(quick, 'html.parser').get_text(' ', strip=True)
+write('search.json', json.dumps(search, ensure_ascii=False))
 
 
 def brief(slug, page):
@@ -230,19 +276,23 @@ def brief(slug, page):
             label = 'Question for discussion'
         sections.append(f'<details><summary>{esc(label)}</summary>{p}</details>')
     topic = {'jesus': 'trinity', 'succession': 'scripture'}.get(slug, slug)
-    church_link = f'<a href="traditions.html?topic={topic}">Who teaches this?</a>' if topic in subjects else ''
+    church_link = f'<a href="traditions.html?topic={topic}">Compare all six churches</a>' if topic in subjects else ''
     intro = str(lead)
     evidence = str(reason)
     application = ''
     if slug in answers:
         answer, documents, visit = answers[slug]
         intro = f'<div class="short-answer">{answer}</div>'
-        evidence = f'<p><strong>Church statements</strong></p>{documents}{lead}{reason}'
+        evidence = f'{lead}{reason}<p><strong>Compare the church statements</strong></p>{documents}'
         application = f'<details class="argument"><summary>What does this mean for my church choice?</summary>{visit}<a href="index.html?start=find">Help me choose a church</a></details>'
+    else:
+        links = reason.select('a[href^="https:"]')
+        if links:
+            intro += '<div class="read-first">' + ''.join(source_link(a) for a in links[:2]) + '</div>'
     return f'''<article class="brief"><div id="position"></div><h1>{esc(page["title"])}</h1>
-{intro}<details class="argument" id="argument"><summary>Check the evidence and objections</summary>
-{evidence}<div class="evidence">{"".join(sections)}</div>
-<div class="checks">{church_link}<a class="citations" href="sources.html?page={slug}">All sources for this answer</a></div></details>
+{intro}<div class="checks">{church_link}<a class="citations" href="sources.html?page={slug}">Sources for this answer</a></div>
+<details class="argument" id="argument"><summary>Check the evidence and objections</summary>
+{evidence}<div class="evidence">{"".join(sections)}</div></details>
 {application}
 {guide.reading(slug, pages)}</article>'''
 
@@ -264,9 +314,17 @@ def chapters(body):
 
 profiles = BeautifulSoup(pages['traditions']['body'], 'html.parser')
 subjects = visits.read_subjects(profiles, pages)
-guide_html = visits.compare(profiles, subjects)
+guide_doc = BeautifulSoup(visits.compare(profiles, subjects), 'html.parser')
+for group in guide_doc.select('.source-links'):
+    links = group.select('a')
+    group.clear()
+    for link in links:
+        group.append(link)
+        link.append(guide_doc.new_tag('small'))
+        link.small.string = publisher(link['href'])
+guide_html = str(guide_doc)
 guide_sources = {}
-for section in BeautifulSoup(guide_html, 'html.parser').select('.teaching, .profile'):
+for section in guide_doc.select('.teaching, .profile'):
     key = section['id']
     if key.startswith('topic-'):
         label = subjects[key[6:]][0]
@@ -335,6 +393,9 @@ names = {
     'of-god': 'Augsburg Confession I · God',
     'of-the-son-of-god': 'Augsburg Confession III · The Son of God',
     '__P17.HTM': 'Catholic Catechism 242, 245–248 · The Son and the Holy Spirit',
+    '__P2N.HTM': 'Catholic Catechism 1030–1032 · Purgatory and prayer for the dead',
+    '__P9H.HTM': 'Catholic Catechism 2683 · Asking saints to pray',
+    'vat-ii_const_19651118_dei-verbum_en.html': 'Vatican II · Dei Verbum 8–10, Scripture and Tradition',
     '__P3K.HTM': 'Catholic Catechism 1250–1252 · Infant baptism',
     'of-the-church': 'Augsburg Confession VII · The Church',
     'of-the-lords-supper': 'Augsburg Confession X · The Lord’s Supper',
@@ -355,25 +416,56 @@ names = {
     'canons-29-36-of-the-breviarium-of-the-council-of-hippo-393': 'Hippo · Latin rule 36 and translation',
 }
 records = []
+source_notes = {
+    '__P2N.HTM': 'Sections 1030–32 define final purification for the saved and explain why Catholics pray for the dead.',
+    '__P9H.HTM': 'Section 2683 explicitly encourages asking saints to intercede.',
+    'ct04.html': 'Look for “Machabees” in the Old Testament list. Trent names both books.',
+    'ct06.html': 'Chapters 7–8 explain why Catholics include renewal in justification while denying anyone earns initial grace.',
+    'vat-ii_const_19651118_dei-verbum_en.html': 'Sections 8–10 explain how Rome understands Scripture, Tradition and the authority to interpret them.',
+    'wcf.html': 'See I.2–3 for the book list, XXI.4 for prayer for the dead and XXXII.1 for holiness at death.',
+    'articles-religion': 'Article VI distinguishes books used for instruction from those used to establish doctrine. XXII addresses purgatory and saints.',
+    'of-the-mass': 'Paragraph 94 distinguishes prayer for the dead from offering the Lord’s Supper for them.',
+    'of-the-lords-supper': 'Article X says Christ’s body and blood are truly present and given to those who eat.',
+    'of-worship-of-saints': 'Article XXI distinguishes imitating the saints’ faith from calling on them.',
+    'the-mass': 'Part II, article II, paragraphs 12–15 give the Lutheran objection to purgatory.',
+    'chapter-1-the-holy-scriptures': 'Paragraphs 2–3 list the accepted books and exclude the Apocrypha.',
+    'chapter-22-religious-worship-and-the-sabbath-day': 'Paragraphs 2–4 identify the recipient of worship and exclude prayer for the dead.',
+    'chapter-31-state-humanity-after-death-resurrection-of-dead': 'Paragraph 1 places the righteous in paradise, made perfect in holiness at death.',
+    'funeral-service': 'See Commendation and Farewell for the prayer entrusting the deceased to God’s mercy.',
+}
+source_titles = {'index': 'Why Protestant rather than Catholic?', **{s: p['title'] for s, p in pages.items()}}
 for url, data in sources.items():
     host = urlsplit(url).netloc.removeprefix('www.')
     key = urlsplit(url).path.rstrip('/').split('/')[-1]
     label = names.get(key, max(data['labels'], key=len))
     guide_uses = guide_sources.get(url, {})
-    links = [f'<a href="{s}.html">{esc(pages[s]["title"])}</a>' for s in data['uses'] if s != 'traditions']
+    links = [f'<a href="index.html?start=catholic">Why Protestant rather than Catholic?</a>' if s == 'index'
+             else f'<a href="{s}.html">{esc(source_titles[s])}</a>' for s in data['uses'] if s != 'traditions']
     links.extend(f'<a href="{target}">Guide: {esc(title)}</a>' for target, title in guide_uses.values())
     uses = ' · '.join(links)
     assert uses, url
     aliases = ' '.join(data['labels'] + list(guide_uses))
-    row = f'''<li data-kind="{esc(data['kind'])}" data-pages="{' '.join([*data['uses'], *guide_uses])}" data-alias="{esc(aliases)}">
-<span class="tag">{esc(data['kind'])} · {esc(host)}</span>
-<a class="ref" href="{esc(url)}">{esc(label)}</a><details><summary>Where is this used?</summary><div>{uses}</div></details></li>'''
+    note = source_notes.get(key)
+    if 'biblegateway' in host:
+        note = {
+            '1 Corinthians 3:5-17': 'Verses 13–15 distinguish the work that burns from the builder who is saved.',
+            '1 Corinthians 10:14-22': 'Verse 16 calls the cup and bread a participation in Christ’s blood and body. Paul does not specify how.',
+            'Matthew 16:13-20': 'Jesus gives Peter the keys in verse 19. Whether later bishops inherit that authority is a further question.',
+            '2 Maccabees 12:38-46': 'Verses 43–46 give the narrator’s judgment on prayer for the dead. Churches disagree on this book’s authority.',
+            '2 Maccabees 15:11-16': 'In the vision, the departed pray for the living. Notice who speaks to whom.',
+            '2 Thessalonians 2:15': 'Paul tells his readers to hold to both oral and written teaching.',
+        }.get(parse_qs(urlsplit(url).query)['search'][0])
+    row = f'''<li data-kind="{esc(data['kind'])}" data-pages="{' '.join([*data['uses'], *guide_uses])}" data-alias="{esc(aliases + ' ' + host)}">
+<span class="tag">{esc(data['kind'])} · {esc(publisher(url))}</span>
+<a class="ref" href="{esc(url)}">{esc(label)}</a>{'<p>'+esc(note)+'</p>' if note else ''}
+<details><summary>Where is this used?</summary><div>{uses}</div></details></li>'''
     records.append((label.casefold(), row))
-options = ''.join(f'<option value="{s}">{esc(p["title"])}</option>' for s, p in pages.items())
+options = ''.join(f'<option value="{s}">{esc(title)}</option>' for s, title in source_titles.items())
 options += '<optgroup label="Church guide">' + ''.join(
     f'<option value="topic-{s}">{esc(subjects[s][0])}</option>' for s in subjects) + '</optgroup>'
 shell('sources', 'Source library', 'sources', f'''<section class="source-list">
 <h1>Sources</h1><p id="source-scope"></p>
+<p class="scope">A church statement tells you what that church teaches. Scripture and historical texts let you test its claim. <a href="method.html#grade-the-inference">How to weigh the evidence</a></p>
 {search_box('Find a passage, author or document')}
 <details class="filter-box"><summary>Filter by question or source type</summary>
 <select id="page" aria-label="Filter by page"><option value="">All questions</option>{options}</select>

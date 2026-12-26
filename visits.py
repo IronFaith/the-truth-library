@@ -116,6 +116,64 @@ def read_subjects(body, pages):
     return subjects
 
 
+# These are specific statements, not totals for whole traditions. The
+# short readings below always link to the longer, sourced entry in teachings.md.
+claims = {
+    'trinity': ('Jesus is God', set(churches)),
+    'scripture': ('Scripture alone is the final test', {'lutheran', 'reformed', 'anglican', 'baptist'}),
+    'canon': ('1 & 2 Maccabees are Scripture', {'roman-catholic', 'eastern-orthodox'}),
+    'purgatory': ('Catholic teaching on purgatory', {'roman-catholic'}),
+    'saints': ('May ask saints in heaven to pray', {'roman-catholic', 'eastern-orthodox'}),
+    'papacy': ('Pope has authority over all churches', {'roman-catholic'}),
+    'infants': ('Baptizes babies', set(churches) - {'baptist'}),
+}
+
+summaries = {
+    'departed': ('Prayer for the dead', 'Encouraged', 'Encouraged', 'Not forbidden', 'Rejected', 'Funeral prayers', 'Rejected'),
+    'salvation': ('Made right with God', 'Forgiven and renewed', 'Faith working through love', 'By faith alone', 'By faith alone', 'By faith alone', 'Repent and believe'),
+    'baptism': ('What baptism does', 'Gives new life', 'Gives new life', 'Offers grace', 'Seals God’s promise', 'Sign of new birth', 'Pictures faith'),
+    'communion': ('Bread and wine', 'Become body and blood', 'Truly body and blood', 'Body and blood given with them', 'Receive Christ spiritually', 'Receive Christ spiritually', 'Symbols of remembrance'),
+    'confession': ('Confession to a priest', 'Required for grave sins', 'Expected', 'Private confession kept', 'Confess to God', 'Available', 'No such rite'),
+    'mary': ('Mary', 'Mother of God, assumed into heaven', 'Mother of God, glorified', *['Virgin birth affirmed'] * 4),
+    'perseverance': ('Falling away', 'Grace can be lost', 'Restoration may be needed', 'Can lose the Spirit', 'God keeps true believers', 'Can fall and return', 'True believers endure'),
+}
+
+
+def overview(subjects):
+    keys = ('roman-catholic', 'eastern-orthodox', 'lutheran', 'reformed', 'anglican', 'baptist')
+    labels = ('Catholic', 'Orthodox', 'Lutheran', 'Reformed', 'Anglican', 'Baptist')
+    assert set(keys) == churches.keys() and claims.keys() | summaries.keys() == subjects.keys()
+    assert all(yes <= churches.keys() for _, yes in claims.values())
+    head, totals, rows = [], [], []
+    for key, label in zip(keys, labels):
+        head.append(f'<th scope="col" data-col="{key}"><a href="traditions.html?left={key}">{label}</a></th>')
+        count = sum(key in yes for _, yes in claims.values())
+        totals.append(f'<td data-col="{key}"><b>{count}/{len(claims)}</b><meter min="0" max="{len(claims)}" value="{count}"></meter></td>')
+    for slug, (label, yes) in claims.items():
+        cells = []
+        for key in keys:
+            answer = 'Yes' if key in yes else 'No'
+            cells.append(f'<td data-col="{key}" class="{answer.lower()}"><span>{answer}</span></td>')
+        rows.append(f'''<tr><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a></th>
+{''.join(cells)}</tr>''')
+    rest = []
+    for slug, (label, *values) in summaries.items():
+        assert len(values) == len(keys)
+        cells = ''.join(f'<div data-col="{key}"><b>{name}</b>{escape(value)}</div>'
+                        for key, name, value in zip(keys, labels, values))
+        rest.append(f'''<div class="line"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{cells}</div>''')
+    return f'''<div id="overview">
+<p class="matrix-help">Choose a teaching to see the reasons and sources. Select a church name for its profile.</p>
+<table class="matrix" aria-label="Beliefs in representative church documents">
+<thead><tr><th scope="col">Teaching</th>{''.join(head)}</tr></thead>
+<tbody>{''.join(rows)}<tr class="tally"><th scope="row">Statements affirmed</th>{''.join(totals)}</tr></tbody></table>
+<p class="scope">Counts cover these {len(claims)} statements only. More “yes” answers don’t make a church more biblical.</p>
+<details class="key"><summary>Which churches and documents are represented?</summary>
+<p>Roman Catholic, Eastern Orthodox, Lutheran, Reformed (Presbyterian), Anglican and Baptist. We use Luther’s Bible for his treatment of Maccabees, the Church of England for Anglican examples, and the 1689 London confession where the Southern Baptist statement is silent. “No” includes teachings incompatible with the claim. Local practice can differ.</p>
+<p>Printing Maccabees is different from accepting it as Scripture. Luther printed both separately; the Anglican articles allow reading them for instruction. <a data-topic="canon" href="traditions.html?topic=canon">Check the book lists</a>.</p></details>
+<h2>Where a yes or no isn’t enough</h2><div class="nuance">{''.join(rest)}</div></div>'''
+
+
 def compare(body, subjects):
     """Use the same comparison and its citations for direct links and recommendations."""
     options = ''.join(f'<a data-key="{key}" href="traditions.html?left={key}&amp;pair=1">{c["name"]}</a>'
@@ -127,11 +185,13 @@ def compare(body, subjects):
         profiles.append(f'''<div id="{key}" class="profile">
 <details><summary>Why visit {escape(c["visit"])}?</summary><p>{escape(c["reason"])}</p>{explanation}{challenge}
 <p><strong>Ask:</strong> {escape(c["ask"])}</p>{maps(key, 'Find nearby')}</details></div>''')
-    topics, sections = [], []
+    sections = []
     for slug, (title, scripture, history, positions) in subjects.items():
-        topics.append(f'<a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(title)}</a>')
-        rows = ''.join(f'<div data-church="{key}"><strong>{churches[key]["name"]}</strong><div>{text}</div></div>'
-                       for key, text in positions.items())
+        rows = ''
+        for key, text in positions.items():
+            claim, citations = text.split('<a ', 1)
+            rows += f'''<div data-church="{key}"><strong>{churches[key]["name"]}</strong>
+<div>{claim.strip()}</div><div class="source-links"><a {citations}</div></div>'''
         sections.append(f'''<section class="teaching" id="topic-{slug}">
 <h2>{escape(title)}</h2><div class="positions">{rows}</div>
 <div class="evidence-note">{scripture}
@@ -139,14 +199,12 @@ def compare(body, subjects):
 <a href="{slug}.html">Case and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
+<div class="checks" id="change" hidden><a id="other-church" href="traditions.html?pair=1">Compare two churches</a>
+<a id="other-topic" href="traditions.html">All teachings</a>
+<a id="all-churches" href="traditions.html">All six churches</a></div>
 <div class="choices" id="choose-church" hidden>{options}</div>
-<div id="choose-topic" hidden><details id="overview" hidden><summary>See all {len(topics)} beliefs at a glance</summary><div></div></details>
-<h2>What would you like to know?</h2>
-<div class="choices">{"".join(topics[:5])}</div>
-<details><summary>More questions</summary><div class="choices">{"".join(topics[5:])}</div></details></div>
+{overview(subjects)}
 <div id="comparison">{"".join(sections)}</div>
-<div class="checks" id="change" hidden><a id="other-topic" href="traditions.html">Change question</a>
-<a id="other-church" href="traditions.html">Compare churches</a></div>
 <div id="profiles">{"".join(profiles)}</div>
 <p class="scope">These are examples from church documents. Local churches vary.
 <a href="sources.html?page=traditions">All guide sources</a></p></section>'''
@@ -165,7 +223,7 @@ def finder():
         steps.append(f'''<section class="visit-step" hidden>
 <div class="tag">Find a church · {n+1} of {len(questions)}</div>
 <h2 tabindex="-1">{escape(title)}</h2><details class="hint"><summary>What does this mean?</summary><p>{helps[n]}</p></details>
-<div class="choices">{buttons}<button type="button" data-answer="skip">I’m not sure</button></div>
+<div class="choices">{buttons}<button type="button" data-answer="skip">I’m not sure. Skip this question.</button></div>
 </section>''')
     cards = []
     for key, c in churches.items():

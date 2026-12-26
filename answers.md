@@ -1,4 +1,16 @@
+**Our judgment: Protestant, starting with a Lutheran church.** Taking Scripture as the final test, we see stronger evidence for prayer for the dead than for purgatory. And the Bible shows saints praying for others without telling us to address them.
+
+**Why Protestant over Catholic?** Paul says the fire tests each builder’s **work** in {1 Corinthians 3:5-17}. Even if we accept {2 Maccabees 12:38-46} as Scripture, it commends prayer for the dead without describing a final cleansing. We wouldn’t require belief in [purgatory as Rome defines it in paragraphs 1030–1032][ccc] on that evidence. In {2 Maccabees 15:11-16} the departed pray for the living, but nobody asks them to. That’s a reason to prefer praying directly to God, not proof that every request to a saint is forbidden.
+
+**Why Lutheran in particular?** The [Lutheran Apology, 24.94][apology] leaves room for prayer for the dead while the [Smalcald Articles, II.II.12–15][smalcald] reject purgatory. That distinction takes the Maccabees passage seriously. And [Lutheran teaching on Communion][ac10] fits Paul’s language about sharing in Christ’s body and blood in {1 Corinthians 10:14-22} better than a reminder alone. [Compare Communion](traditions.html?topic=communion).
+
+**The strongest Catholic reply.** Paul commands Christians to hold to spoken teaching as well as letters in {2 Thessalonians 2:15}. [Vatican II, Dei Verbum 8–10][dv] says the Church preserves and interprets that apostolic teaching. If that authority is reliable, a doctrine need not be spelled out in one verse. Scripture itself gives no complete list of its books.
+
+**What would change our judgment?** Clear evidence that the apostles entrusted the bishops in communion with Rome with the power to settle these questions for all Christians. Peter receives the keys in {Matthew 16:13-20}; the disputed step is whether that authority passes to every bishop of Rome. [Examine the case for the pope](papacy.html).
+
 ## purgatory | Purgatory | Is purgatory in the Bible?
+
+Some who are saved need a final cleansing after death. | God completes holiness at death. No purgatory.
 
 **Catholics:** Some people who are already saved still need to be made holy before heaven. That final cleansing is called purgatory.
 
@@ -12,6 +24,8 @@ If you think the Bible leaves this question open, visit a Presbyterian church an
 
 ## saints | Mary & saints | Should I pray to Mary or the saints?
 
+Ask saints to pray for you. Worship God alone. | Honor their faith. Pray directly to God.
+
 **Catholics:** You can ask them to pray to God for you. Catholics distinguish that request from worship, which belongs to God alone.
 
 **Most Protestants:** Pray directly to God. You can honor Mary and the saints without addressing them in prayer.
@@ -23,6 +37,8 @@ If you think the Bible leaves this question open, visit a Presbyterian church an
 If you want to honor saints without addressing them, start with a Lutheran service. At a Catholic parish, ask how we know saints in heaven can hear individual requests. Both churches encourage prayer directly to God.
 
 ## canon | Maccabees | Why isn’t Maccabees in every Bible?
+
+Both books are Scripture and can establish doctrine. | They can inform us, but cannot settle doctrine.
 
 **Catholics:** 1 and 2 Maccabees are part of the Old Testament. So the prayer for fallen soldiers in {2 Maccabees 12:38-46} counts as biblical evidence.
 
@@ -36,6 +52,8 @@ Ask a Catholic priest and an Anglican minister the same question: “Why can thi
 
 ## departed | The dead | Can I pray for someone who died?
 
+Yes. Pray for God to help them. | Presbyterians say no. Lutherans don’t forbid it.
+
 **Catholics:** Yes. You can ask God to help someone who has died. That’s different from asking a saint to pray for you.
 
 **Protestants differ:** The Presbyterian statement below says no. The Lutheran statement allows prayer for the dead while rejecting purgatory.
@@ -48,6 +66,8 @@ If you want to pray for a loved one who died but doubt purgatory, ask a Lutheran
 
 ## scripture | Authority | Who decides what Christians have to believe?
 
+Pope and bishops interpret Scripture and apostolic Tradition. | Scripture can correct any church decision.
+
 **Catholics:** The Bible and teachings handed down from the apostles belong together. The pope and bishops have authority to interpret them for the Church.
 
 **Most Protestants:** Church leaders and traditions matter, but the Bible is the final test. Even a church council can be wrong.
@@ -59,6 +79,8 @@ If you want to pray for a loved one who died but doubt purgatory, ask a Lutheran
 If the Bible must be able to correct every church decision, try a Lutheran church. If you believe Jesus gave the pope and bishops the authority to settle disputes, visit a Catholic Mass. Ask both how their view would correct a mistaken interpretation.
 
 ## salvation | Salvation | Do I have to earn my way to heaven?
+
+No. God’s gift includes forgiveness and inner renewal. | No. Faith alone receives the gift. Renewal follows.
 
 **Catholics:** No. God freely forgives us and changes us from within. Both are part of how he makes us right with him.
 

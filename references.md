@@ -76,3 +76,7 @@
 [oca-prayers]: https://www.oca.org/orthodoxy/prayers/morning-prayers
 [oca-purgatory]: https://www.oca.org/questions/romancatholicism/indulgences
 [visitation]: https://www.churchofengland.org/liturgy/book-of-common-prayer/visitation-sick
+[funeral]: https://www.churchofengland.org/liturgy/common-worship/funerals-death-and-dying/funeral-service
+[baptist-books]: https://founders.org/library/chapter-1-the-holy-scriptures/
+[baptist-prayer]: https://founders.org/library/chapter-22-religious-worship-and-the-sabbath-day/
+[baptist-death]: https://founders.org/library/chapter-31-state-humanity-after-death-resurrection-of-dead/
