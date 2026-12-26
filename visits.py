@@ -63,17 +63,17 @@ churches = {
 }
 
 questions = [
-    ('When churches disagree, who has the final say?', 'Authority', {
-        'pope': ('The pope together with the bishops', 'The pope and bishops have a binding teaching role.'),
-        'council': ('Bishops in council, without a pope over them', 'Bishops discern together within the Church’s tradition.'),
-        'scripture': ('Scripture alone is the final test, even of councils', 'Scripture is the final test of church teaching.'),
+    ('Two churches disagree. Who gets the final say?', 'Authority', {
+        'scripture': ('The Bible, even if church leaders disagree', 'Scripture is the final test of church teaching.'),
+        'pope': ('The pope and the bishops together', 'The pope and bishops have a binding teaching role.'),
+        'council': ('The bishops together, without a pope in charge', 'Bishops discern together within the Church’s tradition.'),
     }),
-    ('Who should be baptized, and why?', 'Baptism', {
-        'profession': ('People who can say for themselves that they believe', 'Baptism follows a personal profession of faith.'),
-        'grace': ('Even babies, because God gives grace in baptism', 'God offers grace in baptism, including to infants.'),
-        'covenant': ('Believers and their children, as a sign of God’s promise', 'Baptism marks God’s promise to believers and their children.'),
+    ('Should a Christian family baptize their baby?', 'Baptism', {
+        'profession': ('Wait until the child can choose to follow Jesus', 'Baptism follows a personal profession of faith.'),
+        'grace': ('Yes, because God gives grace in baptism', 'God offers grace in baptism, including to infants.'),
+        'covenant': ('Yes, as a sign of God’s promise to the family', 'Baptism marks God’s promise to believers and their children.'),
     }),
-    ('What happens at Communion?', 'Communion', {
+    ('What do the bread and cup mean at Communion?', 'Communion', {
         'body': ('Christ gives us his actual body and blood', 'Christ’s body and blood are truly given.'),
         'spiritual': ('We receive Christ spiritually through faith', 'Believers receive Christ spiritually by faith.'),
         'memorial': ('The bread and cup are symbols to remember Jesus by', 'The meal is a symbolic remembrance of Jesus.'),
@@ -98,12 +98,6 @@ def argument(key):
 <a href="traditions.html?left={key}">Check this church’s teachings</a></div>'''
 
 
-def quick_list():
-    return '''<section class="shortlist"><div class="head"><h2>Already have a church in mind?</h2>
-<a href="traditions.html">Compare all six</a></div><div class="church-links">''' + ''.join(
-        f'<a href="traditions.html?left={key}">{c["name"]}</a>' for key, c in churches.items()) + '</div></section>'
-
-
 def read_subjects(body, pages):
     subjects = {}
     for h in body.find_all('h2'):
@@ -124,18 +118,18 @@ def read_subjects(body, pages):
 
 def compare(body, subjects):
     """Use the same comparison and its citations for direct links and recommendations."""
-    options = ''.join(f'<option value="{key}">{c["name"]}</option>' for key, c in churches.items())
+    options = ''.join(f'<a data-key="{key}" href="traditions.html?left={key}&amp;pair=1">{c["name"]}</a>'
+                      for key, c in churches.items())
     profiles = []
     for key, c in churches.items():
         heading = body.find(id=key)
         explanation, challenge = heading.find_next_siblings('p', limit=2)
         profiles.append(f'''<div id="{key}" class="profile">
-<strong>{c["name"]}</strong><p>Visit if {escape(c["reason"][0].lower() + c["reason"][1:])}</p>
-<details><summary>Reasons, sources and a question to ask</summary>{explanation}{challenge}
+<details><summary>Why visit {escape(c["visit"])}?</summary><p>{escape(c["reason"])}</p>{explanation}{challenge}
 <p><strong>Ask:</strong> {escape(c["ask"])}</p>{maps(key, 'Find nearby')}</details></div>''')
     topics, sections = [], []
     for slug, (title, scripture, history, positions) in subjects.items():
-        topics.append(f'<option value="{slug}">{escape(title)}</option>')
+        topics.append(f'<a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(title)}</a>')
         rows = ''.join(f'<div data-church="{key}"><strong>{churches[key]["name"]}</strong><div>{text}</div></div>'
                        for key, text in positions.items())
         sections.append(f'''<section class="teaching" id="topic-{slug}">
@@ -144,23 +138,23 @@ def compare(body, subjects):
 <details><summary>Where did this teaching come from?</summary>{history}</details>
 <a href="{slug}.html">Case and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
-    return f'''<section id="compare"><h1>Church guide</h1>
-<p>Compare church statements, one teaching at a time. Local churches vary.</p>
-<div class="picker" hidden>
-<label>Church<select id="left"><option value="">All six churches</option>{options}</select></label>
-<label>Compare with<select id="right"><option value="">None</option>{options}</select></label>
-<label>Teaching<select id="topic">{"".join(topics)}</select></label></div>
-<details id="overview" hidden><summary></summary><div></div></details>
-<div id="comparison" aria-live="polite">{"".join(sections)}</div>
-<div class="turn" hidden><button id="prev">Previous</button><span></span><button id="forward">Next teaching</button></div>
-<div id="profiles"><h2>Why visit?</h2>{"".join(profiles)}</div>
-<p class="scope">All six affirm Jesus is God. A document’s silence is not rejection.
+    return f'''<section id="compare"><h1>Compare churches</h1>
+<div class="choices" id="choose-church" hidden>{options}</div>
+<div id="choose-topic" hidden><details id="overview" hidden><summary>See all {len(topics)} beliefs at a glance</summary><div></div></details>
+<h2>What would you like to know?</h2>
+<div class="choices">{"".join(topics[:5])}</div>
+<details><summary>More questions</summary><div class="choices">{"".join(topics[5:])}</div></details></div>
+<div id="comparison">{"".join(sections)}</div>
+<div class="checks" id="change" hidden><a id="other-topic" href="traditions.html">Change question</a>
+<a id="other-church" href="traditions.html">Compare churches</a></div>
+<div id="profiles">{"".join(profiles)}</div>
+<p class="scope">These are examples from church documents. Local churches vary.
 <a href="sources.html?page=traditions">All guide sources</a></p></section>'''
 
 
 def finder():
     helps = [
-        'All six churches read the Bible. Imagine two teachers read the same verse and disagree. Would you look for a ruling from Rome, agreement across bishops, or a biblical argument that could overturn either?',
+        'All six churches read the Bible. The difference is who can give a binding answer when people disagree about a passage.',
         'Think of a newborn in a Christian family. Would you wait until the child chooses faith? Baptize because God gives grace now? Or baptize to mark the child’s place in a family covered by God’s promise?',
         'Communion is the meal Jesus gave his followers. All six remember his death. The question is whether the meal is chiefly a reminder, a way to share in Christ spiritually, or the giving of his body and blood.',
     ]
@@ -169,10 +163,10 @@ def finder():
         buttons = ''.join(f'<button type="button" data-answer="{k}">{escape(label)}</button>'
                           for k, (label, _) in options.items())
         steps.append(f'''<section class="visit-step" hidden>
-<div class="tag">Choosing a church · {n+1} of {len(questions)}</div>
+<div class="tag">Find a church · {n+1} of {len(questions)}</div>
 <h2 tabindex="-1">{escape(title)}</h2><details class="hint"><summary>What does this mean?</summary><p>{helps[n]}</p></details>
 <div class="choices">{buttons}<button type="button" data-answer="skip">I’m not sure</button></div>
-<button class="go-back" type="button">Back</button></section>''')
+</section>''')
     cards = []
     for key, c in churches.items():
         points = ''.join(f'<li data-position="{v}"><a href="traditions.html?left={key}&amp;topic={slug}">{topic}</a>: {options[v][1]}</li>'
@@ -189,4 +183,4 @@ def finder():
 <p>Each answer counts once. Some churches share more than one of these beliefs. We match the emphasis of six specific church statements and flag differences. Skips don’t count. A match helps choose a visit; it cannot tell you which claims are true.</p>
 <p>All six confess Jesus as God. Individual congregations vary. Check the local church’s beliefs and service time before you go. Ask about Communion before participating.</p></details>
 <div class="guide-links"><button class="go-back" type="button">Change answers</button>
-<a href="index.html">Start over</a></div></section>'''
+<button type="button" data-begin>Start over</button></div></section>'''

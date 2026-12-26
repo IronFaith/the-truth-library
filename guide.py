@@ -6,7 +6,7 @@ import visits
 # Each choice sends the reader straight to the first short answer.
 questions = {
     'Yes': ('What would you like to work through?', [
-        ('Which church should I visit?', 'visit'),
+        ('Which church should I visit?', 'find'),
         ('How am I saved?', 'grace'),
         ('What about Mary and the saints?', 'prayer'),
         ('I’d like to check the foundations', 'case'),
@@ -90,43 +90,59 @@ def evidence():
 <label for="priority" class="tag" tabindex="-1">Which question matters most?</label>
 <select id="priority">{''.join(options)}</select>
 <div aria-live="polite">{''.join(cases)}</div>
-<div class="guide-links"><button type="button" class="go-back">Back</button><button type="button" data-begin>Match my beliefs instead</button></div></section>'''
+<div class="guide-links"><button type="button" data-begin>Match my beliefs instead</button></div></section>'''
 
 
-def home(pages):
+def home(quick):
     buttons, branches = [], []
     for n, (answer, (question, choices)) in enumerate(questions.items()):
         buttons.append(f'<button type="button" data-step="{n}">{escape(answer)}</button>')
         links = []
         for label, path in choices:
-            if path == 'visit':
-                links.append(f'<button type="button" data-begin>{label}</button>')
+            if path == 'find':
+                links.append(f'<a href="index.html?start=find">{label}</a>')
                 continue
             first = paths[path][1][0]
             links.append(f'<a href="{first}.html#read-{path}">{escape(label)}</a>')
         branches.append(f'<div data-question="{n}" hidden><h2 tabindex="-1">{escape(question)}</h2>'
                         f'<div class="choices">{"".join(links)}</div></div>')
+    churches = ''.join(f'<a href="traditions.html?left={key}">{c["name"]}</a>'
+                       for key, c in visits.churches.items())
     return f'''<section class="hero" id="guide"><div>
-<div id="welcome"><div class="tag">A guide to six Christian traditions</div>
-<h1 tabindex="-1">Which church<br><em>should I visit?</em></h1>
-<p>See which teachings have the clearest biblical support, where churches disagree and what to ask before you join.</p>
-<div class="start-actions" hidden><button type="button" class="primary" id="biblical">Start with the evidence</button>
-<button type="button" data-begin>Match my beliefs in 3 questions</button></div>
-<a class="current" href="traditions.html">Check what my church teaches</a></div>
+<div id="welcome">
+<h1 tabindex="-1">What are you trying to figure out?</h1>
+<div class="choices">
+<a href="index.html?start=find">Which church should I visit?</a>
+<a href="index.html?start=catholic">What’s the difference between Catholic and Christian?</a>
+<a href="index.html?start=church">What does my church believe?</a>
+<a href="index.html?start=faith">Who is Jesus?</a>
+<a href="topics.html">I have a question about the Bible</a>
+</div></div>
+<section id="find" hidden><h2 tabindex="-1">Where are you starting from?</h2>
+<div class="choices">
+<a href="index.html?start=evidence">I’m new. Suggest a first visit.</a>
+<a href="index.html?start=visit">I know some of my beliefs. Ask me three questions.</a>
+<a href="traditions.html">I’m deciding between two churches.</a>
+</div></section>
+<section id="catholic" hidden>
+<h2 tabindex="-1">Catholics are Christians.</h2>
+<p>“Christian” is the larger group. It includes Catholics, Orthodox Christians and Protestants such as Baptists and Lutherans. All three affirm that Jesus is God and rose from the dead.</p>
+<p>Catholics trust the pope and bishops to interpret the Bible and the teachings passed down from the apostles. Most Protestants say the Bible can overrule any church decision.</p>
+<h3>Where do Catholics and Protestants differ?</h3>
+<div class="choices">{quick}</div></section>
+<section id="church" hidden>
+<h2 tabindex="-1">Which church do you go to?</h2>
+<div class="choices">{churches}<a href="index.html?start=find">I’m not sure</a></div></section>
 {evidence()}
 {visits.finder()}
 <div id="opening" hidden><div class="tag">Exploring Christianity · 1 of 2</div>
 <h2 tabindex="-1">Do you believe Jesus is God?</h2>
 <p>Choose a starting point for three short readings. You can check each conclusion against the evidence.</p>
 <div class="answers">{''.join(buttons)}</div>
-<button class="go-back" type="button">Back</button></div>
+</div>
 <div id="followup" hidden><div class="tag">Question 2 of 2</div>{''.join(branches)}
-<button class="go-back" type="button">Back</button></div>
-</div><img src="hill.svg" alt=""></section>
-{visits.quick_list()}
-<section class="finding"><h2>Still exploring Jesus?</h2>
-<p><button type="button" id="explore" hidden>Guide me through the evidence</button>
-<a href="topics.html">All {len(pages)} questions</a></p></section>'''
+</div>
+</div><img src="hill.svg" alt=""></section>'''
 
 
 def reading(slug, pages):
@@ -153,11 +169,14 @@ def reading(slug, pages):
 <div class="next">{end}</div>
 <div class="guide-links">{'<span>Previous: ' + prev + '</span>' if prev else ''}
 <a href="index.html">Start over</a></div></template>''')
-    follow = follow or {
-        'succession': 'papacy', 'canon': 'canon-study', 'communion': 'confession',
-        'confession': 'salvation', 'purgatory': 'departed', 'icons': 'saints',
+    follow = {
+        'purgatory': 'canon', 'canon': 'departed', 'departed': 'saints',
+        'saints': 'scripture', 'scripture': 'salvation', 'salvation': 'churches',
+        'succession': 'papacy', 'communion': 'confession',
+        'confession': 'salvation', 'icons': 'saints',
         'election': 'perseverance', 'perseverance': 'salvation', 'exclusivity': 'christianity',
         'ministry': 'succession', 'gifts': 'scripture', 'sabbath': 'scripture', 'return': 'resurrection',
-    }.get(slug, 'traditions')
-    return f'''<div id="next"><div class="next"><div class="tag">Read next</div>{link(follow)}</div></div>
+    }.get(slug, follow or 'churches')
+    next_link = '<a href="index.html?start=find">Which church should I visit?</a>' if slug == 'churches' else link(follow)
+    return f'''<div id="next"><div class="next"><div class="tag">Next question</div>{next_link}</div></div>
 {''.join(alternatives)}'''

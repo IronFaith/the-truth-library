@@ -4,7 +4,31 @@ const url = new URL(location);
 const normalize = value => value.toLowerCase().normalize('NFD')
   .replace(/[\u0300-\u036f’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
+const menu = document.querySelector('#menu');
+const back = document.querySelector('#back');
+const home = document.querySelector('#home');
+const previous = document.referrer && new URL(document.referrer);
+const internal = previous && previous.origin === location.origin &&
+  new URL('.', previous).href === new URL('.', location).href;
+function navigation(atHome = false) {
+  home.hidden = atHome;
+  back.hidden = atHome;
+}
+navigation();
+back.onclick = event => {
+  if (internal || history.state?.guided) {
+    event.preventDefault();
+    history.back();
+  }
+};
+document.addEventListener('click', event => {
+  if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+});
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.open) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
   if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey ||
       event.target.matches('input,select,textarea')) return;
   event.preventDefault();
@@ -22,10 +46,6 @@ if (guide) {
   const steps = [...guide.querySelectorAll('.visit-step')];
   const profiles = [...guide.querySelectorAll('template[data-name]')];
   const result = guide.querySelector('#result');
-  guide.querySelector('.start-actions').hidden = false;
-  const explore = document.querySelector('#explore');
-  explore.hidden = false;
-  explore.onclick = () => go({screen: 'faith'});
   const priority = guide.querySelector('#priority');
   function showCase(index) {
     priority.selectedIndex = index;
@@ -115,14 +135,16 @@ if (guide) {
   }
 
   function render(focus) {
-    const {screen, step, answers = []} = history.state || {};
+    const {step, answers = []} = history.state || {};
+    const screen = history.state?.screen || new URL(location).searchParams.get('start');
     let active = guide.querySelector('#welcome');
+    if (['find', 'catholic', 'church'].includes(screen)) active = document.getElementById(screen);
     if (screen === 'evidence') {
       active = guide.querySelector('#biblical-start');
-      showCase(history.state.priority || 0);
+      showCase(history.state?.priority || 0);
     }
     if (screen === 'faith') active = guide.querySelector('#opening');
-    if (screen === 'followup') {
+    if (screen === 'followup' && step !== undefined) {
       active = guide.querySelector('#followup');
       for (const el of active.querySelectorAll('[data-question]')) el.hidden = el.dataset.question !== step;
     }
@@ -131,41 +153,30 @@ if (guide) {
       if (active === result) recommend(answers);
     }
     for (const el of guide.querySelectorAll(':scope > div > :is(div,section)')) el.hidden = el !== active;
-    guide.classList.toggle('show-result', active === result || screen === 'evidence');
-    guide.parentElement.classList.toggle('in-guide', !!screen);
+    navigation(active.id === 'welcome');
+    guide.classList.toggle('show-result', active === result || screen === 'evidence' || screen === 'catholic');
+    guide.parentElement.classList.toggle('in-guide', active.id !== 'welcome');
     if (focus) {
       active.querySelector(':not([hidden]) > [tabindex="-1"]').focus({preventScroll: true});
       window.scrollTo(0, 0);
     }
   }
   function go(state) {
-    history.pushState(state, '');
+    history.pushState({...state, guided:true}, '', `index.html?start=${state.screen === 'followup' ? 'faith' : state.screen}`);
     render(true);
   }
-  document.querySelectorAll('a[href="index.html"]').forEach(link => {
-    link.onclick = event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      go({});
-    };
-  });
   guide.onclick = event => {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.matches('[data-begin]')) go({screen: 'visit', answers: []});
-    if (button.matches('#biblical')) go({screen: 'evidence'});
     if (button.matches('[data-step]')) go({screen: 'followup', step: button.dataset.step});
     if (button.matches('[data-answer]')) {
-      go({screen: 'visit', answers: [...history.state.answers, button.dataset.answer]});
+      go({screen: 'visit', answers: [...(history.state?.answers || []), button.dataset.answer]});
     }
     if (button.matches('.go-back')) history.back();
   };
   window.addEventListener('popstate', () => render(true));
-  const start = url.searchParams.get('start');
-  if (['evidence', 'visit', 'faith'].includes(start)) {
-    history.replaceState({}, '', url.pathname);
-    go({screen: start, answers: []});
-  } else render(false);
+  render(false);
 }
 
 function revealSection() {
@@ -180,87 +191,76 @@ window.addEventListener('hashchange', revealSection);
 
 const compare = document.querySelector('#compare');
 if (compare) {
-  const [left, right, topic] = compare.querySelectorAll('select');
-  const allProfiles = compare.querySelector('#profiles');
-  const overview = compare.querySelector('#overview');
-  function fillOverview() {
-    const items = overview.querySelector('div');
-    items.replaceChildren();
-    for (const option of topic.options) {
-      const section = document.getElementById('topic-' + option.value);
-      const row = section.querySelector(`[data-church="${left.value}"] div`);
-      const link = document.createElement('a');
-      link.href = `traditions.html?left=${left.value}&topic=${option.value}`;
-      link.textContent = option.text;
-      items.append(link, row.firstChild.textContent.trim());
-    }
+  const links = [...compare.querySelectorAll('[data-key]')];
+  const names = new Map(links.map(a => [a.dataset.key, a.textContent]));
+  const params = url.searchParams;
+  const anchor = location.hash.slice(1);
+  const left = names.has(anchor) ? anchor : names.has(params.get('left')) ? params.get('left') : '';
+  const right = left && left !== params.get('right') && names.has(params.get('right')) ? params.get('right') : '';
+  const selected = [left, right].filter(Boolean);
+  const topic = document.getElementById('topic-' + params.get('topic'));
+  const choosing = params.has('pair') || (!left && !topic);
+  function path(values) {
+    const query = new URLSearchParams(Object.entries(values).filter(([,v]) => v));
+    return 'traditions.html' + (query.size ? '?' + query : '');
   }
-  overview.ontoggle = () => {
-    if (overview.open) fillOverview();
-  };
-  for (const select of [left, right, topic]) {
-    const requested = url.searchParams.get(select.id);
-    if ([...select.options].some(o => o.value === requested)) select.value = requested;
-  }
-  const linked = document.getElementById(location.hash.slice(1));
-  if (linked?.classList.contains('profile')) {
-    left.value = linked.id;
-    linked.querySelector('details').open = true;
-  }
-  function fillComparison(event) {
-    if (!left.value && event?.target === right && right.value) {
-      left.value = right.value;
-      right.value = '';
+  const title = compare.querySelector('h1');
+  const subjects = compare.querySelector('#choose-topic');
+  compare.querySelector('#choose-church').hidden = !choosing;
+  compare.querySelector('#change').hidden = choosing;
+  compare.querySelector('.scope').hidden = choosing;
+  subjects.hidden = choosing || !!topic;
+  if (choosing) {
+    title.textContent = left ? `Compare ${names.get(left)} with…` : 'Which church should we look at first?';
+    if (left) for (const link of links) {
+      link.hidden = link.dataset.key === left;
+      link.href = path({left, right:link.dataset.key, topic:params.get('topic')});
     }
-    if (!left.value || right.value === left.value) right.value = '';
-    for (const option of right.options) option.disabled = !!left.value && option.value === left.value;
-    const selected = [left.value, right.value].filter(Boolean);
-    overview.hidden = selected.length !== 1;
-    if (overview.hidden) overview.open = false;
-    else {
-      overview.querySelector('summary').textContent =
-        `See all ${topic.length} teachings: ${left.selectedOptions[0].text}`;
-      if (overview.open) fillOverview();
+  } else {
+    title.textContent = selected.map(key => names.get(key)).join(' and ') || 'All six churches';
+    for (const link of subjects.querySelectorAll('[data-topic]')) {
+      link.href = path({left, right, topic:link.dataset.topic});
     }
-    compare.classList.toggle('two', selected.length === 2);
-    for (const section of compare.querySelectorAll('.teaching')) {
-      section.hidden = section.id !== 'topic-' + topic.value;
-      if (section.hidden) continue;
-      for (const row of section.querySelectorAll('[data-church]')) {
-        const index = selected.indexOf(row.dataset.church);
-        row.hidden = selected.length > 0 && index < 0;
-        row.style.order = index;
+    if (left && !right && !topic) {
+      const overview = subjects.querySelector('#overview');
+      overview.hidden = false;
+      for (const link of subjects.querySelectorAll('[data-topic]')) {
+        const section = document.getElementById('topic-' + link.dataset.topic);
+        const text = section.querySelector(`[data-church="${left}"] div`).firstChild.textContent;
+        overview.querySelector('div').append(link.cloneNode(true), text.trim());
       }
     }
-    allProfiles.hidden = !selected.length;
-    for (const profile of allProfiles.querySelectorAll('.profile')) {
-      profile.hidden = !selected.includes(profile.id);
-      profile.style.order = selected.indexOf(profile.id);
-    }
-    compare.querySelector('.turn span').textContent = `${topic.selectedIndex+1} of ${topic.length}`;
-    for (const s of [left, right, topic]) {
-      if (s.value) url.searchParams.set(s.id, s.value);
-      else url.searchParams.delete(s.id);
-    }
-    if (event) history.replaceState(null, '', url.pathname + url.search);
+    const change = compare.querySelector('#other-topic');
+    change.hidden = !topic;
+    change.href = left ? path({left, right}) : 'topics.html';
+    const pair = compare.querySelector('#other-church');
+    if (left) pair.href = path({left, pair:1, topic:params.get('topic')});
+    if (right) pair.textContent = 'Change second church';
   }
-  compare.querySelector('.picker').hidden = false;
-  compare.querySelector('.turn').hidden = false;
-  for (const select of [left, right, topic]) select.onchange = fillComparison;
-  for (const button of compare.querySelectorAll('.turn button')) {
-    button.onclick = event => {
-      topic.selectedIndex = (topic.selectedIndex + (button.id === 'prev' ? -1 : 1) + topic.length) % topic.length;
-      fillComparison(event);
-      compare.querySelector('.picker').scrollIntoView({block:'start'});
-    };
+  compare.classList.toggle('two', !!right);
+  for (const section of compare.querySelectorAll('.teaching')) section.hidden = choosing || section !== topic;
+  for (const row of compare.querySelectorAll('[data-church], .profile')) {
+    const index = selected.indexOf(row.dataset.church || row.id);
+    row.hidden = choosing || ((selected.length > 0 || row.classList.contains('profile')) && index < 0);
+    row.style.order = index;
   }
-  fillComparison();
+  if (names.has(anchor)) document.getElementById(anchor).querySelector('details').open = true;
 }
 revealSection();
 
 const position = document.querySelector('#position');
 if (position) {
   const next = document.querySelector('#next');
+  if (url.searchParams.get('from') === 'catholic') {
+    back.href = 'index.html?start=catholic';
+    const question = document.createElement('a');
+    question.href = back.href;
+    question.className = 'crumb';
+    question.textContent = 'Catholic and Protestant questions';
+    position.append(question);
+    const nextQuestion = next.querySelector('.next a');
+    if (!nextQuestion.search) nextQuestion.search = '?from=catholic';
+  }
   const originalPosition = position.innerHTML;
   const originalNext = next.innerHTML;
   function setPath() {
@@ -286,6 +286,8 @@ if (input) {
   const more = document.querySelector('#more');
   const lookup = document.querySelector('#lookup');
   const load = document.querySelector('#load');
+  const groups = document.querySelector('#groups');
+  const allQuestions = groups && url.searchParams.get('category') === 'All';
   let limit = 12;
   const records = cards.map(el => ({
     el, extra: !!el.closest('#more'),
@@ -303,7 +305,14 @@ if (input) {
     const q = input.value.trim();
     const words = normalize(q).split(' ').filter(Boolean);
     const filtered = kind !== filters[0];
-    const hasFilters = !!(q || filtered || page?.value);
+    if (filtered && page) kind.closest('details').open = true;
+    if (page) document.querySelector('#source-scope').textContent = page.value ? page.selectedOptions[0].text : '';
+    const hasFilters = !!(q || filtered || page?.value || allQuestions);
+    if (groups) {
+      groups.hidden = hasFilters;
+      document.querySelector('#debates').hidden = !hasFilters;
+      reset.textContent = 'Choose a different topic';
+    }
     filters.forEach(b => b.setAttribute('aria-pressed', b === kind));
     let total = 0, extras = 0;
     const visibleSources = [];
@@ -335,7 +344,7 @@ if (input) {
       `${total} ${page ? 'source' : 'page'}${total === 1 ? '' : 's'} found` :
       'No matches. Try fewer words or clear the filters.';
     reset.hidden = !hasFilters;
-    for (const [key, value] of Object.entries({q, category: filtered && kind.textContent, page: page?.value})) {
+    for (const [key, value] of Object.entries({q, category: (filtered || allQuestions) && kind.textContent, page: page?.value})) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
@@ -343,6 +352,10 @@ if (input) {
   }
   for (const b of filters) b.onclick = () => { kind = b; update(); };
   reset.onclick = () => {
+    if (groups) {
+      location.href = 'topics.html';
+      return;
+    }
     kind = filters[0];
     input.value = '';
     if (page) page.value = '';
