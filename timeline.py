@@ -85,6 +85,7 @@ def render(text, markdown, subjects, exercises):
         next_link = (f'<a class="primary" href="#{scenes[i+1][0]}">Next: {escape(scenes[i+1][2])}</a>'
                      if i+1 < len(scenes) else '<a class="primary" href="explore.html">Explore the church families</a>')
         item = exercises[topic]
+        further = explorer.case_link(topic) if key in ('corinth', 'teachers', 'trent') else ''
         chapters.append(f'''<section id="{key}" data-era="{era}" data-subject="{topic}">
 <div class="tag">{escape(date)} · {i+1} of {len(scenes)}</div>
 <h2 tabindex="-1">{escape(title)}</h2>{body}
@@ -92,7 +93,7 @@ def render(text, markdown, subjects, exercises):
 <a href="{escape(item['url'])}">{escape(item['ref'])} · {item['version']}</a>
 <p>{escape(item['direct'])}</p>{question}</div>
 <div data-perspective="{topic}" hidden></div>
-<div class="chapter-nav">{previous}<a href="#map-{topic}">Map this teaching</a>{next_link}</div></section>''')
+<div class="chapter-nav">{previous}<a href="#map-{topic}">Map this teaching</a>{further}{next_link}</div></section>''')
 
     maps, topics = [], []
     statements = {s: (claim, values) for s, claim, values in visits.readings()}
@@ -122,7 +123,7 @@ def render(text, markdown, subjects, exercises):
 <div class="fork" style="--count:{len(branches)}">{groups}</div></div>
 <div data-perspective="{topic}" hidden></div>
 <div class="chapter-nav"><a href="traditions.html?topic={topic}">All six sources</a>
-<a href="{topic}.html#evidence">Weigh the objections</a>
+<a href="{topic}.html#evidence">Weigh the objections</a>{explorer.case_link(topic)}
 <button class="primary" data-trace="{topic}" data-stage="3">Our reading</button></div></section>''')
     return f'''<section class="atlas" id="chronicle">
 <div class="chapter-bar"><h1>Church history</h1>

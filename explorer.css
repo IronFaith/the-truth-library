@@ -247,6 +247,10 @@ body:has(#trace[open]){overflow:hidden}
 .mine{box-shadow:inset 0 -3px var(--clay)}
 .map-links{border-top:1px solid var(--line);margin-bottom:6px;font-size:14px}
 .map-links .open-map{font-weight:600}
+.case-link{display:inline-block;padding:9px 0;font:500 15px/1.4 var(--sans);color:var(--pine);text-underline-offset:4px}
+[data-profile] .case-link{margin-right:16px}
+.related-case:empty{display:none}
+.related-case .case-link{font-size:14px}
 #trace-view .open-map{margin-right:14px}
 
 /* Dated witnesses and maps share one reading surface. */
@@ -381,13 +385,34 @@ body:has(#trace[open]){overflow:hidden}
 .pager span{font-size:14px;color:var(--muted)}
 .pager button{border:1px solid var(--strong)}
 .pager button:disabled{opacity:.45;cursor:default}
-.study .reader h2{font-size:clamp(24px,3vw,32px)}
+.study .reader h2{font-size:clamp(24px,3vw,32px);scroll-margin-top:88px}
 .study .reader section+section{margin-top:24px}
 .study .reader hr{display:none}
 .study .reader p{margin-bottom:18px}
 .study .reader h3{font-size:22px}
 .study .reader details{margin-top:20px}
 .study .reader details p{font:16px/1.5 var(--sans)}
+.study .record-map{list-style:none;margin:12px 0 20px;padding:0}
+.record-map li{display:grid;grid-template-columns:minmax(130px,24%) 1fr;gap:12px 22px;align-items:baseline;
+  margin:0;padding:12px 12px 12px 24px;max-width:none;font:16px/1.5 var(--sans);position:relative}
+.record-map li:before{content:'';position:absolute;top:0;bottom:0;left:5px;border-left:1px solid var(--strong)}
+.record-map li:first-child:before{top:24px}
+.record-map li:last-child:before{bottom:calc(100% - 24px)}
+.record-map li:after{content:'';position:absolute;top:19px;left:0;width:8px;height:8px;background:var(--paper);border:2px solid var(--pine);border-radius:50%}
+.record-map li>strong{font:20px/1.2 var(--serif);color:var(--pine)}
+.record-map li+li>div{border-top:1px solid var(--line);padding-top:10px;margin-top:-11px}
+.record-map li.my-family{background:var(--sand)}
+.record-map li.my-family:after{background:var(--clay);border-color:var(--clay)}
+.record-map li.my-family strong:after{content:'My church';display:block;font:600 13px var(--sans);color:var(--clay);margin-top:4px}
+.record-map a{color:var(--pine);text-decoration-color:currentColor}
+.record-map li>div>a:first-child{font-weight:600}
+.study .reader section:has(.record-map) h2{margin-top:16px}
+@media(max-width:640px){
+  .record-map li{grid-template-columns:1fr;gap:6px;padding-right:0;font-size:15px}
+  .record-map li+li>div{margin:0;padding:0;border:0}
+  .record-map li>strong{font-size:19px}
+  .map-links{gap:0 14px}
+}
 #library .choices,#groups,.journey-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:0}
 #library .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 #library .choices a,#groups a,.journey-stats a{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none}
@@ -449,6 +474,7 @@ body:has(#trace[open]){overflow:hidden}
   .pager:before{transition:width .2s ease}
 }
 @media print{
+  .study>p[hidden]{display:block!important}
   .reader>[data-label][hidden],.study .reader hr{display:block!important}
   .reader-controls,.pager,.section-links,.trace-link,.reflection{display:none}
 }

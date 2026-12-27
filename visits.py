@@ -212,7 +212,8 @@ def compare(body, subjects):
         profiles.append(f'''<div id="{key}" class="profile"><strong>{c['name']}</strong>
 <button class="save-church" data-save="{key}" aria-label="Save {c['name']} for a visit">Save for a visit</button>
 <details><summary>Why visit {escape(c["visit"])}?</summary><p>{escape(c["reason"])}</p>{explanation}{challenge}
-<p><strong>Ask:</strong> {escape(c["ask"])}</p>{maps(key, 'Find nearby')}</details></div>''')
+<p><strong>Ask:</strong> {escape(c["ask"])}</p><div class="checks">
+<a href="authority.html#{key}">Who can correct this church?</a>{maps(key, 'Find nearby')}</div></details></div>''')
     sections = []
     for slug, (title, scripture, history, positions) in subjects.items():
         rows = ''

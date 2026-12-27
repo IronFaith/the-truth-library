@@ -14,11 +14,11 @@ Christianity stands or falls on what happened to Jesus. The earliest evidence ma
 
 # resurrection | Foundations | Did Jesus rise from the dead?
 
-Paul’s letters give strong evidence that belief in a risen Jesus began early. He reports seeing Jesus himself. His list of others is one report, not hundreds of independent accounts, so it cannot settle the cause of those experiences on its own.
+We favor bodily resurrection because it explains both the reported appearances and the empty tomb. The evidence is stronger for early belief than for the details of each encounter. Paul says he saw Jesus himself, but his list of others is one report, not hundreds of independent accounts.
 
 **Earliest layer.** [Bible Odyssey on Paul][paul] places his authentic letters before the written Gospels. [Early Christian Writings dates 1 Corinthians to AD 50–60](https://www.earlychristianwritings.com/1corinthians.html). This is an estimate for the letter. In {1 Corinthians 15:1-22}, Paul distinguishes what he received from his own claim. The tradition predates the letter; Paul does not say exactly when he received it. Death, burial, raising and appearances belong together. In {1 Corinthians 15:35-58}, his contrast is between a perishable and a transformed body, not simply between having a body and having none.
 
-**Follow the testimony.** {Galatians 1:11-24} is a second letter by the same writer. It corroborates contact, not a second eyewitness. {Mark 16:1-8} presents the women finding a tomb empty and hearing an announcement. That passage stops short of a meeting with Jesus. {Luke 24:36-49} emphasizes touch and eating; {John 20:19-31} highlights wounds. These accounts share traditions; the relationship between them must be investigated before counting independent reports.
+**Follow the testimony.** In {Galatians 1:11-24} the same writer reports meeting Peter and James. {Mark 16:1-8} presents the women finding a tomb empty and hearing an announcement. That passage stops short of a meeting with Jesus. {Luke 24:36-49} emphasizes touch and eating; {John 20:19-31} highlights wounds. [Compare the four burial accounts](witnesses.html#how-many-accounts-of-the-burial) before counting them as independent reports.
 
 **How far it goes.** An empty tomb alone would leave several explanations. Experiences alone would leave the tomb unresolved. Accepting both as historical strengthens a bodily reading; a critic can question the tomb tradition and explain experiences without a physical return. Paul never says he inspected the tomb. His report of a group appearance gives no individual statements to cross-check.
 
@@ -125,6 +125,8 @@ Christians disagreed about these books long before the Reformation. Opposition t
 **Ancient disagreement.** Around 400 [Jerome’s Solomon preface][jerome] distinguishes reading Maccabees from receiving it as canonical. [Augustine II.8.12–13][augustine] includes two. [Trent IV][trent4] confirms both; [Anglican Article VI][anglican] recommends them for instruction. An early disagreement defeats easy claims of unanimity on either side.
 
 **Test the motive.** Luther’s 1545 prefaces judge [the first book][luther1] worthy of inclusion and criticize [the second][luther] over Razis and conflicting accounts of Antiochus’s death. [Calvin III.5.8][calvin] disputes the use of the second to establish purgatory. Disagreement over a doctrine and the reason a book was excluded are distinct historical questions.
+
+**When did printers leave them out?** An 1818 London Bible already omitted the Apocrypha. An 1828 American edition still printed both books. [Compare the scans](exclusion-study.html#what-printers-actually-did). The [1826 Bible Society rules](exclusion-study.html#what-changed-in-1826) limited one society’s funding and distribution, not every publisher’s choices.
 
 **Go deeper.** [Compare the dated lists and manuscripts](canon-study.html), [investigate the historical objections](exclusion-study.html) or [lead a ten-minute discussion](handout.html).
 

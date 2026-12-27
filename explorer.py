@@ -22,6 +22,16 @@ story = {
 }
 
 
+def case_link(slug):
+    if slug in ('trinity', 'jesus', 'christianity', 'resurrection'):
+        return '<a class="case-link" href="witnesses.html">Trace the reports about Jesus</a>'
+    if slug in ('churches', 'scripture', 'papacy', 'succession'):
+        return '<a class="case-link" href="authority.html">Test six claims to authority</a>'
+    if slug == 'canon':
+        return '<a class="case-link" href="exclusion-study.html#what-printers-actually-did">Compare six printed Bibles</a>'
+    return ''
+
+
 def preview(subjects):
     assert story.keys() == subjects.keys()
     options = ''.join(f'<option value="{s}">{escape(name)}</option>' for s, name in story.items())
@@ -38,6 +48,7 @@ def preview(subjects):
 <div data-perspective hidden></div>
 <div class="story-evidence"></div></div>
 <div class="map-links"><a class="open-map">Map this teaching</a>
+<span class="related-case"></span>
 <a href="journey.html#my-church">Set my church</a></div>
 <div class="story-footer"><div class="story-controls"><button class="previous">Previous</button>
 <button class="primary onward"></button></div>
@@ -99,7 +110,8 @@ def independent(subjects, example, observations):
 <button data-mine="independent">Set as my church</button>
 <a href="#worksheet">Check my own church</a></div>
 <div class="local-pair"><div class="line column-names"><span>Select a teaching</span><strong>Catholic</strong><strong>Grace Community</strong></div>
-{''.join(rows)}</div>'''
+{''.join(rows)}</div>
+<a class="case-link" id="local-verdict" href="conclusions.html#local-choice">Which would we investigate first, and why?</a>'''
 
 
 def explorer(render, subjects, example, observations):
@@ -129,6 +141,7 @@ def explorer(render, subjects, example, observations):
 <div class="tag">{path}</div><h2 tabindex="-1">{c["name"]}</h2>
 <button data-mine="{key}">Set as my church</button>
 <details class="roots"><summary>{milestone} · Explore the history</summary>{render(note)}</details>
+<a class="case-link" href="authority.html#{key}">Who can correct this church?</a>
 <a class="compare-local" href="explore.html?church=independent&amp;with={key}">Compare with a non-denominational church</a>
 <p>Select a teaching to follow the evidence. These answers represent the documents cited.</p>
 <div class="beliefs">{answers}</div><div class="checks">
@@ -182,6 +195,7 @@ def history():
 <div class="switches"><button>Yes</button><button>Not by itself</button><button>I’m unsure</button></div>
 <p hidden role="status"></p></div>
 <div class="checks"><button class="primary" data-trace="canon">Which churches accept both?</button>
+<a href="exclusion-study.html#what-printers-actually-did">What happened when Bibles went into print?</a>
 <a href="canon-study.html#dated-witnesses-what-each-can-establish">Investigate the witnesses</a></div>
 <details class="roots"><summary>Manuscript, canon or translation?</summary>
 <p>A manuscript is a handwritten copy. A canon is the list a community recognizes as Scripture. A translation renders a text in another language. Modern editors can consult many copies, so a church’s translation does not identify a single ancient manuscript.</p>
@@ -190,12 +204,18 @@ def history():
 
 def conclusions(judgment):
     rows = ''.join(f'''<details class="roots"><summary>{c["name"]}</summary>
-{visits.argument(key)}</details>''' for key, c in visits.churches.items())
+{visits.argument(key)}<a href="authority.html#{key}">Check its claim to authority</a></details>''' for key, c in visits.churches.items())
     return f'''<section class="atlas"><div class="tag">Our conclusions · Scripture as the final test</div>
 <h1>Where does the evidence lead?</h1>{judgment}
 <p>That recommendation weighs the disputed Catholic and Protestant claims below. It’s a first visit, not a verdict on every congregation.</p>
 <div class="checks"><button class="trace-link" data-trace="purgatory">Purgatory</button>
 <button class="trace-link" data-trace="saints">Saints</button><button class="trace-link" data-trace="communion">Communion</button>
 <a href="index.html?start=catholic">Compare the arguments</a></div>
+<details id="local-choice" class="roots"><summary>What if my choice is Catholic or non-denominational?</summary>
+<p>We would investigate the independent congregation first if it teaches the gospel of grace, welcomes correction from Scripture and has accountable leaders. The label alone tells us none of that. Ask who can challenge the pastor and whether members must accept any teaching the church cannot defend from Scripture.</p>
+<p>In <a href="https://www.biblegateway.com/passage/?search=Acts%2017%3A10-12&amp;version=ESV">Acts 17:10–12</a> the Bereans check preaching against Scripture. But <a href="https://www.biblegateway.com/passage/?search=2%20Thessalonians%202%3A15&amp;version=ESV">2 Thessalonians 2:15</a> also requires keeping oral apostolic teaching. An independent church must explain how it recognizes that teaching. A pastor accountable to nobody is a reason to reconsider that congregation.</p>
+<div class="checks"><a href="explore.html?church=independent">Compare a documented example</a>
+<a href="authority.html#roman-catholic">Test the Catholic case</a>
+<a href="timeline.html#map-communion">Weigh Communion</a></div></details>
 <h2>Test a church’s strongest case</h2>{rows}
 <div class="checks"><a href="index.html?start=evidence">Choose a visit by topic</a><a href="index.html?start=visit">Match my own beliefs</a></div></section>'''

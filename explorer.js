@@ -37,7 +37,7 @@
     for (const box of document.querySelectorAll('[data-perspective]')) {
       if (!box.closest('#chronicle section[hidden]')) perspective(box);
     }
-    const link = document.querySelector('.map-links a:last-child');
+    const link = document.querySelector('.map-links > a:last-child');
     if (link) link.textContent = key ? 'Change my church' : 'Set my church';
   }
   document.addEventListener('churchchange', highlightChurch);
@@ -98,7 +98,7 @@
     } else if (step === 2) {
       view.innerHTML = `${t.history}${t.timeline}
         ${document.querySelector('#chronicle') ? '' : `<a class="open-map" href="timeline.html#map-${topic}">View teaching map</a>`}
-        ${topic === 'canon' ? '<a href="history.html">Look inside three ancient Bibles</a>' : ''}
+        ${topic === 'canon' ? '<a href="history.html">Look inside three ancient Bibles</a>' : ''} ${t.related}
         <div class="history-point">A witness tells us when a belief was recorded. It may be older.</div>`;
       const timeline = view.querySelector('details');
       if (timeline) timeline.open = true;
@@ -177,6 +177,7 @@
         display.innerHTML = answers(id);
       }
       story.querySelector('.open-map').href = `timeline.html#map-${id}`;
+      story.querySelector('.related-case').innerHTML = t.related;
       story.querySelector('[data-perspective]').dataset.perspective = local ? '' : id;
       highlightChurch();
       const evidence = story.querySelector('.story-evidence');
@@ -282,6 +283,7 @@
       const key = keys.includes(requested) ? requested : 'roman-catholic';
       against.value = key;
       independent.querySelector('#catholic-note').hidden = key !== 'roman-catholic';
+      independent.querySelector('#local-verdict').hidden = key !== 'roman-catholic';
       independent.querySelector('h2').textContent = churches[key] + ' vs. non-denominational';
       independent.querySelector('.column-names strong').textContent = churches[key];
       for (const row of independent.querySelectorAll('[data-example]')) {

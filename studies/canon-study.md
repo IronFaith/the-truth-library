@@ -33,7 +33,7 @@ Shared texts use **ESV**; Maccabees uses **NABRE**. The links below were opened.
 
 ## Dated witnesses: what each can establish
 
-The books describe the second-century BC crisis under the Seleucids. The [NABRE introduction to 1 Maccabees](https://bible.usccb.org/bible/1maccabees/0) dates that work to about 100 BC and describes a lost Hebrew original and surviving Greek translation. This is an editorial reconstruction. Its separate claim about a Jewish list drawn up at the end of the first century AD needs its own evidence.
+The books describe the second-century BC crisis under the Seleucids. [J. Alberto Soggin and Lawrence Schiffman, excerpted at Early Jewish Writings](https://www.earlyjewishwritings.com/1maccabees.html), discuss the date and language of 1 Maccabees. Soggin places it around 100 BC. Schiffman argues that the surviving Greek reads like a translation from Hebrew. These are scholarly reconstructions. Neither tells us when a community recognized a fixed list of sacred books.
 
 Dates in the table are approximate dates of works or events in AD, **not** dates of surviving copies. A list that omits a title, a writer who explicitly rejects it, and a writer who uses it positively provide different evidence.
 

@@ -39,8 +39,10 @@ pages = {}
 sources = {}
 groups = {}
 studies = {
+    'witnesses': ('Research', 'Follow Paul’s account, compare the Gospels and test rival explanations of the resurrection.'),
+    'authority': ('Research', 'How six churches defend their authority, and what could correct each one.'),
     'canon-study': ('Research', 'Dated witnesses, manuscripts and tests against Esther, Hebrews and Revelation.'),
-    'exclusion-study': ('Research', 'The Reformers’ reasons, a disputed death and evidence from outside the Bible.'),
+    'exclusion-study': ('Research', 'Why the Reformers disagreed and what six printed Bibles reveal about omission.'),
     'prayer-study': ('Research', 'Prayer for the dead, appeals to saints and the timing of purification.'),
     'collections': ('Source guide', 'Annotated archives, historical texts, repositories and a separate reading queue.'),
     'handout': ('Discussion · 10 min', 'A short group reading with questions about the canon.'),
@@ -66,8 +68,9 @@ def source_type(url):
     if any(x in host for x in ('vatican', 'hanover.edu', 'churchofengland', 'oca.org', 'opc.org', 'gracechurch.org',
                                'crivoice', 'bookofconcord', 'crcna', 'sbc.net', 'ewtn', 'founders.org')):
         return 'Church teaching'
-    if any(x in url for x in ('/fathers/', 'lexundria', 'earlychristian', 'stilkunst', 'ccel.org',
-                               'augustinus', 'livius', 'sefaria', 'classics.mit', 'papalencyclicals', 'sourcebooks.fordham.edu')):
+    if any(x in url for x in ('/fathers/', 'lexundria', 'earlychristianwritings.com/text/', 'stilkunst', 'ccel.org',
+                               'augustinus', 'livius', 'sefaria', 'classics.mit', 'sourcebooks.fordham.edu',
+                               'archive.org/download/')):
         return 'Historical texts'
     return 'Research & editions'
 
@@ -97,11 +100,25 @@ def index_sources(slug, body):
             continue
         ref = parse_qs(urlsplit(url).query)
         label = a.get_text(' ', strip=True)
+        if 'archive.org/download/' in url:
+            row = a.find_parent('li')
+            if row and row.parent.name == 'ul' and row.strong:
+                label = row.strong.get_text(strip=True) + ' · ' + label
+            elif 'statementbycommi' in url:
+                label = 'Bible Society circular · 1827 · ' + label
+            elif 'britishbiblesoc' in url:
+                label = 'Canton · Bible Society history I · ' + label
+            elif '1559calv' in url:
+                label = 'Calvin · Institutes · 1559 · ' + label.removeprefix('1559 ')
+            elif '1545-biblia' in url:
+                label = 'Luther · Maccabees prefaces · 1545 · ' + label
         if 'biblegateway' in url:
             label = ref['search'][0] + ' · ' + ref['version'][0]
-        elif 'usccb.org/bible/2maccabees/' in url:
-            label = '2 Maccabees ' + url.split('/')[-1] + ' · NABRE with notes'
         source = sources.setdefault(url, dict(labels=[], uses=[], kind=source_type(url)))
+        if slug in studies:
+            heading = a.find_previous('h2')
+            if heading:
+                source.setdefault('chapters', {}).setdefault(slug, heading['id'])
         if slug not in source['uses']:
             source['uses'].append(slug)
         if label not in source['labels']:
@@ -205,6 +222,7 @@ def publisher(url):
         'churchofengland.org': 'Church of England', 'oca.org': 'Orthodox Church in America',
         'bfm.sbc.net': 'Southern Baptist Convention', 'founders.org': 'Founders Ministries · 1689 confession',
         'crivoice.org': 'CRI/Voice · Jerusalem, 1672', 'newadvent.org': 'New Advent · historical text',
+        'archive.org': 'Internet Archive · scan',
         'biblegateway.com': 'Bible Gateway · ' + parse_qs(urlsplit(url).query).get('version', [''])[0],
     }.get(host, host)
 
@@ -406,7 +424,7 @@ for slug, label, readings in visits.readings():
         link.decompose()
     trails[slug] = dict(title=title, label=label, readings=readings, binary=slug in visits.claims,
                         positions=positions, sides=str(sides), scripture=str(scripture), history=str(history),
-                        timeline=guide.timeline(slug), exercise=exercises[slug],
+                        timeline=guide.timeline(slug), exercise=exercises[slug], related=explorer.case_link(slug),
                         passages=''.join(map(str, panel.select('.passage'))),
                         challenges=''.join(map(str, panel.select('.weigh details:not(.passage)'))))
 trail_data = json.dumps(dict(churches=visits.labels, topics=trails, example=example), ensure_ascii=False)
@@ -443,7 +461,7 @@ def brief(slug, page):
     return f'''<article class="brief"><div id="position"><a class="crumb" href="topics.html?category={quote(page["category"])}">Questions / {esc(group_labels[page["category"]])}</a></div>
 <h1>{esc(page["title"])}</h1>
 <div class="reader" data-unit="Part">
-<section id="answer" data-label="Answer">{intro}{overview}{observations[slug]}{trace}</section>
+<section id="answer" data-label="Answer">{intro}{overview}{observations[slug]}{trace}{explorer.case_link(slug)}</section>
 <section id="evidence" data-label="Evidence"><section class="weigh">{passages}{guide.timeline(slug)}
 <details class="argument" id="argument"><summary>Read the full argument</summary>
 {evidence}<div class="evidence">{"".join(sections)}</div></details>
@@ -471,6 +489,24 @@ def chapters(body, slug):
         while h.next_sibling and h.next_sibling.name != 'h2':
             section.append(h.next_sibling.extract())
         section.insert(0, h.extract())
+        for items in section.find_all('ul', recursive=False):
+            if slug not in ('authority', 'witnesses') and h['id'] != 'what-printers-actually-did':
+                continue
+            items['class'] = 'record-map'
+            for item in items.find_all('li', recursive=False):
+                heading = item.strong.extract()
+                text = body.new_tag('div')
+                for child in list(item.contents):
+                    text.append(child.extract())
+                item.extend([heading, text])
+                if slug == 'authority':
+                    family = item.a['href'].removeprefix('#')
+                    assert family in visits.churches
+                    item['data-family'] = family
+        if slug == 'authority' and h['id'] in visits.churches:
+            link = body.new_tag('a', href='explore.html?church=' + h['id'], attrs={'class':'case-link'})
+            link.string = 'Explore this church’s teachings'
+            section.append(link)
         reader.append(section)
     body.append(reader)
     return str(body)
@@ -610,6 +646,9 @@ for url, data in sources.items():
     host = urlsplit(url).netloc.removeprefix('www.')
     key = urlsplit(url).path.rstrip('/').split('/')[-1]
     label = names.get(key, max(data['labels'], key=len))
+    if host == 'earlychristianwritings.com' and '/text/' not in url and key != 'mark-prior.html':
+        work = key.removesuffix('.html').replace('1corinthians', '1 Corinthians').title()
+        label = f'Early Christian Writings · {work} · dating'
     if host == 'gracechurch.org' and key == 'doctrinal-statement':
         label = 'Grace Community Church · ' + label.removeprefix('Grace: ')
     guide_uses = guide_sources.get(url, {})
@@ -623,6 +662,8 @@ for url, data in sources.items():
             links.append('<a href="explore.html?church=independent">Non-denominational comparison</a>')
         else:
             href = 'index.html?start=catholic' if s == 'index' else s + '.html'
+            if chapter := data.get('chapters', {}).get(s):
+                href += '#' + chapter
             links.append(f'<a href="{href}">{esc(source_titles[s])}</a>')
     links.extend(f'<a href="{target}">Guide: {esc(title)}</a>' for target, title in guide_uses.values())
     uses = ' · '.join(links)

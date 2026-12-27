@@ -7,7 +7,8 @@ def timeline(slug):
     dates = {
         'canon': [('Around 400', 'Augustine includes both books. Jerome distinguishes reading them from using them to settle doctrine.'),
                   ('1545', 'Luther prints both in a separate section of his Bible.'),
-                  ('1546', 'The Council of Trent lists both as Scripture.')],
+                  ('1546', 'The Council of Trent lists both as Scripture.'),
+                  ('1818–1828', 'A London edition skips the Apocrypha in its contents. A later American edition lists it. The British Bible Society’s 1826 funding rules did not bind every printer.')],
         'purgatory': [('Early 400s', 'Augustine supports aid for the dead but leaves a purifying fire open to inquiry.'),
                       ('1563', 'Trent reaffirms purgatory and prayers for the departed.')],
         'saints': [('Late 300s', 'Gregory of Nazianzus asks the deceased Basil for help through his prayers.'),
@@ -84,30 +85,30 @@ questions = {
 # Name, ordered readings, conclusion, optional follow-up.
 paths = {
     'from-catholic': ('Testing Catholic claims', ['scripture', 'purgatory', 'saints'],
-                      'The apostles taught by letter and by word. When a church asks you to accept a later teaching, ask how it connects that teaching to the apostles. Try the same test on a Protestant interpretation.', 'canon'),
+                      'We find stronger support for departed saints praying than for addressing them. Ask a priest how the practice reaches back to the apostles. Ask a Protestant pastor what would justify forbidding it.', 'authority'),
     'from-protestant': ('Taking Catholic claims seriously', ['papacy', 'canon', 'departed'],
-                        'Peter has a special role. Early Christians disagreed over the books of Scripture, and 2 Maccabees commends prayer for the dead. A Protestant account needs to explain all three, even if it rejects universal papal authority.', 'scripture'),
+                        'Peter has a special role, and 2 Maccabees commends prayer for the dead. Neither establishes a universal papacy or a final cleansing by itself. Ask your pastor why the early churches that received both books were mistaken.', 'authority'),
     'case': ('The case for Christianity', ['christianity', 'resurrection', 'jesus'],
-             'The earliest Christians proclaimed a risen Jesus, and John calls him God. The central question is whether God raising Jesus best explains the testimony.',
-             'trinity'),
+             'John calls Jesus God. We favor resurrection as the explanation for the reports, but a sincere witness can be mistaken. Compare Paul’s own claim with the accounts of the tomb before deciding.',
+             'witnesses'),
     'history': ('The historical evidence', ['resurrection', 'christianity', 'jesus'],
-                'Paul reports an appearance and names others. John records a confession of Jesus as God. These texts show what was proclaimed; deciding what happened requires weighing the explanations.',
-                'method'),
+                'Paul reports seeing Jesus and names others. The early proclamation is better documented than the details of each encounter. Try explaining the appearances first without the tomb reports, then with them.',
+                'witnesses'),
     'identity': ('Who Jesus is', ['jesus', 'trinity', 'resurrection'],
-                 'John calls Jesus God while distinguishing him from the Father. That explains why Christians confess his divinity. Whether the resurrection happened is a separate historical question.',
+                 'John calls Jesus God while distinguishing him from the Father. Read Thomas’s confession in John 20 alongside the wounds he is shown. What would it take to trust the report as history?',
                  'christianity'),
     'god': ('Jesus and the Father', ['trinity', 'jesus', 'filioque'],
-            'The biblical texts distinguish Father, Son and Spirit while affirming one God. Later creeds explain that pattern. Even churches that share it disagree about the Spirit’s eternal origin.',
+            'The texts distinguish Father, Son and Spirit while affirming one God. We favor the original creed’s wording about the Spirit. Ask an Eastern and a Western Christian whether being sent by the Son means proceeding eternally from him.',
             'churches'),
     'church': ('Choosing a church', ['churches', 'scripture', 'papacy'],
                'Scripture supports both testing teaching and having leaders who can settle disputes. Peter’s role is clear. A permanent right for Rome to decide for every church needs an additional argument. Compare how each tradition defends its authority.',
-               'traditions'),
+               'authority'),
     'grace': ('Grace, faith and baptism', ['salvation', 'baptism', 'infants'],
-              'Salvation is a gift, and living faith bears fruit. The apostles closely connect baptism with faith. The dispute over infants turns on whether the promise extends to a child before a personal profession.',
+              'Salvation is a gift, and living faith bears fruit. Baptism is closely tied to faith. Ask a Lutheran and a Baptist how Peter’s promise to children in Acts 2 fits his call to repent.',
               'perseverance'),
     'prayer': ('Mary and the saints', ['mary', 'saints', 'departed'],
-               'Honoring Mary, asking saints to pray and praying for the dead are three different acts. Scripture directly calls Mary blessed. The case for the other two depends on further interpretation and, for some arguments, the canon.',
-               'canon'),
+               'Scripture calls Mary blessed. We favor praying directly to God. Read 2 Maccabees 12 and 15 side by side: who asks for help, who prays and who receives the request?',
+               'prayer-study'),
 }
 
 
@@ -184,7 +185,8 @@ def identify():
 <p>These are clues. Confirm the name on the church’s “About” or “Beliefs” page.</p>{items}
 <details><summary>None of these, or it says “non-denominational”</summary>
 <p>Ask, “Who can be baptized, and what do the bread and cup mean here?” Compare the answers even if the church has no formal affiliation.</p>
-<div class="checks"><a href="traditions.html?topic=infants">Who gets baptized?</a>
+<div class="checks"><a href="explore.html?church=independent#worksheet">Check my congregation</a>
+<a href="traditions.html?topic=infants">Who gets baptized?</a>
 <a href="traditions.html?topic=communion">What does Communion mean?</a></div></details></section>'''
 
 
@@ -252,6 +254,7 @@ def home(quick, preview):
 <h2 tabindex="-1">Do you believe Jesus is God?</h2>
 <p>Choose a starting point for three short readings. You can check each conclusion against the evidence.</p>
 <div class="answers">{''.join(buttons)}</div>
+<a class="case-link" href="witnesses.html">Start with the historical reports about Jesus</a>
 </div>
 <div id="followup" hidden><div class="tag">Question 2 of 2</div>{''.join(branches)}
 </div>

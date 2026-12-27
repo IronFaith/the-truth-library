@@ -235,6 +235,14 @@ if (reader) {
   const selector = controls.querySelector('select');
   const buttons = [];
   let current = 0;
+  const families = reader.querySelectorAll('[data-family]');
+  if (families.length) {
+    function markFamily() {
+      for (const row of families) row.classList.toggle('my-family', row.dataset.family === journey.church);
+    }
+    markFamily();
+    document.addEventListener('churchchange', markFamily);
+  }
   function show(index, move = false) {
     current = index;
     parts.forEach((part, n) => {
@@ -246,6 +254,10 @@ if (reader) {
       controls.querySelector('button').textContent = index < 0 ? 'One at a time' : 'Show all';
     }
     pager.hidden = index < 0;
+    if (!brief) {
+      const intro = reader.parentElement.querySelectorAll(':scope > p');
+      for (const paragraph of intro) paragraph.hidden = index > 0;
+    }
     pager.firstElementChild.disabled = index <= 0;
     pager.lastElementChild.disabled = index === parts.length - 1;
     pager.lastElementChild.textContent = brief && parts[index+1] ? 'Next: ' + parts[index+1].dataset.label : 'Next';
