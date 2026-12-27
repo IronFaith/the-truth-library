@@ -152,7 +152,7 @@ directory = {
     'Compare beliefs': [
         ('traditions.html', 'All six churches'),
         ('traditions.html?pair=1', 'Choose two churches'),
-        ('explore.html?church=independent', 'Catholic vs. non-denominational'),
+        ('explore.html?church=independent', 'Check a non-denominational church'),
         ('index.html?start=catholic', 'Catholic vs. Protestant'),
         ('conclusions.html', 'Our conclusions')],
     'Study the evidence': [
@@ -174,7 +174,7 @@ def shell(slug, title, active, content, desc):
     interactive = 'data-trace=' in content or 'id="sample"' in content
     scripts = '<script defer src="explorer.js"></script>' if interactive else ''
     area = {'history':'studies', 'timeline':'studies', 'sources':'studies', 'method':'studies', 'conclusions':'traditions'}.get(active, active)
-    links = ''.join(f'<a href="{s}.html" data-area="{s}"' +
+    links = ''.join(f'<a href="{s}.html{"?pair=1" if s == "traditions" else ""}" data-area="{s}"' +
                     (f' aria-current="{"page" if slug == s else "true"}"' if area == s else '') +
                     f'>{label}</a>' for s, label in nav.items())
     write(slug + '.html', f'''<!doctype html>
@@ -243,7 +243,6 @@ def short_answers():
 
     opening, *blocks = re.split(r'^## ', read('answers.md'), flags=re.M)
     verdict = render(opening)
-    index_sources('index', verdict)
     lead = verdict.p.extract()
     for block in blocks:
         header, text = block.split('\n', 1)
@@ -263,25 +262,26 @@ def short_answers():
         answers[slug] = (answer, documents, visit)
         pages[slug]['text'] += f' Catholic vs Christian Protestant {label} {question} ' + fragment.get_text(' ', strip=True)
         rows[slug] = f'''<div class="line"><div class="row-question"><a href="{slug}.html?from=catholic">{esc(question)}</a>
-<button aria-expanded="false" aria-controls="check-{slug}">Evidence</button></div>
+<button aria-expanded="false" aria-controls="check-{slug}">Sources</button></div>
 <div>{esc(left)}</div><div>{esc(right)}</div></div>
-<div class="row-case" id="check-{slug}" hidden>{assessment}{documents}
+<div class="row-case" id="check-{slug}" hidden>{documents}
 <a href="{slug}.html?from=catholic">Read the answer and objections</a></div>'''
         pages[slug]['title'] = question
     order = ('scripture', 'canon', 'purgatory', 'departed', 'saints', 'salvation')
     assert rows.keys() == set(order)
-    return answers, f'''<div class="verdict">{lead}
+    judgment = f'''<div class="verdict">{lead}
 <details><summary>Why Protestant over Catholic?</summary>{verdict}
-<a href="sources.html?page=index">Sources for this judgment</a></details></div>
-<div class="contrast-table"><div class="line column-names"><span>Question</span><strong>Catholic</strong><strong>Protestant views</strong></div>
+<a href="sources.html?page=conclusions">Sources for this judgment</a></details></div>'''
+    return answers, judgment, f'''<div class="contrast-table"><div class="line column-names"><span>Question</span><strong>Catholic</strong><strong>Protestant views</strong></div>
 {''.join(rows[k] for k in order)}</div>
 <p class="scope">Choose a question for the passages and church documents. Protestant summaries reflect the examples here, not every congregation.</p>'''
 
 
-answers, quick = short_answers()
+answers, judgment, quick = short_answers()
 profiles = BeautifulSoup(pages['traditions']['body'], 'html.parser')
 subjects = visits.read_subjects(profiles, pages)
 example = explorer.local_example()
+questions = explorer.local_questions(example)
 exercises = {}
 for row in read('exercises.md').splitlines():
     if not row or row.startswith('#'):
@@ -301,6 +301,11 @@ def passage_note(ref, observation, kind='In the passage'):
 
 
 observations = {s: passage_note(item['ref'], item['direct']) for s, item in exercises.items()}
+lesson_notes = dict(observations)
+lesson_notes['scripture'] += passage_note('Acts 17:10-12', 'The Bereans check Paul’s message against Scripture.', 'Read alongside')
+lesson_notes['departed'] += passage_note('2 Maccabees 12:38-46', 'The writer approves of prayer for the dead. Churches disagree on this book’s authority.', 'Disputed book')
+lesson_notes['saints'] = passage_note('1 Timothy 2:1-6', 'Paul calls for prayer for others and names Christ as the one mediator.') + passage_note(
+    exercises['saints']['ref'], exercises['saints']['direct'], 'Disputed book')
 
 
 def render_note(text):
@@ -309,12 +314,12 @@ def render_note(text):
 
 sections = {
     'explore': ('Find my church', 'Explore six traditions or compare a local church’s beliefs.',
-                 explorer.explorer(render_note, subjects, example, observations)),
+                 explorer.explorer(render_note, example, lesson_notes)),
     'timeline': ('Church history & teaching maps', 'Follow a timeline of Christian beliefs from the early churches through the Reformation and beyond.',
                  timeline.render(read('timeline.md'), render_note, subjects, exercises)),
     'history': ('Bible & history', 'Explore Greek manuscripts, the canon and the books of Maccabees.', explorer.history()),
     'conclusions': ('Our conclusions', 'Where does the evidence lead? Test the reasons to visit each church.',
-                    explorer.conclusions(str(BeautifulSoup(quick, 'html.parser').select_one('.verdict')))),
+                    explorer.conclusions(judgment)),
 }
 for slug, (title, desc, content) in sections.items():
     assert slug not in pages, slug
@@ -329,7 +334,7 @@ for slug, (title, desc, content) in sections.items():
     index_sources(slug, document)
     shell(slug, title, slug, content, desc)
 status = '<p id="status" role="status"></p><button hidden id="reset">Show all</button>'
-home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick, explorer.preview(subjects)))
+home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick, explorer.preview(subjects, observations)))
 shell('index', 'What does your church believe?', 'index', home,
       'Compare six churches, read the Bible passages and check the original church documents.')
 group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches and the Bible',
@@ -342,6 +347,7 @@ for group, items in directory.items():
     for href, name in items:
         if '?' in href or href in ('journey.html', 'sources.html', 'studies.html'):
             tools[f'tool-{len(tools)}'] = href, name, group
+tools['local-comparison'] = 'index.html?lesson=trinity&view=independent&with=roman-catholic', 'Catholic and non-denominational churches', 'Compare beliefs'
 for key, church in visits.churches.items():
     tools[f'profile-{key}'] = f'explore.html?church={key}', church['name'], 'Church profile'
 tool_cards = ''.join(f'<a class="entry" data-extra data-id="{key}" href="{href}"><h3>{esc(label)}</h3><p>{group}</p></a>'
@@ -423,6 +429,7 @@ for slug, label, readings in visits.readings():
     for link in sides.select('a'):
         link.decompose()
     trails[slug] = dict(title=title, label=label, readings=readings, binary=slug in visits.claims,
+                        intro=explorer.story[slug], observation=lesson_notes[slug], ask=questions[slug],
                         positions=positions, sides=str(sides), scripture=str(scripture), history=str(history),
                         timeline=guide.timeline(slug), exercise=exercises[slug], related=explorer.case_link(slug),
                         passages=''.join(map(str, panel.select('.passage'))),
@@ -633,7 +640,7 @@ source_notes = {
     'chapter-31-state-humanity-after-death-resurrection-of-dead': 'Paragraph 1 places the righteous in paradise, made perfect in holiness at death.',
     'funeral-service': 'See Commendation and Farewell for the prayer entrusting the deceased to God’s mercy.',
 }
-source_titles = {'index': 'Why Protestant rather than Catholic?', **{s: p['title'] for s, p in pages.items()}}
+source_titles = {s: p['title'] for s, p in pages.items()}
 source_titles.update({s: item[0] for s, item in sections.items()})
 source_roles = {
     'Scripture': 'Read the surrounding verses to check the interpretation.',
@@ -658,10 +665,12 @@ for url, data in sources.items():
             continue
         if s == 'timeline':
             links.append(f'<a href="timeline.html#{timeline_targets[url]}">{esc(source_titles[s])}</a>')
-        elif s == 'explore' and host in ('gracechurch.org', 'pewresearch.org'):
-            links.append('<a href="explore.html?church=independent">Non-denominational comparison</a>')
+        elif s == 'explore' and host == 'pewresearch.org':
+            links.append('<a href="explore.html?church=independent#affiliation">Non-denominational affiliation</a>')
+        elif s == 'explore' and host == 'gracechurch.org':
+            links.append('<a href="explore.html?church=independent#example">Non-denominational example</a>')
         else:
-            href = 'index.html?start=catholic' if s == 'index' else s + '.html'
+            href = s + '.html'
             if chapter := data.get('chapters', {}).get(s):
                 href += '#' + chapter
             links.append(f'<a href="{href}">{esc(source_titles[s])}</a>')
@@ -712,7 +721,7 @@ for name, doc in docs.items():
         assert (out / target).is_file(), (name, target)
         if target == 'traditions.html':
             for key, values in parse_qs(link.query).items():
-                allowed = {'topic': subjects, 'left': visits.churches, 'right': visits.churches, 'pair': ['1']}
+                allowed = {'topic': subjects, 'left': visits.churches, 'right': visits.churches, 'pair': ['1', 'independent']}
                 assert values[0] in allowed[key], link
         if target == 'sources.html' and 'page' in parse_qs(link.query):
             scope = parse_qs(link.query)['page'][0]

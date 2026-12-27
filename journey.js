@@ -27,7 +27,13 @@ const journey = (() => {
     render();
   }
   function render() {
-    if (resume) resume.hidden = !(saved.read.length || saved.churches.length || saved.match || saved.church);
+    if (resume) {
+      resume.hidden = !saved.lesson || new URL(location).searchParams.has('lesson');
+      if (saved.lesson) {
+        resume.href = 'index.html?' + saved.lesson.query;
+        resume.textContent = 'Resume ' + saved.lesson.label;
+      }
+    }
     if (currentChurch !== saved.church) {
       currentChurch = saved.church;
       document.dispatchEvent(new Event('churchchange'));
@@ -133,6 +139,9 @@ const journey = (() => {
     } else if (plan || chosen.length) {
       next.href = plan ? '#match' : '#plans';
       next.textContent = 'Prepare for a visit: ' + (plan || chosen[0]).querySelector('h3').textContent;
+    } else if (saved.lesson) {
+      next.href = 'index.html?' + saved.lesson.query;
+      next.textContent = 'Resume ' + saved.lesson.label;
     } else {
       next.href = 'index.html?start=guide';
       next.textContent = 'Choose a starting point';
@@ -191,6 +200,11 @@ const journey = (() => {
   render();
   return {
     get church() { return currentChurch; },
+    get hasLesson() { return !!saved.lesson; },
+    lesson(query, label) {
+      saved.lesson = {query, label};
+      store();
+    },
     match(value) {
       saved.match = value;
       store();

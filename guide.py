@@ -156,21 +156,6 @@ def evidence():
 <div class="guide-links"><button type="button" data-begin>Match my beliefs instead</button></div></section>'''
 
 
-def starting_points():
-    routes = [
-        ('index.html?start=faith', 'Discover', 'Explore Christianity', 'Who is Jesus? Did he rise from the dead?',
-         'M22 4v22m-7-15h14M2 35q20-18 40 0M6 38q16-14 32 0M4 13l6 3m-6 6 5-1m31-8-6 3m6 6-5-1'),
-        ('index.html?start=catholic', 'Compare', 'Catholic vs. Protestant', 'See both sides and why we lean Protestant.',
-         'M4 9h8v30H4zM4 14h8M4 34h8M15 6h8v33h-8zM15 11h8m-8 23h8M26 12l7-2 7 27-7 2zM28 17l6-2m-2 18 6-2'),
-        ('index.html?start=find', 'Decide', 'Plan a church visit', 'Choose a first visit and what to ask.',
-         'M4 39h36M9 39V24l13-9 13 9v15M6 26l16-12 16 12M22 4v10m-4-6h8M18 39v-8a4 4 0 0 1 8 0v8M14 30v4m16-4v4'),
-    ]
-    return ''.join(f'''<a href="{link}"><svg viewBox="0 0 44 44" aria-hidden="true">
-<circle cx="29" cy="16" r="13"/><path d="{drawing}"/></svg>
-<span><span class="tag">{stage}</span>{title}<small>{hint}</small></span></a>'''
-                   for link, stage, title, hint, drawing in routes)
-
-
 def identify():
     clues = [
         ('The priest mentions the pope by name at Mass', 'Check whether the parish belongs to a Roman Catholic diocese.', 'roman-catholic'),
@@ -208,18 +193,7 @@ def home(quick, preview):
     churches = ''.join(f'<a href="traditions.html?left={key}"><span>{c["name"]}<small>{hint}</small></span></a>'
                        for (key, c), hint in zip(visits.churches.items(), hints))
     return f'''<section class="hero" id="guide"><div>
-<div id="welcome">
-<div class="mast"><div><h1 tabindex="-1">What does your church believe?</h1>
-<p>Catholics, Orthodox Christians and Protestants confess Jesus as God. Why do they disagree about so much else?</p>
-<div class="actions"><a class="primary" href="explore.html">Find my church</a>
-<a class="secondary" href="traditions.html">Compare churches</a></div>
-<div class="entry-links"><a href="index.html?start=guide">Guide me through it</a>
-<a href="timeline.html">Explore church history</a>
-<a id="resume" href="journey.html" hidden>Continue my journey</a></div>
-</div><img src="hill.svg" alt=""></div>
-{preview}
-<div class="choices">{starting_points()}</div>
-</div>
+<div id="welcome">{preview}</div>
 <section id="start" hidden><h2 tabindex="-1">Where are you starting?</h2>
 <p>Your choice changes the reading order. Everyone sees the same evidence.</p>
 <div class="choices">
@@ -237,11 +211,10 @@ def home(quick, preview):
 </div></section>
 <section id="catholic" hidden>
 <h2 tabindex="-1">Catholic vs. Protestant</h2>
-<a href="explore.html?church=independent">Looking for Catholic vs. non-denominational?</a>
-<p><strong>Catholics are Christians.</strong> So are Protestants and Orthodox Christians. All three affirm that Jesus is God and rose from the dead.</p>
+<p>Both confess Jesus as God and believe he rose from the dead. Start with who decides what Christians must believe. That affects how each side answers the other questions.</p>
 {quick}
-<div class="checks"><a href="traditions.html?left=roman-catholic&amp;right=lutheran">Catholic vs. Lutheran</a>
-<a href="traditions.html">Compare all six churches</a><a href="method.html">How we weigh evidence</a></div></section>
+<div class="checks"><a href="traditions.html?left=roman-catholic&amp;pair=1">Choose a specific church to compare</a>
+<a href="conclusions.html">Read our assessment</a></div></section>
 <section id="church" hidden>
 <h2 tabindex="-1">Look up a church’s beliefs</h2>
 <a href="explore.html">Explore the church family tree</a>

@@ -21,8 +21,7 @@
     if (keys.includes(key)) {
       box.innerHTML = `<strong>My church · ${churches[key]}</strong> ${topics[id].positions[key]}`;
     } else if (key === 'independent') {
-      const ask = example[id]?.ask || topics[id].title;
-      box.innerHTML = `<strong>Ask my congregation</strong> ${ask}
+      box.innerHTML = `<strong>Ask my congregation</strong> ${topics[id].ask}
         <a href="explore.html?church=independent#worksheet">Check local beliefs</a>`;
     } else if (key === 'unsure') {
       box.innerHTML = '<a href="index.html?start=identify">Use clues from a service to identify my church</a>';
@@ -46,7 +45,7 @@
     const {readings, label} = topics[id];
     return keys.map(k => `<button data-trace="${id}" data-focus="${k}"
       aria-label="${churches[k]}: ${label} — ${readings[k]}" ${selected ? `aria-pressed="${k === selected}"` : ''}>
-      <span>${churches[k]}</span><b class="${readings[k] === 'Yes' ? 'positive' : ''}">${readings[k]}</b></button>`).join('');
+      <span>${churches[k]}</span><b>${readings[k]}</b></button>`).join('');
   }
 
   function summary(t) {
@@ -146,79 +145,125 @@
   const sample = document.querySelector('#sample');
   if (sample) {
     const story = sample.closest('.sampler');
-    const modes = [...story.querySelectorAll('.story-tools button')];
-    const heading = story.querySelector('h2');
+    const heading = story.querySelector('h1');
+    const startTitle = heading.textContent;
     const previous = story.querySelector('.previous');
     const onward = story.querySelector('.onward');
     const check = story.querySelector('.story-check');
-    const captions = new Map([...sample.options].map(o => [o.value, o.text]));
-    let local, order, index;
+    const sources = story.querySelector('.story-sources');
+    const params = new URL(location).searchParams;
+    const local = params.get('view') === 'local';
+    const independent = params.get('view') === 'independent' && keys.includes(params.get('with'));
+    const requested = local || independent ? params.get('with') : params.get('left');
+    // Old shared links with view=local alone refer to the Catholic / Grace example.
+    const left = keys.includes(requested) ? requested : local ? 'roman-catholic' : '';
+    const right = params.get('right');
+    const paired = independent || local || (keys.includes(left) && keys.includes(right) && left !== right);
+    const order = [...sample.options].map(o => o.value).filter(s => !local || Object.hasOwn(example, s));
+    for (const opt of [...sample.options]) if (!order.includes(opt.value)) opt.remove();
+    const chart = independent ? 'explore.html?church=independent#worksheet' :
+      local ? `explore.html?church=independent&with=${left}` :
+      paired ? `traditions.html?left=${left}&right=${right}` : 'traditions.html';
+    const entry = story.querySelector('.entry-links');
+    const choose = entry.querySelector('.choose-pair');
+    if (paired) {
+      choose.textContent = 'Change churches';
+      if (!independent) entry.insertAdjacentHTML('afterbegin', `<a class="pair-chart" href="${chart}">See this pair as a table</a>`);
+    }
+    const finish = independent ? 'Check my congregation’s answers' : paired ? 'Review both churches' : 'Choose two churches to compare';
+    let index;
 
     function showLesson(id, move = false) {
-      order = [...captions.keys()].filter(s => !local || Object.hasOwn(example, s));
       if (!order.includes(id)) id = order[0];
       index = order.indexOf(id);
       const t = topics[id];
-      select(modes, local ? 1 : 0);
-      for (const opt of sample.options) opt.hidden = opt.disabled = !order.includes(opt.value);
+      const last = index + 1 === order.length;
+      choose.hidden = !paired && last;
+      choose.href = `traditions.html?pair=1&topic=${id}`;
+      if (paired && !independent) entry.querySelector('.pair-chart').hidden = last;
       sample.value = id;
       story.style.setProperty('--step', `${(index + 1) / order.length * 100}%`);
-      story.querySelector('.story-title span').textContent = `${index + 1} of ${order.length}`;
-      heading.textContent = local || !t.binary ? t.title : captions.get(id);
-      const summaryLine = story.querySelector('output');
+      story.querySelector('.tag').textContent = `${paired ? 'Compare' : 'Church beliefs'} · ${index + 1} of ${order.length}`;
+      const opening = !paired && index === 0;
+      heading.textContent = opening ? startTitle : t.title;
+      story.querySelector('.mast img').hidden = !opening;
+      const intro = story.querySelector('.story-intro');
+      intro.hidden = paired && !((independent || local) && index === 0);
+      intro.textContent = independent ? 'Non-denominational churches have no single statement of faith. Look for the answer on your church’s “What we believe” page or ask a leader.' :
+        local ? 'Grace Community Church in California is one example. Other non-denominational churches may answer differently.' : t.intro;
+      story.querySelector('.story-verse').innerHTML = t.observation;
       const display = story.querySelector('.sample-answers');
-      display.classList.toggle('paired', local);
-      if (local) {
-        summaryLine.innerHTML = '<a href="explore.html?church=independent">Grace Community is one example</a>';
-        display.innerHTML = `<div><strong>Catholic</strong><p>${t.positions['roman-catholic']}</p></div>
-          <div><strong>Grace Community</strong><p>${example[id].position}</p></div>`;
-      } else {
-        summaryLine.textContent = t.binary ? summary(t) : 'Choose a church for its source';
-        display.innerHTML = answers(id);
+      const side = (name, text) => `<div><strong>${name}</strong><p>${text}</p></div>`;
+      display.classList.toggle('paired', paired);
+      display.innerHTML = paired ? side(churches[left], t.positions[left]) : '';
+      if (independent) {
+        display.insertAdjacentHTML('beforeend', side('Ask your non-denominational church', t.ask));
+        if (example[id]) display.lastElementChild.insertAdjacentHTML('beforeend',
+          `<details><summary>One example: Grace Community, California</summary><p>${example[id].position}</p>
+            <a class="case-link" href="index.html?lesson=${id}&view=local&with=${left}">Compare ${churches[left]} and Grace Community</a></details>`);
+      } else if (paired) {
+        display.insertAdjacentHTML('beforeend', local ? side('Grace Community · One congregation', example[id].position) : side(churches[right], t.positions[right]));
       }
+      const ask = story.querySelector('.ask-both');
+      ask.hidden = !paired;
+      if (paired) ask.innerHTML = `<strong>Ask both churches:</strong> ${independent ? 'How does Scripture support your answer?' : t.ask}`;
       story.querySelector('.open-map').href = `timeline.html#map-${id}`;
       story.querySelector('.related-case').innerHTML = t.related;
-      story.querySelector('[data-perspective]').dataset.perspective = local ? '' : id;
-      highlightChurch();
+      story.querySelector('[data-perspective]').dataset.perspective = paired ? '' : id;
+      sources.open = false;
+      sources.querySelector('summary').textContent = paired ? 'More Bible passages and history' : 'What each church teaches and why';
       const evidence = story.querySelector('.story-evidence');
-      evidence.innerHTML = `<div>${t.scripture}</div><div>${t.history}</div>`;
-      // Keep source links alongside the findings, even in the short view.
-      evidence.firstElementChild.querySelector('strong').textContent = 'Scripture · Our reading';
-      evidence.lastElementChild.querySelector('strong').textContent = 'History';
+      evidence.innerHTML = (paired ? '' : keys.map(k => side(churches[k], t.positions[k])).join('')) +
+        `<section class="weigh">${t.passages}</section>` + t.history;
+      highlightChurch();
       const challenges = document.createElement('div');
       challenges.innerHTML = t.challenges;
       check.open = false;
-      check.querySelector('div').innerHTML = `${challenges.querySelector('p').outerHTML}
+      check.querySelector('div').innerHTML = `${t.scripture}
+        <p><strong>Strongest objection:</strong> ${challenges.querySelector('p').innerHTML}</p>
         <p><strong>What could change our reading?</strong> ${challenges.querySelector('details:last-child p').innerHTML}</p>
-        <a href="${id}.html#evidence">Read the passages in context</a>`;
+        <a href="${id}.html#argument">Read the full argument</a>
+        ${(independent || local) && left === 'roman-catholic' ? ' · <a href="conclusions.html#local-choice">Our assessment of these options</a>' : ''}`;
       previous.hidden = index === 0;
-      onward.textContent = index + 1 === order.length ? 'Compare all answers' : 'Next: ' + captions.get(order[index + 1]);
+      onward.hidden = false;
+      onward.textContent = last ? finish : 'Next: ' + topics[order[index + 1]].title;
       if (move) {
         const link = new URL(location);
         link.searchParams.set('lesson', id);
-        if (local) link.searchParams.set('view', 'local');
-        else link.searchParams.delete('view');
-        history.replaceState(history.state, '', link);
-        if (story.getBoundingClientRect().top < document.querySelector('header').offsetHeight ||
-            onward.getBoundingClientRect().bottom > innerHeight) story.scrollIntoView();
+        history.pushState({guided:true, fromLesson:sample.dataset.current}, '', link);
+        heading.focus({preventScroll:true});
+        window.scrollTo(0, 0);
+      }
+      sample.dataset.current = id;
+      if (!story.closest('[hidden]')) {
+        document.title = heading.textContent + ' · The Truth';
+        const started = paired || new URL(location).searchParams.has('lesson');
+        navigation(!started);
+        if (paired) markArea('traditions');
+        if (started) {
+          const route = new URLSearchParams({lesson:id});
+          if (independent || local) {
+            route.set('view', independent ? 'independent' : 'local');
+            route.set('with', left);
+          } else if (paired) {
+            route.set('left', left);
+            route.set('right', right);
+          }
+          journey.lesson(route.toString(), `${index + 1} of ${order.length} · ${t.title}`);
+        }
+        story.querySelector('#resume').hidden = started || !journey.hasLesson;
       }
     }
     function restoreLesson() {
-      const params = new URL(location).searchParams;
-      local = params.get('view') === 'local';
-      showLesson(params.get('lesson'));
+      showLesson(new URL(location).searchParams.get('lesson'));
     }
-    modes.forEach((button, n) => button.onclick = () => {
-      local = n === 1;
-      showLesson(sample.value, true);
-    });
     previous.onclick = () => {
-      showLesson(order[index - 1], true);
-      if (previous.hidden) heading.focus({preventScroll:true});
+      if (history.state?.fromLesson === order[index - 1]) history.back();
+      else showLesson(order[index - 1], true);
     };
     onward.onclick = () => {
       if (index + 1 < order.length) showLesson(order[index + 1], true);
-      else location.href = local ? 'explore.html?church=independent' : 'traditions.html';
+      else location.href = paired ? chart : 'traditions.html?pair=1';
     };
     sample.onchange = () => showLesson(sample.value, true);
     window.addEventListener('popstate', restoreLesson);
@@ -280,11 +325,16 @@
     const independent = against.closest('[data-profile]');
     function showExample() {
       const requested = new URL(location).searchParams.get('with');
-      const key = keys.includes(requested) ? requested : 'roman-catholic';
+      const key = keys.includes(requested) ? requested : '';
       against.value = key;
-      independent.querySelector('#catholic-note').hidden = key !== 'roman-catholic';
+      independent.querySelector('#example').open = !!key || location.hash === '#example';
+      independent.querySelector('.local-pair').hidden = !key;
+      const guide = independent.querySelector('#local-guide');
+      guide.hidden = !key;
+      guide.href = `index.html?lesson=trinity&view=local&with=${key}`;
       independent.querySelector('#local-verdict').hidden = key !== 'roman-catholic';
-      independent.querySelector('h2').textContent = churches[key] + ' vs. non-denominational';
+      independent.querySelector('h2').textContent = key ? churches[key] + ' and Grace Community' : 'Non-denominational churches';
+      if (!key) return;
       independent.querySelector('.column-names strong').textContent = churches[key];
       for (const row of independent.querySelectorAll('[data-example]')) {
         const t = topics[row.dataset.example];
@@ -301,7 +351,7 @@
       for (const el of profiles) el.hidden = profile !== el;
       chooser.value = key || '';
       chooser.hidden = profile === independent;
-      markArea(profile === independent ? 'traditions' : 'explore');
+      markArea(profile === independent && new URL(location).searchParams.has('with') ? 'traditions' : 'explore');
       if (profile === independent) showExample();
       const heading = profile?.querySelector('h2') || atlas.querySelector('h1');
       document.title = heading.textContent + ' · The Truth';
@@ -323,12 +373,12 @@
     });
     chooser.onchange = () => navigate('explore.html?church=' + chooser.value);
     against.onchange = () => {
-      history.pushState({guided:true}, '', 'explore.html?church=independent&with=' + against.value);
+      history.pushState({guided:true}, '', 'explore.html?church=independent' + (against.value ? '&with=' + against.value : '#example'));
       showProfile(false);
     };
     window.addEventListener('popstate', () => showProfile(false));
     showProfile(false);
-    if (!independent.hidden && location.hash === '#worksheet') atlas.querySelector('#worksheet').scrollIntoView();
+    if (!independent.hidden && ['#worksheet', '#example', '#affiliation'].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
 
     // These are observations of a congregation, not the visitor's preferences.
     const check = atlas.querySelector('#local-check');

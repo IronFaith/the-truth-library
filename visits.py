@@ -223,19 +223,22 @@ def compare(body, subjects):
 <div>{claim.strip()}</div><div class="source-links"><a {citations}</div></div>'''
         sections.append(f'''<section class="teaching" id="topic-{slug}">
 <h2>{escape(title)}</h2><div class="positions">{rows}</div>
-<div class="evidence-note">{scripture}
+<div class="evidence-note">
 <details><summary>Where did this teaching come from?</summary>{history}</details>
+<details><summary>Our interpretation of the passages</summary>{scripture}</details>
 <button class="trace-link" data-trace="{slug}">Trace the evidence</button>
 <a href="timeline.html#map-{slug}">Teaching map</a> · <a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
 <div class="checks" id="change" hidden><a id="other-church" href="traditions.html?pair=1">Compare two churches</a>
-<a id="example-pair" href="explore.html?church=independent">Catholic vs. non-denominational</a>
-<a href="conclusions.html">Our conclusions</a>
+<a id="guided-pair" href="index.html?lesson=trinity">Go one question at a time</a>
 <a id="church-map" href="explore.html">Find my church</a>
 <a id="other-topic" href="traditions.html">All teachings</a>
 <a id="all-churches" href="traditions.html">All six churches</a></div>
-<div class="choices" id="choose-church" hidden>{options}<a id="choose-example" href="explore.html?church=independent">Non-denominational · Grace Community</a></div>
+<div id="pair-picker" hidden><div class="choices" id="choose-church">{options}
+<a id="choose-example" href="traditions.html?pair=independent"><span>Non-denominational<small>Use your congregation’s own teaching</small></span></a></div>
+<div class="checks"><a href="explore.html?church=independent#worksheet">Check my own congregation</a>
+<a href="traditions.html">See all six traditions together</a></div></div>
 {overview(subjects)}
 <div id="comparison">{"".join(sections)}</div>
 <div id="profiles">{"".join(profiles)}</div>

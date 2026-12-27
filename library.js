@@ -53,7 +53,7 @@ if (guide) {
       const panel = document.getElementById(button.getAttribute('aria-controls'));
       panel.hidden = !panel.hidden;
       button.setAttribute('aria-expanded', !panel.hidden);
-      button.textContent = panel.hidden ? 'Evidence' : 'Hide evidence';
+      button.textContent = panel.hidden ? 'Sources' : 'Hide sources';
     };
   }
   // Preserve old search bookmarks after moving the index to Topics.
@@ -350,24 +350,28 @@ if (compare) {
     map.href += '?church=' + left;
     map.textContent = 'Explore ' + names.get(left);
   }
-  const example = compare.querySelector('#example-pair');
-  example.hidden = !!right || !!topic;
-  if (left) {
-    const choice = compare.querySelector('#choose-example');
-    choice.href += '&with=' + left;
-    example.href = choice.href;
-    example.textContent = 'Compare with a non-denominational church';
-  }
-  compare.querySelector('#choose-church').hidden = !choosing;
+  const guideLink = compare.querySelector('#guided-pair');
+  guideLink.hidden = !!left && !right;
+  if (right) guideLink.href += `&left=${left}&right=${right}`;
+  compare.querySelector('#pair-picker').hidden = !choosing;
   compare.querySelector('#change').hidden = choosing;
   compare.querySelector(':scope > .scope').hidden = choosing;
   overview.hidden = choosing || !!topic;
   if (choosing) {
-    title.textContent = left ? `Compare ${names.get(left)} with…` : 'Which church should we look at first?';
+    const local = !left && params.get('pair') === 'independent';
+    const example = compare.querySelector('#choose-example');
+    const start = topic ? topic.id.slice(6) : 'trinity';
+    const lesson = `index.html?lesson=${start}`;
+    const withLocal = key => `${lesson}&view=independent&with=${key}`;
+    example.hidden = local;
+    if (left) example.href = withLocal(left);
+    else example.href = path({pair:'independent', topic:params.get('topic')});
+    title.textContent = local ? 'Compare a non-denominational church with…' :
+      left ? `Compare ${names.get(left)} with…` : 'Which church should we look at first?';
     for (const link of links) {
       link.hidden = link.dataset.key === left;
-      link.href = path(left ? {left, right:link.dataset.key, topic:params.get('topic')} :
-        {left:link.dataset.key, pair:1, topic:params.get('topic')});
+      link.href = local ? withLocal(link.dataset.key) : left ? `${lesson}&left=${left}&right=${link.dataset.key}` :
+        path({left:link.dataset.key, pair:1, topic:params.get('topic')});
     }
   } else {
     title.textContent = selected.map(key => names.get(key)).join(' vs. ') || 'Compare churches';
@@ -532,6 +536,7 @@ if (input) {
   }));
   let kind = filters.find(b => b.textContent === url.searchParams.get('category')) || filters[0];
   input.value = url.searchParams.get('q') || '';
+  if (page && url.searchParams.get('page') === 'index') url.searchParams.set('page', 'conclusions');
   if (page && [...page.options].some(o => o.value === url.searchParams.get('page'))) {
     page.value = url.searchParams.get('page');
   }
