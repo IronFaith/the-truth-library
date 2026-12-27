@@ -65,6 +65,22 @@ const journey = (() => {
     document.querySelector('#empty').hidden = !!first;
     const plans = [...document.querySelectorAll('[data-plan]')];
     const chosen = plans.filter(el => saved.churches.includes(el.dataset.plan));
+    const opened = items.filter(item => !item.hidden);
+    const unsure = opened.filter(item => saved.responses[item.dataset.reading] === 'unsure');
+    const toggle = journal.querySelector('#unsure-only');
+    const stats = journal.querySelectorAll('.journey-stats a');
+    function filter(only) {
+      toggle.hidden = !unsure.length;
+      toggle.setAttribute('aria-pressed', only);
+      toggle.textContent = only ? 'Show all opened questions' : 'Show only “Still unsure”';
+      opened.forEach(item => item.hidden = only && !unsure.includes(item));
+    }
+    filter(!!unsure.length && toggle.getAttribute('aria-pressed') === 'true');
+    toggle.onclick = () => filter(toggle.getAttribute('aria-pressed') !== 'true');
+    stats.forEach((link, i) => {
+      link.querySelector('b').textContent = [opened, unsure, chosen][i].length;
+      if (i < 2) link.onclick = () => filter(i === 1 && !!unsure.length);
+    });
     const pair = document.querySelector('#compare-saved');
     pair.hidden = chosen.length < 2;
     pair.href = chosen.length === 2 ?
@@ -90,7 +106,7 @@ const journey = (() => {
     if (unresolved || (reading && !plan && !chosen.length)) {
       next.href = reading.href;
       next.textContent = (unresolved ? 'Revisit: ' : 'Continue: ') + reading.textContent;
-      if (!unresolved && suggestion?.hidden && saved.responses[first.dataset.reading]) {
+      if (!unresolved && suggestion && !opened.includes(suggestion) && saved.responses[first.dataset.reading]) {
         next.href = suggestion.querySelector('a').href;
         next.hash = /^#read-[a-z-]+$/.test(follow.hash) ? follow.hash : '';
         next.textContent = 'Read next: ' + suggestion.querySelector('a').textContent;

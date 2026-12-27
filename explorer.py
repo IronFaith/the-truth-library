@@ -23,7 +23,47 @@ def trace_dialog():
 <div class="trace-end"><a>Full question</a><button class="primary"></button></div></dialog>'''
 
 
-def explorer(render):
+def independent(subjects):
+    """One congregation's published teaching, never a seventh denominational vote."""
+    statement = 'https://www.gracechurch.org/about/doctrinal-statement/'
+    examples = [
+        ('trinity', 'Yes', 'god', 'God the Son', 'Jesus is eternal God, equal with the Father.',
+         'What do you mean when you call Jesus the Son of God?'),
+        ('scripture', 'Yes', 'holyscriptures', 'The Holy Scriptures', 'The Bible is the only rule of faith and practice that cannot err.',
+         'When Christians interpret a verse differently, who can settle the question?'),
+        ('papacy', 'No', 'church', 'The Church', 'Local elders lead under Christ. No outside hierarchy governs the congregation.',
+         'To whom are your leaders accountable?'),
+        ('baptism', 'Public testimony of faith', 'church', 'The Church', 'A believer is immersed to testify to faith in Jesus and union with him.',
+         'Does baptism give new life or testify to faith already received? Would you baptize a baby?'),
+        ('communion', 'Symbols and real fellowship', 'church', 'The Church', 'Bread and cup represent Christ’s body and blood. Grace also affirms real fellowship with the risen Christ in this meal.',
+         'Do you believe the bread and wine change? How is Christ present?'),
+        ('canon', 'Likely no · 66 books', 'holyscriptures', 'The Holy Scriptures', 'Grace gives the count, not a book list. The usual 66-book Protestant Bible excludes both. Ask the church to confirm its list.',
+         'Which books do you accept as Scripture, and why?'),
+        ('salvation', 'Declared right by faith alone', 'salvation', 'Justification and Sanctification', 'God declares believers righteous through faith alone. Growth in holiness follows. Neither side says people earn God’s initial gift.',
+         'Is inner renewal part of being made right with God, or does it follow?'),
+    ]
+    answers = {slug: (label, values) for slug, label, values in visits.readings()}
+    rows = []
+    for slug, answer, anchor, section, note, ask in examples:
+        label, values = answers[slug]
+        rows.append(f'''<details data-example="{slug}">
+<summary class="line"><span>{escape(label)}</span><b>{escape(values['roman-catholic'])}</b><b>{answer}</b></summary>
+<div class="sources-pair"><p>{subjects[slug][3]['roman-catholic']}</p>
+<p>{note} <a href="{statement}#{anchor}">Grace: {section}</a></p></div>
+<p><strong>Ask locally:</strong> {ask}</p>
+<button class="trace-link" data-trace="{slug}" data-focus="roman-catholic" data-stage="1">Test against Scripture</button>
+<a href="{slug}.html">Read the full question</a></details>''')
+    options = ''.join(f'<option value="{k}">{v}</option>' for k, v in visits.labels.items())
+    return f'''<h2 tabindex="-1">Catholic vs. non-denominational</h2>
+<p><span id="catholic-note"><strong>Catholics</strong> look to Scripture and apostolic Tradition, interpreted by the Church’s teaching office. </span><strong>Non-denominational</strong> describes affiliation. Each congregation can have its own statement of faith.</p>
+<p class="fine">Here’s one real example: <a href="https://www.gracechurch.org/about">Grace Community Church in California</a>, founded as a non-denominational church. Both sides below affirm that Jesus is God.</p>
+<div class="pair-tools"><label>Compare <select id="against">{options}</select> with Grace</label>
+<a href="#worksheet">Check my own church</a></div>
+<div class="local-pair"><div class="line column-names"><span>Select a teaching</span><strong>Catholic</strong><strong>Grace Community</strong></div>
+{''.join(rows)}</div>'''
+
+
+def explorer(render, subjects):
     # Dated documents illustrate each family. They are not dates of origin.
     roots = {
         'roman-catholic': ('Western Christianity', 'Rome and the bishops', 'The early church at Rome carried special weight in [Irenaeus III.3.2][irenaeus]. [Vatican I, chapters 3–4][vatican1] defined universal papal jurisdiction in 1870. Whether the first implies the second is disputed.'),
@@ -49,35 +89,35 @@ def explorer(render):
         cards.append(f'''<section data-profile="{key}" hidden>
 <div class="tag">{path}</div><h2 tabindex="-1">{c["name"]}</h2>
 <details class="roots"><summary>{milestone} · Explore the history</summary>{render(note)}</details>
+<a class="compare-local" href="explore.html?church=independent&amp;with={key}">Compare with a non-denominational church</a>
 <p>Select a teaching to follow the evidence. These answers represent the documents cited.</p>
 <div class="beliefs">{answers}</div><div class="checks">
 <button class="save-church" data-save="{key}">Save for a visit</button>
 <a href="traditions.html?left={key}&amp;pair=1">Compare with another church</a>
 <a href="traditions.html#{key}">Why visit?</a></div></section>''')
     return f'''<section class="atlas" id="atlas"><h1>Find my church</h1>
-<div id="branches"><p>Pick a family to explore its beliefs. The branches show broad groupings, not a complete history of church splits.</p>
+<div id="branches"><div class="section-links"><a href="index.html?start=identify">Identify by service</a>
+<a href="index.html?start=find">Plan a visit</a></div>
+<p>Pick a family to explore its beliefs. The branches show broad groupings, not a complete history of church splits.</p>
 <div class="tree branch-map"><b>Christianity</b>
 <div>{art[0]}{branch('roman-catholic')}</div><div>{art[1]}{branch('eastern-orthodox')}</div>
 <div>{art[2]}<b>Protestant</b></div></div>
 <div class="twigs">{protestant}<a href="explore.html?church=independent">Non-denominational</a></div>
-<div class="checks"><a href="index.html?start=identify">Unsure? Identify a church by its service</a>
-<a href="traditions.html">Compare all six traditions</a></div>
+<div class="checks"><a href="traditions.html">Compare all six traditions</a></div>
 <p class="fine">Reformed here means Presbyterian. Some Anglicans also identify as Catholic. Independent congregations vary.</p></div>
 <div id="profiles-map" hidden><a href="explore.html">All families</a>
 <select aria-label="Change church">{''.join(f'<option value="{k}">{c["name"]}</option>' for k, c in visits.churches.items())}
 <option value="independent">Non-denominational</option></select></div>
 {''.join(cards)}
-<section data-profile="independent" hidden><div class="tag">Christianity / Often Protestant in the US</div>
-<h2 tabindex="-1">Non-denominational</h2>
-<p>That name tells you about affiliation. It doesn’t tell you what happens at baptism or Communion.</p>
+<section data-profile="independent" hidden>{independent(subjects)}
 <details class="roots"><summary>Where does my church fit?</summary>
 <p><a href="https://www.pewresearch.org/religion/2025/02/26/religious-landscape-study-religious-identity/#a-detailed-look-at-the-size-of-protestant-denominations">Pew’s US survey, “Largest Protestant denominational families”</a> groups many independent Christians with Protestants. That describes a family, not your congregation’s history. Check its founding story and current statement of faith.</p></details>
-<h3>What does your church teach?</h3>
+<h3 id="worksheet" tabindex="-1">What does your church teach?</h3>
 <p>Use its “What we believe” page. Leave anything you can’t verify blank.</p>
 <a id="see-overlap" hidden href="#overlap"></a>
 <div id="local-check"></div><div id="overlap" tabindex="-1" role="status"></div>
 <button id="clear-check" class="trace-link">Start over</button>
-<a href="index.html?start=identify">I only remember the service</a></section></section>'''
+<a href="#profiles-map">Back to the comparison</a></section></section>'''
 
 
 def history():

@@ -38,14 +38,17 @@ def journey(titles):
                     for key, c in visits.churches.items())
     return f'''<section id="journey"><h1>My Journey</h1>
 <p id="storage-note">Your reading and choices stay in this browser.</p>
+<div class="journey-stats"><a href="#reading-log">Questions <b></b></a><a href="#reading-log">Still unsure <b></b></a><a href="#visits">Saved churches <b></b></a></div>
 <section id="continue"><h2>Your next step</h2><a id="continue-link" href="index.html?start=guide">Choose a starting point</a></section>
-<h2>Questions I’ve explored</h2><p id="empty">Open a question to keep it here. Mark it “Still unsure” to revisit it first.</p>
+<h2 id="reading-log">Questions I’ve explored</h2><p id="empty">Open a question to keep it here. Mark it “Still unsure” to revisit it first.</p>
+<button id="unsure-only" class="trace-link" hidden aria-pressed="false">Show only “Still unsure”</button>
 <ul id="readings">{readings}</ul><a href="topics.html">Browse all questions</a>
-<h2>Churches I’m considering</h2><p>Select the churches you want to visit.</p>
+<h2 id="visits">Churches I’m considering</h2><p>Select the churches you want to visit.</p>
 <div class="switches">{options}</div><a id="compare-saved" hidden>Compare these churches</a>
 <div id="match" hidden><h2>My suggested visit</h2><p></p><ul></ul><a href="index.html?start=visit">Change answers</a></div>
 <div id="plans">{plans}</div>
-<div class="checks"><a href="index.html?start=visit">Match my beliefs</a><a href="index.html?start=evidence">See our suggested visits</a></div>
+<div class="checks"><a href="index.html?start=visit">Match my beliefs</a><a href="index.html?start=evidence">Choose a visit by topic</a>
+<a href="explore.html?church=independent#worksheet">Check a local congregation</a></div>
 <details class="key"><summary>Clear saved progress</summary><p>This removes your reading, choices and visit suggestions in this browser.</p>
 <button class="primary" id="forget">Clear my journey</button></details></section>'''
 
@@ -201,14 +204,13 @@ def home(quick, preview):
 <p>Find where your church fits, see why Christians disagree and test their teachings against Scripture.</p>
 <div class="actions"><a class="primary" href="explore.html">Find my church</a>
 <a class="secondary" href="traditions.html">Compare churches</a></div>
-<div class="entry-links"><a href="explore.html?church=independent">Non-denominational?</a>
-<a href="index.html?start=guide">Guide me through it</a></div>
+<div class="entry-links"><a href="index.html?start=guide">Not sure where to start?</a></div>
 <a id="resume" href="journey.html" hidden>Continue my journey</a>
 </div><img src="hill.svg" alt=""></div>
+<div class="sample-head"><h2>Compare a belief</h2><a href="explore.html?church=independent">Catholic vs. non-denominational</a></div>
 {preview}
 <div class="choices">{starting_points()}</div>
-<div class="shortcuts"><a href="topics.html">Investigate a belief</a><a href="history.html">Explore manuscripts</a>
-<a href="conclusions.html">Where does the evidence lead?</a></div></div>
+</div>
 <section id="start" hidden><h2 tabindex="-1">Where are you starting?</h2>
 <p>Your choice changes the reading order. Everyone sees the same evidence.</p>
 <div class="choices">
@@ -226,6 +228,7 @@ def home(quick, preview):
 </div></section>
 <section id="catholic" hidden>
 <h2 tabindex="-1">Catholic vs. Protestant</h2>
+<a href="explore.html?church=independent">Looking for Catholic vs. non-denominational?</a>
 <p><strong>Catholics are Christians.</strong> So are Protestants and Orthodox Christians. All three affirm that Jesus is God and rose from the dead.</p>
 {quick}
 <div class="checks"><a href="traditions.html?left=roman-catholic&amp;right=lutheran">Catholic vs. Lutheran</a>

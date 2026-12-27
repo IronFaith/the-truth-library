@@ -6,9 +6,13 @@ A Scripture-first discussion library for comparing the claims of Christianity an
 
 ## How the guide works
 
+`build.py` defines five primary destinations and a grouped menu shared by every screen. Menu tools and church profiles also appear in search. The Library (`studies.html`) groups manuscript exploration, sources, method, studies and group materials. `library.js` ranks title matches first and keeps keyboard order aligned with the results.
+
+Questions use Answer, Evidence and Reflect. Keep each study section under a level-two heading: the reader uses these headings for section navigation and preserves their links. Slides and the discussion handout use the same controls. Print reveals every section. Guided `#read-…` links retain their reading path when changing sections.
+
 `guide.py` opens with [Find my church](https://ironfaith.github.io/the-truth-library/explore.html), the comparison chart and an interactive sample. [Guide me through it](https://ironfaith.github.io/the-truth-library/index.html?start=guide) offers five starting points. A reader’s background changes the reading order, never the editorial assessment. If the name is unknown, the [service clues](https://ironfaith.github.io/the-truth-library/index.html?start=identify) suggest how to confirm it. Use the search icon or `/` to find a question.
 
-`explorer.py` renders the family map, congregation worksheet, manuscript activity and conclusions. The worksheet compares only documented answers entered on the page. It does not assign a denomination, record the responses in My Journey or treat independent churches as a seventh confession. `churches.html` is still the original article. `explore.html?church=independent` opens the worksheet.
+`explorer.py` renders the family map, congregation worksheet, manuscript activity and conclusions. [Catholic vs. non-denominational](https://ironfaith.github.io/the-truth-library/explore.html?church=independent) pairs existing church records with one documented example, Grace Community Church. Use `&with=baptist` or another tradition key to change the comparison. Keep the congregation’s own statements distinct from inferences. `#worksheet` compares only documented answers entered on the page. It does not assign a denomination, record the responses in My Journey or treat independent churches as a seventh confession. `churches.html` is still the original article.
 
 `build.py` bundles the evidence records with `explorer.js` and combines `explorer.css` with the base stylesheet. The four-step viewer uses the chart’s short answers, `teachings.md` for church statements and history, and `evidence.md` for passage notes and objections. Add one `Topic | Passage | Direct observation | Further inference | Explanation` line to `exercises.md` per chart topic. The exercise tests what the passage says directly. A further inference may still be sound. Keep the new passage among the cited sources.
 

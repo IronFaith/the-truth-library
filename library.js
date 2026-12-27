@@ -6,7 +6,7 @@ const normalize = value => value.toLowerCase().normalize('NFD')
 
 const menu = document.querySelector('#menu');
 const back = document.querySelector('#back');
-const home = document.querySelector('#home');
+const home = document.querySelector('.brand');
 const previous = document.referrer && new URL(document.referrer);
 const internal = previous && previous.origin === location.origin &&
   new URL('.', previous).href === new URL('.', location).href;
@@ -16,9 +16,15 @@ function navigation(atHome = false) {
   back.hidden = atHome;
 }
 navigation();
-for (const link of document.querySelectorAll('.main-link:not(#home), #my-journey')) {
-  if (link.pathname === location.pathname) link.setAttribute('aria-current', 'page');
+function markArea(area) {
+  for (const link of document.querySelectorAll('[data-area]')) {
+    if (link.dataset.area === area) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
 }
+menu.addEventListener('focusout', event => {
+  if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+});
 back.onclick = event => {
   if (internal || history.state?.guided) {
     event.preventDefault();
@@ -33,7 +39,7 @@ document.addEventListener('keydown', event => {
     menu.open = false;
     menu.querySelector('summary').focus();
   }
-  if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey ||
+  if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey || document.querySelector('dialog[open]') ||
       event.target.matches('input,select,textarea')) return;
   event.preventDefault();
   if (!input) location.href = 'topics.html#q';
@@ -180,6 +186,8 @@ if (guide) {
     }
     for (const el of guide.querySelectorAll(':scope > div > :is(div,section)')) el.hidden = el !== active;
     navigation(active.id === 'welcome');
+    markArea(active.id === 'welcome' ? '' : screen === 'catholic' ? 'traditions' :
+      ['faith', 'followup'].includes(screen) ? 'topics' : 'explore');
     const heading = active.querySelector('[data-question]:not([hidden]) h2, :scope > h2, h1, #verdict, [for=priority]');
     if (heading) document.title = heading.textContent + ' · The Truth';
     guide.classList.toggle('show-result', active === result || ['evidence', 'identify', 'catholic'].includes(screen));
@@ -208,6 +216,94 @@ if (guide) {
   };
   window.addEventListener('popstate', () => render(true));
   render(false);
+}
+
+// The same controls page through debates, research chapters and discussion slides.
+const reader = document.querySelector('.reader');
+if (reader) {
+  const parts = [...reader.querySelectorAll(':scope > [data-label]')];
+  const brief = !!reader.closest('.brief');
+  const controls = document.createElement('div');
+  controls.className = 'reader-controls';
+  controls.innerHTML = brief ? '<div role="group" aria-label="Question sections"></div>' :
+    '<select aria-label="Jump to section"></select><button type="button">Show all</button>';
+  reader.prepend(controls);
+  const pager = document.createElement('div');
+  pager.className = 'pager';
+  pager.innerHTML = '<button>Previous</button><span role="status"></span><button>Next</button>';
+  reader.append(pager);
+  const selector = controls.querySelector('select');
+  const buttons = [];
+  let current = 0;
+  function show(index, move = false) {
+    current = index;
+    parts.forEach((part, n) => {
+      part.hidden = index !== -1 && n !== index;
+      buttons[n]?.setAttribute('aria-pressed', index === n);
+    });
+    if (selector) {
+      selector.value = String(index);
+      controls.querySelector('button').textContent = index < 0 ? 'One at a time' : 'Show all';
+    }
+    pager.hidden = index < 0;
+    pager.firstElementChild.disabled = index <= 0;
+    pager.lastElementChild.disabled = index === parts.length - 1;
+    pager.lastElementChild.textContent = brief && parts[index+1] ? 'Next: ' + parts[index+1].dataset.label : 'Next';
+    pager.querySelector('span').textContent = `${reader.dataset.unit} ${index+1} of ${parts.length}`;
+    reader.style.setProperty('--read', `${(index+1)*100/parts.length}%`);
+    if (move) {
+      const target = new URL(location);
+      if (!brief || !target.hash.startsWith('#read-')) {
+        target.hash = index < 0 ? '' : brief ? parts[index].id : parts[index].querySelector('h2').id;
+      }
+      history.replaceState({...history.state, part:index}, '', target);
+      reader.scrollIntoView({block:'start'});
+    }
+  }
+  parts.forEach((part, n) => {
+    if (selector) selector.add(new Option(part.dataset.label, n));
+    else {
+      const button = document.createElement('button');
+      button.textContent = part.dataset.label;
+      button.setAttribute('aria-controls', part.id);
+      button.onclick = () => show(n, true);
+      controls.firstElementChild.append(button);
+      buttons.push(button);
+    }
+  });
+  if (selector) {
+    selector.add(new Option('All sections', -1));
+    selector.onchange = () => show(Number(selector.value), true);
+    controls.querySelector('button').onclick = () => show(current < 0 ? 0 : -1, true);
+  }
+  function turn(offset) {
+    show(current + offset, true);
+    (buttons[current] || selector).focus({preventScroll:true});
+  }
+  pager.firstElementChild.onclick = () => turn(-1);
+  pager.lastElementChild.onclick = () => turn(1);
+  function restorePart() {
+    const fragment = document.getElementById(location.hash.slice(1));
+    const match = parts.findIndex(part => part.contains(fragment));
+    show(match >= 0 ? match : history.state?.part ?? 0);
+    if (match >= 0) reader.scrollIntoView();
+  }
+  restorePart();
+  window.addEventListener('hashchange', restorePart);
+}
+
+const library = document.querySelector('#library');
+if (library) {
+  const buttons = [...library.querySelectorAll('.switches button')];
+  buttons.forEach((button, i) => button.onclick = () => {
+    buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
+    for (const item of library.querySelectorAll('.entry')) {
+      const discussion = item.dataset.kind.startsWith('Discussion');
+      item.hidden = i === 1 ? discussion : i === 2 && !discussion;
+    }
+    history.replaceState({...history.state, format:i}, '');
+  });
+  buttons[history.state?.format || 0].click();
 }
 
 function revealSection() {
@@ -242,7 +338,14 @@ if (compare) {
     map.href += '?church=' + left;
     map.textContent = 'Explore ' + names.get(left);
   }
-  compare.querySelector('#example-pair').hidden = !!left || !!topic;
+  const example = compare.querySelector('#example-pair');
+  example.hidden = !!right || !!topic;
+  if (left) {
+    const choice = compare.querySelector('#choose-example');
+    choice.href += '&with=' + left;
+    example.href = choice.href;
+    example.textContent = 'Compare with a non-denominational church';
+  }
   compare.querySelector('#choose-church').hidden = !choosing;
   compare.querySelector('#change').hidden = choosing;
   compare.querySelector(':scope > .scope').hidden = choosing;
@@ -377,7 +480,7 @@ if (position) {
     question.href = back.href;
     question.className = 'crumb';
     question.textContent = 'Catholic and Protestant questions';
-    position.append(question);
+    position.replaceChildren(question);
     const nextQuestion = next.querySelector('.next a');
     if (!nextQuestion.search) nextQuestion.search = '?from=catholic';
   }
@@ -403,14 +506,14 @@ if (input) {
   const cards = [...document.querySelectorAll('.entry, .sources li')];
   const status = document.querySelector('#status');
   const reset = document.querySelector('#reset');
-  const more = document.querySelector('#more');
+  const list = document.querySelector(page ? '.sources' : '#debates');
   const lookup = document.querySelector('#lookup');
   const load = document.querySelector('#load');
   const groups = document.querySelector('#groups');
-  const allQuestions = groups && url.searchParams.get('category') === 'All';
+  let allQuestions = groups && url.searchParams.get('category') === 'All';
   let limit = 12;
   const records = cards.map(el => ({
-    el, extra: !!el.closest('#more'),
+    el, extra: el.hasAttribute('data-extra'),
     title: normalize(el.querySelector('h3, .ref').textContent),
     visible: normalize(el.textContent + ' ' + (el.dataset.alias || '')),
     full: ''
@@ -423,39 +526,39 @@ if (input) {
   function update(event) {
     if (event?.target !== load) limit = 12;
     const q = input.value.trim();
-    const words = normalize(q).split(' ').filter(Boolean);
+    const query = normalize(q);
+    const words = query.split(' ').filter(Boolean);
     const filtered = kind !== filters[0];
-    if (filtered && page) kind.closest('details').open = true;
     if (page) document.querySelector('#source-scope').textContent = page.value ? page.selectedOptions[0].text : '';
     const hasFilters = !!(q || filtered || page?.value || allQuestions);
     if (groups) {
       groups.hidden = hasFilters;
       document.querySelector('#debates').hidden = !hasFilters;
-      reset.textContent = 'Choose a different topic';
+      document.querySelector('#question-filters').hidden = !hasFilters || !!q;
+      reset.textContent = q ? 'Clear search' : 'Change topic';
     }
     filters.forEach(b => b.setAttribute('aria-pressed', b === kind));
-    let total = 0, extras = 0;
-    const visibleSources = [];
+    const results = [];
     for (const {el, extra, title, visible, full} of records) {
       const matches = (!filtered || el.dataset.kind === kind.textContent) &&
         (!extra || q) && (!page?.value || el.dataset.pages.split(' ').includes(page.value)) &&
         words.every(w => visible.includes(w) || full.includes(w));
       el.hidden = !matches;
       if (!matches) continue;
-      if (extra) extras++;
-      total++;
-      el.style.order = words.every(w => title.includes(w)) ? 0 :
-        words.every(w => visible.includes(w)) ? 1 : 2;
-      if (page) visibleSources.push(el);
+      const rank = title === query ? 0 : words.every(w => title.includes(w)) ? 1 :
+        words.every(w => visible.includes(w)) ? 2 : 3;
+      results.push({el, rank});
     }
+    const total = results.length;
+    results.sort((a, b) => a.rank - b.rank);
+    // Keep keyboard traversal in the same order as the ranked matches.
+    for (const {el} of results) list.append(el);
     if (load) {
-      visibleSources.sort((a,b) => a.style.order - b.style.order);
-      visibleSources.slice(limit).forEach(el => el.hidden = true);
+      results.slice(limit).forEach(({el}) => el.hidden = true);
       load.hidden = total <= limit;
       load.textContent = `Show ${Math.min(12, total - limit)} more sources`;
     }
-    if (more) {
-      more.hidden = !extras;
+    if (lookup) {
       lookup.hidden = !q;
       lookup.href = 'sources.html?q=' + encodeURIComponent(q);
       lookup.textContent = `Find “${q}” in sources`;
@@ -470,11 +573,14 @@ if (input) {
     }
     if (url.search !== location.search) history.replaceState(null, '', url.pathname + url.search + location.hash);
   }
-  for (const b of filters) b.onclick = () => { kind = b; update(); };
+  for (const b of filters) b.onclick = () => {
+    kind = b;
+    if (groups) allQuestions = b === filters[0];
+    update();
+  };
   reset.onclick = () => {
     if (groups) {
-      location.href = 'topics.html';
-      return;
+      allQuestions = false;
     }
     kind = filters[0];
     input.value = '';
@@ -482,7 +588,13 @@ if (input) {
     update();
     input.focus();
   };
-  input.oninput = update;
+  input.oninput = () => {
+    if (groups && input.value.trim()) {
+      kind = filters[0];
+      allQuestions = false;
+    }
+    update();
+  };
   input.form.onsubmit = event => {
     event.preventDefault();
     update();
@@ -498,5 +610,5 @@ if (input) {
     update(event);
   };
   update();
-  if (location.hash === '#q') input.focus();
+  if (location.hash === '#q') input.focus({preventScroll:true});
 }

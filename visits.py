@@ -229,11 +229,12 @@ def compare(body, subjects):
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
 <div class="checks" id="change" hidden><a id="other-church" href="traditions.html?pair=1">Compare two churches</a>
-<a id="example-pair" href="traditions.html?left=roman-catholic&amp;right=lutheran">Catholic vs. Lutheran</a>
+<a id="example-pair" href="explore.html?church=independent">Catholic vs. non-denominational</a>
+<a href="conclusions.html">Our conclusions</a>
 <a id="church-map" href="explore.html">Find my church</a>
 <a id="other-topic" href="traditions.html">All teachings</a>
 <a id="all-churches" href="traditions.html">All six churches</a></div>
-<div class="choices" id="choose-church" hidden>{options}</div>
+<div class="choices" id="choose-church" hidden>{options}<a id="choose-example" href="explore.html?church=independent">Non-denominational · Grace Community</a></div>
 {overview(subjects)}
 <div id="comparison">{"".join(sections)}</div>
 <div id="profiles">{"".join(profiles)}</div>

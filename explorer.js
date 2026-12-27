@@ -99,7 +99,7 @@
     const t = topics[topic];
     dialog.querySelector('h2').textContent = t.binary ? t.label : t.title;
     dialog.querySelector('.trace-end a').href = topic + '.html';
-    showStep(0, false);
+    showStep(Number(trigger.dataset.stage || 0), false);
     dialog.showModal();
   });
   dialog.querySelector('.dismiss').onclick = () => dialog.close();
@@ -131,6 +131,22 @@
   if (atlas) {
     const chooser = atlas.querySelector('select');
     const profiles = [...atlas.querySelectorAll('[data-profile]')];
+    const against = atlas.querySelector('#against');
+    const independent = against.closest('[data-profile]');
+    function showExample() {
+      const requested = new URL(location).searchParams.get('with');
+      const key = keys.includes(requested) ? requested : 'roman-catholic';
+      against.value = key;
+      independent.querySelector('#catholic-note').hidden = key !== 'roman-catholic';
+      independent.querySelector('h2').textContent = churches[key] + ' vs. non-denominational';
+      independent.querySelector('.column-names strong').textContent = churches[key];
+      for (const row of independent.querySelectorAll('[data-example]')) {
+        const t = topics[row.dataset.example];
+        row.querySelector('summary b').textContent = t.readings[key];
+        row.querySelector('.sources-pair p').innerHTML = t.positions[key];
+        row.querySelector('[data-trace]').dataset.focus = key;
+      }
+    }
     function showProfile(focus) {
       const key = new URL(location).searchParams.get('church');
       const profile = profiles.find(el => el.dataset.profile === key);
@@ -138,6 +154,9 @@
       atlas.querySelector('#profiles-map').hidden = !profile;
       for (const el of profiles) el.hidden = profile !== el;
       chooser.value = key || '';
+      chooser.hidden = profile === independent;
+      markArea(profile === independent ? 'traditions' : 'explore');
+      if (profile === independent) showExample();
       const heading = profile?.querySelector('h2') || atlas.querySelector('h1');
       document.title = heading.textContent + ' · The Truth';
       if (focus) {
@@ -157,8 +176,13 @@
       navigate(a.href);
     });
     chooser.onchange = () => navigate('explore.html?church=' + chooser.value);
+    against.onchange = () => {
+      history.pushState({guided:true}, '', 'explore.html?church=independent&with=' + against.value);
+      showProfile(false);
+    };
     window.addEventListener('popstate', () => showProfile(false));
     showProfile(false);
+    if (!independent.hidden && location.hash === '#worksheet') atlas.querySelector('#worksheet').scrollIntoView();
 
     // These are observations of a congregation, not the visitor's preferences.
     const check = atlas.querySelector('#local-check');

@@ -19,24 +19,28 @@ button{background:none;border:0}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .skip{position:absolute;left:-10000px}
 .skip:focus{left:8px;top:8px;padding:12px;background:var(--paper);z-index:2}
-html{scroll-padding-top:80px}
+html{scroll-padding-top:calc(var(--bar) + 15px)}
 header{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line)}
 header .wrap,nav,.brand,footer .wrap,.head,.tools,.search,.filters{display:flex;align-items:center}
 header .wrap{min-height:52px;gap:20px}
 header a,.entry,.head a,footer a{text-decoration:none}
 .brand{gap:9px;font:normal 27px/1 var(--serif);letter-spacing:-1px;white-space:nowrap;margin-right:auto}
 .brand img{width:32px;height:32px}
-nav{gap:clamp(14px,2.6vw,32px);font-size:14px;letter-spacing:-.224px}
-nav a{padding:10px 0}
-nav a[aria-current],nav a:hover{color:var(--pine);text-decoration:underline;text-underline-offset:6px}
+nav{gap:clamp(14px,2.6vw,32px);font-size:15px;letter-spacing:-.22px}
+nav a{padding:14px 0}
+nav a[aria-current],nav a:hover{color:var(--pine);box-shadow:inset 0 -3px var(--pine)}
+.utilities{display:flex;align-items:center;gap:14px;font-size:14px;padding-left:20px;border-left:1px solid var(--strong)}
+.utilities>a{padding:9px 2px}
+.utilities>a:hover,#menu a:hover{color:var(--pine);text-decoration:underline}
+#back:before{content:'';display:inline-block;width:6px;height:6px;transform:rotate(-45deg);border-left:1.5px solid;border-top:1.5px solid;margin-right:5px}
 #menu{position:relative;background:none;padding:0}
 #menu summary{border-radius:var(--radius);padding:8px 12px;font:inherit;list-style:none}
 #menu[open] summary{background:var(--ink);color:var(--paper)}
 #menu summary::-webkit-details-marker{display:none}
-#menu>div{position:absolute;right:0;top:calc(100% + 6px);width:min(300px,90vw);max-height:calc(100dvh - 86px);overflow:auto;background:var(--paper);border:1px solid var(--strong);border-radius:12px;padding:4px 18px}
-#menu a{display:block;border-bottom:1px solid var(--line);font-size:16px;padding:12px 0}
+#menu>div{position:absolute;right:0;top:calc(100% + 8px);display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:min(780px,90vw);max-height:calc(100dvh - 74px);overflow:auto;overscroll-behavior:contain;background:var(--paper);border:1px solid var(--strong);border-radius:12px;padding:20px;box-shadow:0 12px 24px #192c2a14}
+#menu a{display:block;border-bottom:1px solid var(--line);font-size:15px;padding:11px 0}
 #menu a:last-child{border:0}
-#menu .mobile-link{display:none}
+#menu strong{color:var(--clay)}
 header a svg{display:block}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:var(--serif);font-weight:400;text-wrap:balance;line-height:1.1}
@@ -220,7 +224,7 @@ kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(-
 .head{justify-content:space-between;align-items:baseline;gap:16px}
 .head a,#lookup{font-size:15px}
 #browse{padding-top:36px}
-#debates,#more .grid{grid-template-columns:1fr}
+#debates{grid-template-columns:1fr}
 #browse .search{width:100%;margin:16px 0 24px}
 #debates .entry{padding:14px 0}
 #debates .tag{display:none}
@@ -242,7 +246,6 @@ kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(-
 .entry h3{margin:10px 20px 12px 0}
 .entry p{color:var(--muted);font-size:15px;line-height:1.5}
 .entry:hover h3,.head a:hover,footer a:hover,aside a:hover{text-decoration:underline;text-decoration-thickness:1px}
-#more h2{margin:32px 0 24px}
 #lookup{display:inline-block;margin:0 0 16px 12px;overflow-wrap:anywhere}
 .intro{padding:56px 0 32px}
 .intro h1{margin:16px 0}
@@ -261,7 +264,6 @@ kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(-
 .sources li{border-top:1px solid var(--line);padding:18px 0;overflow-wrap:anywhere}
 .sources li div{font-size:13px;color:var(--muted);max-width:100ch;line-height:1.85}
 .ref{display:block;width:fit-content;font:21px/1.35 var(--serif);margin:4px 0 8px}
-.reading{display:grid;grid-template-columns:minmax(0, 820px) minmax(200px, 260px);gap:7%;padding-top:48px}
 article{min-width:0;overflow-wrap:anywhere}
 article h1{margin:24px 0 32px}
 article h2{margin:48px 0 20px;scroll-margin-top:20px;font-size:35px}
@@ -273,7 +275,7 @@ article a:hover{color:var(--ink);text-decoration-color:currentColor}
 .brief{max-width:752px;margin:32px auto 0}
 .brief h1{font-size:clamp(34px,4vw,48px);margin:18px 0}
 .brief h2.tag{margin:0 0 8px;letter-spacing:.12em}
-.brief>p.conclusion{font:21px/1.4 var(--serif)}
+.brief p.conclusion{font:21px/1.4 var(--serif)}
 .evidence{margin:24px 0 14px}
 .evidence details{background:none;padding:0;border-radius:0;border-top:1px solid var(--line)}
 .evidence details:last-child{border-bottom:1px solid var(--line)}
@@ -302,10 +304,6 @@ hr{border:none;border-top:1px solid var(--strong);margin:40px 0}
 details{background:var(--card);padding:16px 20px;border-radius:8px}
 summary{cursor:pointer;font-size:15px;font-weight:bold}
 details p{margin-top:16px}
-.chapter{margin:12px 0}
-.chapter[open]{background:none;padding:0}
-.chapter summary{font:22px/1.3 var(--serif)}
-.chapter[open] summary{padding:16px 20px;background:var(--card);border-radius:8px}
 footer{margin-top:48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{gap:24px;padding:22px 0}
 footer a:first-child{margin-right:auto}
@@ -362,7 +360,6 @@ footer a:first-child{margin-right:auto}
 @media(max-width:960px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero{padding:40px 0;grid-template-columns:1.25fr 1fr}
-  .reading{grid-template-columns:minmax(0,1fr) 190px;gap:5%}
   .six .matrix :is(th,td){font-size:14px;padding-inline:3px}
   #welcome .choices{column-gap:16px}
   #welcome .choices a{grid-template-columns:1fr auto;font-size:21px}
@@ -374,12 +371,9 @@ footer a:first-child{margin-right:auto}
   :root{--bar:53px}
   header .wrap{gap:6px;min-height:52px}
   nav{gap:clamp(9px,3.5vw,20px);white-space:nowrap;font-size:14px}
-  .main-link{display:none}
-  #menu .mobile-link{display:block}
   #menu summary{padding:10px 4px}
   .brand{font-size:23px;gap:5px}
   .brand img{width:26px;height:26px}
-  .reading{display:block;padding-top:28px}
   aside{position:static;max-height:none;margin-top:32px}
   .hero{grid-template-columns:1fr;padding:26px 0 14px;gap:12px}
   #welcome h1{font-size:clamp(32px,8vw,42px);margin-bottom:14px}
@@ -456,7 +450,7 @@ footer a:first-child{margin-right:auto}
   .search{gap:8px;padding:0 14px;font-size:16px}
   kbd{display:none}
   .brief p,article p,article li{font-size:18px}
-  .brief>p.conclusion{font-size:19px}
+  .brief p.conclusion{font-size:19px}
   footer .wrap{font-size:13px;gap:12px}
   #browse{padding-top:24px}
   .weigh .passage summary{grid-template-columns:1fr auto;gap:5px;font-size:15px}
@@ -485,7 +479,7 @@ footer a:first-child{margin-right:auto}
 }
 @media print{
   header,footer,aside,.crumb,.filters,.search,#reset,.tools,.skip,#next{display:none}
-  .wrap,.reading,.scroll{display:block;width:100%;overflow:visible;padding:0}
+  .wrap,.scroll{display:block;width:100%;overflow:visible;padding:0}
   details::details-content{content-visibility:visible}
   details,table,td,th,article p,article li{font-size:10pt;min-width:0;padding:3pt}
   h2,h3{break-after:avoid}
