@@ -201,13 +201,12 @@ def home(quick, preview):
     return f'''<section class="hero" id="guide"><div>
 <div id="welcome">
 <div class="mast"><div><h1 tabindex="-1">What does your church believe?</h1>
-<p>Find where your church fits, see why Christians disagree and test their teachings against Scripture.</p>
+<p>Catholics, Orthodox Christians and Protestants confess Jesus as God. Why do they disagree about so much else?</p>
 <div class="actions"><a class="primary" href="explore.html">Find my church</a>
 <a class="secondary" href="traditions.html">Compare churches</a></div>
-<div class="entry-links"><a href="index.html?start=guide">Not sure where to start?</a></div>
-<a id="resume" href="journey.html" hidden>Continue my journey</a>
+<div class="entry-links"><a href="index.html?start=guide">Guide me through it</a>
+<a id="resume" href="journey.html" hidden>Continue my journey</a></div>
 </div><img src="hill.svg" alt=""></div>
-<div class="sample-head"><h2>Compare a belief</h2><a href="explore.html?church=independent">Catholic vs. non-denominational</a></div>
 {preview}
 <div class="choices">{starting_points()}</div>
 </div>

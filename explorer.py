@@ -3,14 +3,43 @@ from html import escape
 import visits
 
 
-def preview():
-    options = ''.join(f'<option value="{s}" {"selected" if s == "canon" else ""}>{escape(label)}</option>'
-                      for s, (label, _) in visits.claims.items())
-    return f'''<section class="sampler" aria-label="Quick comparison">
-<div class="sample-question"><label class="tag" for="sample">Choose a claim · Tap an answer</label>
-<div class="sample-picker"><span aria-hidden="true"></span><select id="sample">{options}</select></div>
-<output for="sample" aria-live="polite"></output></div>
-<div class="sample-answers"></div></section>'''
+# Reading order, not a visitor's answers. Each question leads into the next.
+story = {
+    'trinity': 'Is Jesus God?',
+    'scripture': 'Is Scripture alone the final test?',
+    'papacy': 'Does the pope lead every church?',
+    'canon': 'Are 1 and 2 Maccabees Scripture?',
+    'departed': 'Can we pray for the dead?',
+    'purgatory': 'Does this church teach Catholic purgatory?',
+    'saints': 'Can we ask saints to pray?',
+    'mary': 'Why does Mary matter?',
+    'salvation': 'How does God make us right?',
+    'baptism': 'What does baptism do?',
+    'infants': 'Does this church baptize babies?',
+    'communion': 'What happens at Communion?',
+    'confession': 'Who hears confession?',
+    'perseverance': 'Can faith be lost?',
+}
+
+
+def preview(subjects):
+    assert story.keys() == subjects.keys()
+    options = ''.join(f'<option value="{s}">{escape(name)}</option>' for s, name in story.items())
+    return f'''<section class="sampler" aria-label="Guided church comparison">
+<div class="story-tools">
+<div role="group" aria-label="Who to compare">
+<button aria-pressed="true">Six traditions</button>
+<button aria-pressed="false">Catholic vs. non-denominational</button></div>
+<label class="jump">Jump to a question<select id="sample" aria-label="Jump to a question">{options}</select></label></div>
+<div class="story-progress" aria-hidden="true"></div>
+<div class="story-content" aria-live="polite" aria-atomic="true">
+<div class="story-title"><span class="tag"></span><h2 tabindex="-1"></h2><output for="sample"></output></div>
+<div class="sample-answers"></div>
+<div class="story-evidence"></div></div>
+<div class="story-footer"><div class="story-controls"><button class="previous">Previous</button>
+<button class="primary onward"></button></div>
+<details class="story-check"><summary>What’s the strongest objection?</summary><div></div></details></div>
+<noscript><a href="traditions.html">Read the six-church comparison</a></noscript></section>'''
 
 
 def trace_dialog():
@@ -23,7 +52,7 @@ def trace_dialog():
 <div class="trace-end"><a>Full question</a><button class="primary"></button></div></dialog>'''
 
 
-def independent(subjects):
+def local_example():
     """One congregation's published teaching, never a seventh denominational vote."""
     statement = 'https://www.gracechurch.org/about/doctrinal-statement/'
     examples = [
@@ -42,15 +71,21 @@ def independent(subjects):
         ('salvation', 'Declared right by faith alone', 'salvation', 'Justification and Sanctification', 'God declares believers righteous through faith alone. Growth in holiness follows. Neither side says people earn God’s initial gift.',
          'Is inner renewal part of being made right with God, or does it follow?'),
     ]
+    return {slug: dict(answer=answer, position=f'{note} <a href="{statement}#{anchor}">Grace: {section}</a>', ask=ask)
+            for slug, answer, anchor, section, note, ask in examples}
+
+
+def independent(subjects, example, observations):
     answers = {slug: (label, values) for slug, label, values in visits.readings()}
     rows = []
-    for slug, answer, anchor, section, note, ask in examples:
+    for slug, entry in example.items():
         label, values = answers[slug]
         rows.append(f'''<details data-example="{slug}">
-<summary class="line"><span>{escape(label)}</span><b>{escape(values['roman-catholic'])}</b><b>{answer}</b></summary>
+<summary class="line"><span>{escape(label)}</span><b>{escape(values['roman-catholic'])}</b><b>{entry['answer']}</b></summary>
 <div class="sources-pair"><p>{subjects[slug][3]['roman-catholic']}</p>
-<p>{note} <a href="{statement}#{anchor}">Grace: {section}</a></p></div>
-<p><strong>Ask locally:</strong> {ask}</p>
+<p>{entry['position']}</p></div>
+{observations[slug]}
+<p><strong>Ask locally:</strong> {entry['ask']}</p>
 <button class="trace-link" data-trace="{slug}" data-focus="roman-catholic" data-stage="1">Test against Scripture</button>
 <a href="{slug}.html">Read the full question</a></details>''')
     options = ''.join(f'<option value="{k}">{v}</option>' for k, v in visits.labels.items())
@@ -63,7 +98,7 @@ def independent(subjects):
 {''.join(rows)}</div>'''
 
 
-def explorer(render, subjects):
+def explorer(render, subjects, example, observations):
     # Dated documents illustrate each family. They are not dates of origin.
     roots = {
         'roman-catholic': ('Western Christianity', 'Rome and the bishops', 'The early church at Rome carried special weight in [Irenaeus III.3.2][irenaeus]. [Vatican I, chapters 3–4][vatican1] defined universal papal jurisdiction in 1870. Whether the first implies the second is disputed.'),
@@ -109,7 +144,7 @@ def explorer(render, subjects):
 <select aria-label="Change church">{''.join(f'<option value="{k}">{c["name"]}</option>' for k, c in visits.churches.items())}
 <option value="independent">Non-denominational</option></select></div>
 {''.join(cards)}
-<section data-profile="independent" hidden>{independent(subjects)}
+<section data-profile="independent" hidden>{independent(subjects, example, observations)}
 <details class="roots"><summary>Where does my church fit?</summary>
 <p><a href="https://www.pewresearch.org/religion/2025/02/26/religious-landscape-study-religious-identity/#a-detailed-look-at-the-size-of-protestant-denominations">Pew’s US survey, “Largest Protestant denominational families”</a> groups many independent Christians with Protestants. That describes a family, not your congregation’s history. Check its founding story and current statement of faith.</p></details>
 <h3 id="worksheet" tabindex="-1">What does your church teach?</h3>

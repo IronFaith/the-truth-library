@@ -5,16 +5,51 @@
 .trace-link{font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;padding:8px 0;margin-right:12px}
 .brief .trace-link{margin:12px 0 0}
 .trace-link:before{content:'';display:inline-block;width:8px;height:8px;border:2px solid;border-radius:50%;margin-right:8px}
-.wrap:not(.in-guide) .hero{padding-top:clamp(24px,4vh,48px)}
-.mast{margin-bottom:26px}
-.mast img{max-height:290px}
-.sampler{border-block:1px solid var(--strong);display:grid;grid-template-columns:38% minmax(0,1fr);gap:24px;padding:20px 0;align-items:center}
-.sample-question{display:grid;min-width:0}
-.sample-picker{position:relative;padding:8px 24px 8px 0;font:22px var(--serif);color:var(--pine);min-height:44px}
-.sample-picker:after{content:'';position:absolute;right:6px;top:40%;width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);pointer-events:none}
-.sample-picker:focus-within{outline:2px solid var(--focus);outline-offset:2px}
-.sample-picker select{position:absolute;inset:0;height:100%;width:100%;opacity:0;font-size:16px}
-.sample-question output,.trace-count{font-size:15px;font-weight:600;color:var(--clay)}
+.wrap:not(.in-guide) .hero{padding-top:clamp(20px,3vh,32px)}
+.mast{margin-bottom:18px;grid-template-columns:1.65fr 1fr;gap:3%}
+.mast img{max-height:210px}
+#welcome h1{font-size:clamp(34px,3.5vw,47px);margin-bottom:12px}
+#welcome .mast p{max-width:55ch;font-size:17px}
+.mast .actions{margin-top:16px}
+.entry-links #resume{margin:0}
+.sampler{border-bottom:1px solid var(--strong);padding-bottom:16px}
+.story-tools,.story-title,.story-controls{display:flex;align-items:center;justify-content:space-between;gap:10px 18px}
+.story-tools>div{display:flex;background:var(--oat);padding:4px;border-radius:var(--radius)}
+.story-tools button,.jump,.previous{min-height:40px;font-size:15px;padding:6px 14px;color:var(--pine)}
+.story-tools button[aria-pressed=true]{background:var(--pine);color:var(--paper);border-radius:6px}
+.story-tools button:hover,.previous:hover{text-decoration:underline}
+.jump{display:flex;align-items:center;position:relative;gap:10px;text-decoration:underline;text-underline-offset:4px}
+.jump:after{content:'';width:6px;height:6px;border-bottom:1.5px solid;border-right:1.5px solid;transform:rotate(45deg)}
+.jump:focus-within{outline:2px solid var(--focus)}
+#sample{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.story-progress{height:2px;background:var(--line);margin:12px 0 16px}
+.story-progress:before{content:'';display:block;background:var(--pine);height:100%;width:var(--step)}
+.story-title{justify-content:flex-start;margin-bottom:12px;flex-wrap:wrap}
+.story-title h2{margin:0;font-size:clamp(26px,2.6vw,33px)}
+.story-title output{margin-left:auto}
+.story-title output,.trace-count{font-size:15px;font-weight:600;color:var(--clay)}
+.story-evidence,.sample-answers.paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.story-evidence{margin:18px 0}
+.story-evidence>div{padding-right:24px}
+.story-evidence>div+div{border-left:1px solid var(--strong);padding:0 0 0 24px}
+#welcome .sampler p{font:16px/1.5 var(--sans);max-width:none;margin:0}
+.story-evidence strong,.paired strong{display:block;color:var(--pine);font-size:15px;margin-bottom:4px}
+.story-evidence div+div strong,.paired div+div strong{color:var(--clay)}
+.sampler a{color:var(--pine)}
+.paired>div{background:var(--wash);padding:14px 16px}
+.paired>div+div{background:var(--sand)}
+.story-footer{display:grid;grid-template-columns:1fr auto;align-items:start}
+.story-controls{grid-area:1 / 2;justify-content:flex-end}
+.story-controls .primary{font-size:16px}
+.story-check{grid-area:1 / 1;background:none;padding:0;min-height:44px}
+.story-check summary{padding:12px 0;color:var(--pine);font-weight:500}
+.story-footer:has(details[open]){display:flex;flex-direction:column;gap:8px}
+.story-footer:has(details[open]) .story-controls{align-self:flex-end}
+.story-check>div{padding:16px;background:var(--card);border-radius:var(--radius)}
+#welcome .story-check p{margin-bottom:10px}
+.passage-note{display:flex;flex-wrap:wrap;gap:4px 12px;margin:16px 0 6px;padding-left:14px;border-left:3px solid var(--pine);font:15px/1.45 var(--sans)}
+.passage-note strong{color:var(--pine)}
+.passage-note span{width:100%}
 .sample-answers,.beliefs,.twigs,.scores,.trail,.witnesses,.shelf{display:grid;gap:6px}
 .sample-answers{grid-template-columns:repeat(6,minmax(0,1fr))}
 .sample-answers button,.witnesses button,.beliefs button{padding:12px 6px;color:var(--ink);font-size:14px;background:var(--card);border-radius:var(--radius);border:1px solid var(--line)}
@@ -123,20 +158,35 @@ body:has(#trace[open]){overflow:hidden}
 #trace-view .exercise p{margin:12px 0 0;font-size:16px}
 @media(max-width:1050px){
   header nav{gap:14px}
-  .sampler{grid-template-columns:1fr}
-  .sample-question{grid-template-columns:1fr auto;align-items:center}
-  .sample-question label{grid-column:1/-1}
-  .sample-picker{max-width:440px}
+  .story-tools button,.jump{font-size:14px;padding-inline:10px}
+  .story-footer,.story-footer:has(details[open]){display:block}
+  .story-controls{justify-content:space-between}
+  .onward{margin-left:auto}
 }
 @media(max-width:930px){
   .six .matrix td button{font-size:14px;padding:6px 3px;overflow-wrap:anywhere}
 }
 @media(max-width:760px){
   .entry-links{justify-content:center;font-size:14px}
-  .sampler{gap:10px;padding-block:14px}
-  .sample-question{display:block}
-  .sample-picker{font-size:18px;max-width:100%}
-  .sample-question output{font-size:14px}
+  .mast{position:relative;text-align:left;display:block}
+  .mast img{position:absolute;right:0;top:0;width:29%;height:72px}
+  #welcome h1{max-width:70%;font-size:clamp(28px,7.5vw,36px);min-height:72px;display:flex;align-items:center}
+  #welcome .mast p{font-size:16px;margin:0;max-width:none}
+  .story-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .story-tools button{padding-inline:5px;flex:1;line-height:1.25}
+  .story-tools button+button{flex:2}
+  .jump{justify-self:end;padding:4px;min-height:36px}
+  .story-title{gap:2px 12px}
+  .story-title h2{font-size:24px;order:1;width:100%}
+  .story-title output{font-size:13px}
+  .story-evidence{grid-template-columns:1fr;gap:12px;margin:14px 0}
+  .story-evidence>div,.story-evidence>div+div{padding:0;border:none}
+  #welcome .sampler p{font-size:15px}
+  .paired>div{padding:10px;overflow-wrap:anywhere}
+  .paired strong{font-size:14px}
+  .story-controls{gap:6px}
+  .story-controls .primary,.previous{font-size:14px;padding:10px}
+  .story-progress{margin:6px 0 10px}
   .sample-answers{grid-template-columns:repeat(3,minmax(0,1fr))}
   .sample-answers button{padding:8px 2px}
   .sample-answers button b{margin-top:2px}
@@ -180,13 +230,13 @@ body:has(#trace[open]){overflow:hidden}
   .branch-map path{stroke-dasharray:640;animation:ink .85s ease-out}
   .trail:after,.witnesses button,.twigs a,.branch-map a,.beliefs button{transition:background-color .2s,color .2s,width .28s}
   .mast img{animation:unfold .6s ease-out}
+  .story-progress:before{transition:width .3s ease}
+  .story-evidence p,.paired>div{animation:unfold .24s ease-out}
 }
 
 /* Shared orientation and reading controls. */
-.sample-head,.section-links,.pair-tools,.reader-controls,.pager{display:flex;align-items:center;gap:10px 20px;font-size:15px;color:var(--pine)}
-.sample-head,.pair-tools,.pager{justify-content:space-between;flex-wrap:wrap}
-.sample-head{margin:16px 0 12px}
-.sample-head h2{font-size:26px;margin:0;color:var(--ink)}
+.section-links,.pair-tools,.reader-controls,.pager{display:flex;align-items:center;gap:10px 20px;font-size:15px;color:var(--pine)}
+.pair-tools,.pager{justify-content:space-between;flex-wrap:wrap}
 .section-links{flex-wrap:wrap;border-block:1px solid var(--line);padding:14px 0;margin:16px 0}
 .compare-local{display:inline-block;font-size:15px;padding-top:14px}
 .pair-tools{margin:18px 0 12px}
@@ -261,8 +311,6 @@ body:has(#trace[open]){overflow:hidden}
   #menu .tag{grid-column:1/-1}
   #menu a{font-size:14px;white-space:normal;padding:9px 0;min-height:42px}
   #menu section a{align-self:stretch;border-bottom:1px solid var(--line)}
-  .sample-head{justify-content:center;gap:4px 12px;font-size:14px}
-  .sample-head h2{font-size:22px}
   .entry-links{margin-top:8px}
   .section-links{font-size:14px;gap:10px 16px}
   .sources-pair{font-size:14px;overflow-wrap:anywhere}

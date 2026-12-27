@@ -1,5 +1,5 @@
 (() => {
-  const {churches, topics} = trailData;
+  const {churches, topics, example} = trailData;
   const keys = Object.keys(churches);
   const binary = Object.entries(topics).filter(([, t]) => t.binary);
   const dialog = document.querySelector('#trace');
@@ -22,7 +22,8 @@
   function summary(t) {
     if (!t.binary) return 'Select a church to see its position and source.';
     const yes = keys.filter(k => t.readings[k] === 'Yes');
-    const names = yes.length === keys.length ? 'All six' : yes.map(k => churches[k]).join(', ');
+    if (yes.length === keys.length) return '6 of 6 say yes';
+    const names = yes.map(k => churches[k]).join(', ');
     return `${yes.length} of ${keys.length} say yes · ${names}`;
   }
 
@@ -113,18 +114,80 @@
 
   const sample = document.querySelector('#sample');
   if (sample) {
-    const update = () => {
-      const t = topics[sample.value];
-      document.querySelector('.sample-picker span').textContent = t.label;
-      document.querySelector('.sampler output').textContent = summary(t);
-      document.querySelector('.sampler .sample-answers').innerHTML = answers(sample.value);
+    const story = sample.closest('.sampler');
+    const modes = [...story.querySelectorAll('.story-tools button')];
+    const heading = story.querySelector('h2');
+    const previous = story.querySelector('.previous');
+    const onward = story.querySelector('.onward');
+    const check = story.querySelector('.story-check');
+    const captions = new Map([...sample.options].map(o => [o.value, o.text]));
+    let local, order, index;
+
+    function showLesson(id, move = false) {
+      order = [...captions.keys()].filter(s => !local || Object.hasOwn(example, s));
+      if (!order.includes(id)) id = order[0];
+      index = order.indexOf(id);
+      const t = topics[id];
+      select(modes, local ? 1 : 0);
+      for (const opt of sample.options) opt.hidden = opt.disabled = !order.includes(opt.value);
+      sample.value = id;
+      story.style.setProperty('--step', `${(index + 1) / order.length * 100}%`);
+      story.querySelector('.story-title span').textContent = `${index + 1} of ${order.length}`;
+      heading.textContent = local || !t.binary ? t.title : captions.get(id);
+      const summaryLine = story.querySelector('output');
+      const display = story.querySelector('.sample-answers');
+      display.classList.toggle('paired', local);
+      if (local) {
+        summaryLine.innerHTML = '<a href="explore.html?church=independent">Grace Community is one example</a>';
+        display.innerHTML = `<div><strong>Catholic</strong><p>${t.positions['roman-catholic']}</p></div>
+          <div><strong>Grace Community</strong><p>${example[id].position}</p></div>`;
+      } else {
+        summaryLine.textContent = t.binary ? summary(t) : 'Choose a church for its source';
+        display.innerHTML = answers(id);
+      }
+      const evidence = story.querySelector('.story-evidence');
+      evidence.innerHTML = `<div>${t.scripture}</div><div>${t.history}</div>`;
+      // Keep source links alongside the findings, even in the short view.
+      evidence.firstElementChild.querySelector('strong').textContent = 'Scripture · Our reading';
+      evidence.lastElementChild.querySelector('strong').textContent = 'History';
+      const challenges = document.createElement('div');
+      challenges.innerHTML = t.challenges;
+      check.open = false;
+      check.querySelector('div').innerHTML = `${challenges.querySelector('p').outerHTML}
+        <p><strong>What could change our reading?</strong> ${challenges.querySelector('details:last-child p').innerHTML}</p>
+        <a href="${id}.html#evidence">Read the passages in context</a>`;
+      previous.hidden = index === 0;
+      onward.textContent = index + 1 === order.length ? 'Compare all answers' : 'Next: ' + captions.get(order[index + 1]);
+      if (move) {
+        const link = new URL(location);
+        link.searchParams.set('lesson', id);
+        if (local) link.searchParams.set('view', 'local');
+        else link.searchParams.delete('view');
+        history.replaceState(history.state, '', link);
+        if (story.getBoundingClientRect().top < document.querySelector('header').offsetHeight ||
+            onward.getBoundingClientRect().bottom > innerHeight) story.scrollIntoView();
+      }
+    }
+    function restoreLesson() {
+      const params = new URL(location).searchParams;
+      local = params.get('view') === 'local';
+      showLesson(params.get('lesson'));
+    }
+    modes.forEach((button, n) => button.onclick = () => {
+      local = n === 1;
+      showLesson(sample.value, true);
+    });
+    previous.onclick = () => {
+      showLesson(order[index - 1], true);
+      if (previous.hidden) heading.focus({preventScroll:true});
     };
-    sample.onchange = () => {
-      history.replaceState({...history.state, sample:sample.value}, '');
-      update();
+    onward.onclick = () => {
+      if (index + 1 < order.length) showLesson(order[index + 1], true);
+      else location.href = local ? 'explore.html?church=independent' : 'traditions.html';
     };
-    if (history.state?.sample) sample.value = history.state.sample;
-    update();
+    sample.onchange = () => showLesson(sample.value, true);
+    window.addEventListener('popstate', restoreLesson);
+    restoreLesson();
   }
 
   const atlas = document.querySelector('#atlas');

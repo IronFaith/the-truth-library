@@ -261,9 +261,27 @@ def short_answers():
 answers, quick = short_answers()
 profiles = BeautifulSoup(pages['traditions']['body'], 'html.parser')
 subjects = visits.read_subjects(profiles, pages)
+example = explorer.local_example()
+exercises = {}
+for row in read('exercises.md').splitlines():
+    if not row or row.startswith('#'):
+        continue
+    slug, ref, direct, inference, note = row.split(' | ')
+    assert slug in subjects and slug not in exercises
+    exercises[slug] = dict(ref=ref, url=passage_url(ref), direct=direct, inference=inference, note=note)
+assert exercises.keys() == subjects.keys() and example.keys() <= subjects.keys()
+
+
+def passage_note(ref, observation, kind='In the passage'):
+    version = 'NABRE' if 'Maccabees' in ref else 'ESV'
+    return f'''<div class="passage-note"><strong>{esc(kind)}</strong>
+<a href="{esc(passage_url(ref))}">{esc(ref)} · {version}</a><span>{esc(observation)}</span></div>'''
+
+
+observations = {s: passage_note(item['ref'], item['direct']) for s, item in exercises.items()}
 sections = {
     'explore': ('Find my church', 'Explore six traditions or compare a local church’s beliefs.',
-                 explorer.explorer(lambda text: md.render(text + '\n\n' + refs), subjects)),
+                 explorer.explorer(lambda text: md.render(text + '\n\n' + refs), subjects, example, observations)),
     'history': ('Bible & history', 'Explore Greek manuscripts, the canon and the books of Maccabees.', explorer.history()),
     'conclusions': ('Our conclusions', 'Where does the evidence lead? Test the reasons to visit each church.',
                     explorer.conclusions(str(BeautifulSoup(quick, 'html.parser').select_one('.verdict')))),
@@ -276,7 +294,7 @@ for slug, (title, desc, content) in sections.items():
     index_sources(slug, document)
     shell(slug, title, slug, content, desc)
 status = '<p id="status" role="status"></p><button hidden id="reset">Show all</button>'
-home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick, explorer.preview()))
+home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick, explorer.preview(subjects)))
 shell('index', 'What does your church believe?', 'index', home,
       'Compare six churches, read the Bible passages and check the original church documents.')
 group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches and the Bible',
@@ -325,6 +343,8 @@ def evidence_guides():
         passages = []
         for row in rows:
             kind, ref, takeaway, context = row.split(' | ')
+            if slug not in observations:
+                observations[slug] = passage_note(ref, takeaway, kind)
             url = passage_url(ref)
             version = parse_qs(urlsplit(url).query)['version'][0]
             passages.append(f'''<details class="passage"><summary><span>
@@ -335,6 +355,7 @@ def evidence_guides():
 <details><summary>Strongest objection</summary><p>{esc(objection.split(' | ')[1])}</p></details>
 <details><summary>What would change this reading?</summary><p>{esc(test.split(' | ')[1])}</p></details></section>'''
         parsed = BeautifulSoup(panel, 'html.parser')
+        index_sources(slug, BeautifulSoup(observations[slug], 'html.parser'))
         index_sources(slug, parsed)
         pages[slug]['text'] += ' ' + parsed.get_text(' ', strip=True)
         result[slug] = panel
@@ -358,13 +379,6 @@ write('search.json', json.dumps(search, ensure_ascii=False))
 # Only trusted, build-time markup goes into the evidence viewer. Extract the same
 # passages, qualifications and citations shown in the full static articles.
 trails = {}
-exercises = {}
-for row in read('exercises.md').splitlines():
-    if not row or row.startswith('#'):
-        continue
-    slug, ref, direct, inference, note = row.split(' | ')
-    assert slug in subjects and slug not in exercises and passage_url(ref) in sources
-    exercises[slug] = dict(ref=ref, url=passage_url(ref), direct=direct, inference=inference, note=note)
 for slug, label, readings in visits.readings():
     title, scripture, history, positions = subjects[slug]
     panel = BeautifulSoup(evidence_panels[slug], 'html.parser')
@@ -378,7 +392,7 @@ for slug, label, readings in visits.readings():
                         timeline=guide.timeline(slug), exercise=exercises[slug],
                         passages=''.join(map(str, panel.select('.passage'))),
                         challenges=''.join(map(str, panel.select('.weigh details:not(.passage)'))))
-trail_data = json.dumps(dict(churches=visits.labels, topics=trails), ensure_ascii=False)
+trail_data = json.dumps(dict(churches=visits.labels, topics=trails, example=example), ensure_ascii=False)
 write('explorer.js', 'const trailData = ' + trail_data + ';\n' + read('explorer.js'))
 
 
@@ -410,7 +424,7 @@ def brief(slug, page):
     return f'''<article class="brief"><div id="position"><a class="crumb" href="topics.html?category={quote(page["category"])}">Questions / {esc(group_labels[page["category"]])}</a></div>
 <h1>{esc(page["title"])}</h1>
 <div class="reader" data-unit="Part">
-<section id="answer" data-label="Answer">{intro}{overview}{trace}</section>
+<section id="answer" data-label="Answer">{intro}{overview}{observations[slug]}{trace}</section>
 <section id="evidence" data-label="Evidence"><section class="weigh">{passages}{guide.timeline(slug)}
 <details class="argument" id="argument"><summary>Read the full argument</summary>
 {evidence}<div class="evidence">{"".join(sections)}</div></details>

@@ -6,7 +6,7 @@
 
 **Historical evidence.** In the late second century, [Irenaeus III.3.1–3][irenaeus] appeals to publicly known teachers and their successors against secret teachings. That supports continuity, but does not guarantee every later decision.
 
-- roman-catholic: Scripture and apostolic Tradition form one deposit. The teaching office interprets it. [Dei Verbum 9–10][dv]
+- roman-catholic: The Church’s teaching office interprets the faith handed on through Scripture and apostolic Tradition. [Dei Verbum 9–10][dv]
 - eastern-orthodox: Scripture comes first within Holy Tradition. Councils are received by the Church. [OCA: Tradition][tradition] and [The Councils][councils]
 - lutheran: Scripture alone judges every other teaching, including confessions. [Formula of Concord, Rule and Norm 1][rule]
 - reformed: Scripture judges councils, traditions and individual opinions. [Westminster I.6, 10][wcf]
