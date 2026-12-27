@@ -143,8 +143,8 @@ const journey = (() => {
       next.href = 'index.html?' + saved.lesson.query;
       next.textContent = 'Resume ' + saved.lesson.label;
     } else {
-      next.href = 'index.html?start=guide';
-      next.textContent = 'Choose a starting point';
+      next.href = 'index.html';
+      next.textContent = 'Read what churches believe';
     }
   }
   load();
@@ -200,7 +200,6 @@ const journey = (() => {
   render();
   return {
     get church() { return currentChurch; },
-    get hasLesson() { return !!saved.lesson; },
     lesson(query, label) {
       saved.lesson = {query, label};
       store();

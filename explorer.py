@@ -5,20 +5,20 @@ import visits
 
 # Explain the point of disagreement before introducing church documents.
 story = {
-    'trinity': 'Catholic, Orthodox, Lutheran, Reformed, Anglican and Baptist churches all confess Jesus as God the Son. Why do they disagree about baptism, Communion and prayer? Start with how they settle a disagreement.',
+    'trinity': 'Catholic, Orthodox, Lutheran, Reformed, Anglican and Baptist churches all confess Jesus as God the Son. Their differences begin with how they decide what Christians must believe.',
     'scripture': 'All six use the Bible. Catholics also look to the pope and bishops to interpret what the apostles handed down. Orthodox Christians look to the Church’s shared tradition and councils. The Protestant churches here say Scripture can correct any council.',
     'papacy': 'Catholics believe Peter’s responsibility to lead the whole Church continues in the bishops of Rome. Orthodox Christians distinguish honor from authority over every church. Protestants here also reject a universal bishop.',
-    'salvation': 'Can we earn God’s forgiveness? All six say no. Catholics include inner renewal in being made right with God. Lutherans and other Protestants distinguish God declaring us right through faith from the changed life that follows.',
-    'baptism': 'Think of someone who comes to faith and is baptized. Some churches say God gives new life through baptism. Others see a sign of God’s promise or a public response to faith already received.',
-    'infants': 'A baby cannot yet profess faith. Churches that baptize infants point to God’s promise to families. Baptists wait until the person can say they believe in Jesus.',
-    'communion': 'Christians share bread and a cup to remember Jesus. They disagree about how he is present: do we receive his body and blood, share in him spiritually, or eat symbols that recall his death?',
-    'confession': 'All six teach that God forgives sins. They differ on whether a priest must hear certain sins, whether private confession is offered as help, or whether believers go directly to God and those they hurt.',
-    'perseverance': 'What if someone who once believed later walks away? Some churches say grace can be lost. Others say God will bring every true believer through to the end. Both must explain the Bible’s promises and its warnings.',
-    'canon': 'These two books tell of Jewish faith under persecution. Catholics and Orthodox Christians accept both as Scripture. The Protestant examples here distinguish them from books that can settle doctrine. That matters because one describes prayer for the dead.',
-    'departed': 'Catholics and Orthodox Christians pray for people who have died. Some Protestants also allow such prayers. Others pray for the grieving family but not for the person who died.',
+    'salvation': 'All six say we cannot earn forgiveness. Catholics include inner renewal in being made right with God. Orthodox Christians stress faith working through love. Lutherans distinguish God declaring us right through faith from the changed life that follows.',
+    'baptism': 'Catholics and Orthodox Christians teach that God gives new life in baptism. Lutherans say God offers grace. Reformed churches see a sign and seal of God’s promise, Anglicans a sign of new birth, and Baptists a public act of faith.',
+    'infants': 'Five of these traditions baptize babies, pointing to God’s gift or his promise to families. Baptists wait until a person can profess faith in Jesus.',
+    'communion': 'Catholics, Orthodox Christians and Lutherans say we receive Christ’s body and blood, though they explain it differently. Reformed and Anglican teaching stresses receiving Christ spiritually by faith. Baptists describe a symbolic meal remembering his death.',
+    'confession': 'Catholics must confess mortal sins to a priest. Orthodox churches also expect confession. Lutheran and Anglican churches offer private confession. Reformed churches stress confessing to God and making peace with those harmed. Baptists have no such sacrament.',
+    'perseverance': 'Catholic, Lutheran and Anglican teaching allows for losing grace. The Reformed and Southern Baptist statements say true believers will endure. Orthodox teaching addresses restoration after grave sin.',
+    'canon': 'Catholics and Orthodox Christians accept both books as Scripture. The Protestant examples here do not use them to settle doctrine. Around AD 400, Augustine included both while Jerome distinguished reading them from accepting their authority.',
+    'departed': 'Catholics and Orthodox Christians pray for the dead. Lutheran teaching allows it, and Anglican funeral prayers commend the deceased to God. The Reformed and Baptist confessions here reject it.',
     'purgatory': 'Catholics call the final cleansing of people already saved “purgatory.” Orthodox Christians also pray for the dead without accepting the Catholic explanation. Some Protestants believe God completes our holiness at death.',
-    'saints': 'Here the direction changes. Instead of praying for someone who died, you ask that person to pray for you. Catholics and Orthodox Christians see this as asking a fellow Christian for help. Many Protestants question whether Scripture invites that request.',
-    'mary': 'All six affirm that Jesus was born of the Virgin Mary. Calling her “Mother of God” describes who her son is. Whether Mary was taken bodily into heaven is a separate question.',
+    'saints': 'Asking a saint in heaven to pray for you differs from praying for someone who died. Catholics and Orthodox Christians see it as asking a fellow Christian for help. Many Protestants question whether Scripture invites that request.',
+    'mary': 'All six affirm that Jesus was born of the Virgin Mary. Calling her “Mother of God” describes who her son is. Catholics and Orthodox Christians also celebrate her bodily glorification. The Protestant statements here do not require that belief.',
 }
 
 
@@ -49,39 +49,36 @@ def case_link(slug):
 def preview(subjects, observations):
     assert story.keys() == subjects.keys()
     options = ''.join(f'<option value="{s}">{escape(subjects[s][0])}</option>' for s in story)
-    return f'''<section class="sampler" aria-label="Guided church comparison">
-<div class="story-tools"><span class="tag">Church beliefs · 1 of {len(story)}</span>
-<label class="jump">Jump to<select id="sample" aria-label="Jump to a question">{options}</select></label></div>
-<div class="story-progress" aria-hidden="true"></div>
-<div class="mast"><div><h1 tabindex="-1">What do Christians agree on?</h1>
-<p class="story-intro">{escape(story['trinity'])}</p>
-<div class="story-verse">{observations['trinity']}</div></div><img src="hill.svg" alt=""></div>
-<div class="story-content">
-<div class="sample-answers"></div>
-<p class="ask-both" hidden></p>
-<div data-perspective hidden></div>
-</div>
-<div class="story-controls"><button class="previous" hidden>Previous</button>
-<button class="primary onward" hidden></button></div>
-<details class="story-sources"><summary>Church sources and history</summary>
-<div class="story-evidence"></div>
-<div class="map-links"><a class="open-map">Map this teaching</a>
-<span class="related-case"></span>
-<a href="journey.html#my-church">Set my church</a></div></details>
-<details class="story-check"><summary>Our reading and the strongest objection</summary><div></div></details>
-<div class="entry-links"><a class="choose-pair" href="traditions.html?pair=1">Choose two churches</a>
-<a id="resume" href="journey.html" hidden>Continue my journey</a></div>
-<noscript><a href="traditions.html">Read the six-church comparison</a></noscript></section>'''
+    labels = dict(trinity='Jesus', scripture='Authority', papacy='The pope', salvation='Salvation',
+                  baptism='Baptism', infants='Infant baptism', communion='Communion', confession='Confession',
+                  perseverance='Losing faith', canon='Maccabees', departed='Prayers for the dead',
+                  purgatory='Purgatory', saints='Saints', mary='Mary')
+    links, lessons = [], []
+    for slug, text in story.items():
+        links.append(f'<a href="#belief-{slug}">{labels[slug]}</a>')
+        title = 'What do Christians agree on?' if slug == 'trinity' else subjects[slug][0]
+        lessons.append(f'''<section id="belief-{slug}" data-lesson="{slug}">
+<h2>{escape(title)}</h2><div class="lesson-answer"><p>{escape(text)}</p></div>
+{observations[slug]}<div data-perspective="{slug}" hidden></div>
+<div class="lesson-links"><button data-trace="{slug}">Church sources</button>
+<a href="timeline.html#map-{slug}">History</a><a href="{slug}.html">Full answer</a></div></section>''')
+    return f'''<section class="sampler">
+<div class="mast"><div><h1 tabindex="-1">Why do churches disagree?</h1>
+<p>Churches read the same passages but disagree about who can settle what they mean.</p>
+<a id="resume" href="journey.html" hidden>Continue my journey</a></div><img src="hill.svg" alt=""></div>
+<div class="guide-layout"><aside><strong class="tag">In this guide</strong>{''.join(links)}</aside>
+<div class="lesson-list"><div class="lesson-bar">
+<label class="jump">Jump to a belief<select id="sample" aria-label="Jump to a belief"><option value="">All beliefs</option>{options}</select></label>
+<a class="choose-pair" href="traditions.html?pair=1">Compare two churches</a></div>
+{''.join(lessons)}
+<a class="primary finish" href="index.html?start=find">Plan a church visit</a></div></div></section>'''
 
 
 def trace_dialog():
     return '''<dialog id="trace" aria-labelledby="trace-title">
 <div class="trace-heading"><div><div class="tag">Follow the evidence</div><h2 id="trace-title"></h2></div>
 <button class="dismiss" aria-label="Close evidence">Close</button></div>
-<div class="trail" role="group" aria-label="Evidence steps">
-<button>Churches</button><button>Scripture</button><button>History</button><button>Verdict</button></div>
-<div id="trace-view" tabindex="-1" aria-live="polite"></div>
-<div class="trace-end"><a>Full question</a><button class="primary"></button></div></dialog>'''
+<div id="trace-view" tabindex="-1"></div></dialog>'''
 
 
 def local_example():
@@ -114,7 +111,7 @@ def independent(example, observations):
         if slug not in example:
             continue
         entry = example[slug]
-        rows.append(f'''<details data-example="{slug}">
+        rows.append(f'''<details open data-example="{slug}">
 <summary class="line"><span>{escape(labels[slug])}</span><b></b><b>{entry['answer']}</b></summary>
 <div class="sources-pair"><p></p>
 <p>{entry['position']}</p></div>
@@ -129,8 +126,8 @@ def independent(example, observations):
 <details id="example"><summary>Compare a real example</summary>
 <p class="fine"><a href="https://www.gracechurch.org/about">Grace Community Church in California</a> is one non-denominational congregation. Its answers apply to Grace alone.</p>
 <div class="pair-tools"><label>Compare Grace with <select id="against"><option value="">Choose a church</option>{options}</select></label>
-<a id="local-guide" hidden>Go one question at a time</a></div>
-<div class="local-pair" hidden><div class="line column-names"><span>Select a teaching</span><strong></strong><strong>Grace Community</strong></div>
+<a id="local-guide" hidden>Read as a guide</a></div>
+<div class="local-pair" hidden><div class="line column-names"><span>Teaching</span><strong></strong><strong>Grace Community</strong></div>
 {''.join(rows)}</div>
 <a class="case-link" id="local-verdict" hidden href="conclusions.html#local-choice">Our assessment of Catholic and independent churches</a></details>'''
 
@@ -160,25 +157,23 @@ def explorer(render, example, observations):
 <b>{escape(values[key])}</b></button>''' for s, label, values in visits.readings())
         cards.append(f'''<section data-profile="{key}" hidden>
 <div class="tag">{path}</div><h2 tabindex="-1">{c["name"]}</h2>
-<button data-mine="{key}">Set as my church</button>
-<details class="roots"><summary>{milestone} · Explore the history</summary>{render(note)}</details>
-<a class="case-link" href="authority.html#{key}">Who can correct this church?</a>
-<p>Select a teaching to follow the evidence. These answers represent the documents cited.</p>
+{render(f'**{milestone}.** {note}')}
+<div class="pair-tools"><button data-mine="{key}">Set as my church</button>
+<a href="traditions.html?left={key}&amp;pair=1">Compare churches</a></div>
 <div class="beliefs">{answers}</div><div class="checks">
 <button class="save-church" data-save="{key}">Save for a visit</button>
-<a href="traditions.html?left={key}&amp;pair=1">Compare with another church</a>
+<a href="authority.html#{key}">Who can correct this church?</a>
 <a href="traditions.html#{key}">Why visit?</a></div></section>''')
-    return f'''<section class="atlas" id="atlas"><h1>Find my church</h1>
-<div id="branches"><div class="section-links"><a href="index.html?start=identify">Identify by service</a>
-<a href="timeline.html">Explore church history</a>
-<a href="index.html?start=find">Plan a visit</a></div>
-<p>Pick a family to explore its beliefs. The branches show broad groupings, not a complete history of church splits.</p>
+    return f'''<section class="atlas" id="atlas"><h1>Church families</h1>
+<div id="branches"><p>All six traditions confess Jesus as God. Choose a church to see its history and beliefs.</p>
 <div class="tree branch-map"><b>Christianity</b>
 <div>{art[0]}{branch('roman-catholic')}</div><div>{art[1]}{branch('eastern-orthodox')}</div>
 <div>{art[2]}<b>Protestant</b></div></div>
 <div class="twigs">{protestant}<a href="explore.html?church=independent">Non-denominational</a></div>
-<div class="checks"><a href="traditions.html">Compare all six traditions</a></div>
-<p class="fine">Reformed here means Presbyterian. Some Anglicans also identify as Catholic. Independent congregations vary.</p></div>
+<div class="section-links"><a href="index.html?start=identify">Not sure which church is yours?</a>
+<a href="timeline.html">Church history</a>
+<a href="index.html?start=find">Plan a visit</a></div>
+<p class="fine">These are broad families. Reformed here means Presbyterian. Some Anglicans also identify as Catholic. Independent congregations vary.</p></div>
 <div id="profiles-map" hidden><a href="explore.html">All families</a>
 <select aria-label="Change church">{''.join(f'<option value="{k}">{c["name"]}</option>' for k, c in visits.churches.items())}
 <option value="independent">Non-denominational</option></select></div>
@@ -187,7 +182,7 @@ def explorer(render, example, observations):
 <details id="affiliation" class="roots"><summary>Where does my church fit?</summary>
 <p><a href="https://www.pewresearch.org/religion/2025/02/26/religious-landscape-study-religious-identity/#a-detailed-look-at-the-size-of-protestant-denominations">Pew’s US survey, “Largest Protestant denominational families”</a> groups many independent Christians with Protestants. That describes a family, not your congregation’s history. Check its founding story and current statement of faith.</p></details>
 <h3 id="worksheet" tabindex="-1">What does your church teach?</h3>
-<p>Use its “What we believe” page. Leave anything you can’t verify blank.</p>
+<p>Use its “What we believe” page. Leave anything you can’t verify blank. Select an answer again to clear it.</p>
 <a id="see-overlap" hidden href="#overlap"></a>
 <div id="local-check"></div><div id="overlap" tabindex="-1" role="status"></div>
 <button id="clear-check" class="trace-link">Start over</button>
@@ -200,26 +195,26 @@ def history():
         ('Sinaiticus', '4th century', (1, 4), '04085a'),
         ('Alexandrinus', '5th century', (1, 2, 3, 4), '04080c'),
     ]
-    buttons, panels = [], []
+    panels = []
     for name, date, books, ref in witnesses:
-        buttons.append(f'<button>{name}<small>{date}</small></button>')
-        volumes = ''.join(f'''<div class="volume {"present" if i in books else ""}">
-<b>{i}</b>Maccabees<small>{"Present" if i in books else "Absent"}</small></div>''' for i in range(1, 5))
-        panels.append(f'''<section hidden><div class="shelf">{volumes}</div>
-<p>Codex {name} · <a href="https://www.newadvent.org/cathen/{ref}.htm">Check the published description</a></p></section>''')
+        volumes = ''.join(f'<td>{"Yes" if i in books else "No"}</td>' for i in range(1, 5))
+        panels.append(f'''<tr><th scope="row"><a href="https://www.newadvent.org/cathen/{ref}.htm">{name}</a>
+<small>{date}</small></th>{volumes}</tr>''')
     return f'''<section class="atlas" id="history-lab"><div class="tag">Bible &amp; history · Maccabees</div>
 <h1>What’s inside an ancient Bible?</h1>
-<p>Switch between three surviving Greek manuscripts. Watch which books of Maccabees appear.</p>
-<div class="witnesses">{''.join(buttons)}</div><div class="witness-view" aria-live="polite">{''.join(panels)}</div>
+<p>Of these three surviving Greek manuscripts, only Alexandrinus contains both 1 and 2 Maccabees.</p>
+<table class="witnesses"><caption>Which books of Maccabees appear?</caption>
+<thead><tr><th scope="col">Manuscript</th>{''.join(f'<th scope="col">{i}</th>' for i in range(1, 5))}</tr></thead>
+<tbody>{''.join(panels)}</tbody></table>
 <div class="challenge"><h2>Does a book’s presence prove it was considered Scripture?</h2>
-<div class="switches"><button>Yes</button><button>Not by itself</button><button>I’m unsure</button></div>
-<p hidden role="status"></p></div>
-<div class="checks"><button class="primary" data-trace="canon">Which churches accept both?</button>
+<p>No. Alexandrinus also contains writings attributed to Clement. Binding texts together doesn’t give them equal authority. Compare explicit lists and how churches used each book.</p></div>
+<p>Catholic and Eastern Orthodox churches accept both 1 and 2 Maccabees as Scripture. The four Protestant traditions here do not.</p>
+<div class="checks"><a href="traditions.html?topic=canon">Check the six church documents</a>
 <a href="exclusion-study.html#what-printers-actually-did">What happened when Bibles went into print?</a>
 <a href="canon-study.html#dated-witnesses-what-each-can-establish">Investigate the witnesses</a></div>
-<details class="roots"><summary>Manuscript, canon or translation?</summary>
+<h2>Manuscript, canon or translation?</h2>
 <p>A manuscript is a handwritten copy. A canon is the list a community recognizes as Scripture. A translation renders a text in another language. Modern editors can consult many copies, so a church’s translation does not identify a single ancient manuscript.</p>
-<p>The diagrams show reported surviving contents, not photographs or a reconstruction of missing pages. The linked descriptions are secondary sources.</p></details></section>'''
+<p>The table shows reported surviving contents. The linked descriptions are secondary sources.</p></section>'''
 
 
 def conclusions(judgment):
@@ -231,12 +226,12 @@ def conclusions(judgment):
 <div class="checks"><button class="trace-link" data-trace="purgatory">Purgatory</button>
 <button class="trace-link" data-trace="saints">Saints</button><button class="trace-link" data-trace="communion">Communion</button>
 <a href="index.html?start=catholic">Compare the arguments</a></div>
-<details id="local-choice" class="roots"><summary>What if my choice is Catholic or non-denominational?</summary>
+<section id="local-choice"><h2>What if my choice is Catholic or non-denominational?</h2>
 <p>We would investigate the independent congregation first if it teaches the gospel of grace, welcomes correction from Scripture and has accountable leaders. The label alone tells us none of that. Ask who can challenge the pastor and whether members must accept any teaching the church cannot defend from Scripture.</p>
 <p>In <a href="https://www.biblegateway.com/passage/?search=Acts%2017%3A10-12&amp;version=ESV">Acts 17:10–12</a> the Bereans check preaching against Scripture. But <a href="https://www.biblegateway.com/passage/?search=2%20Thessalonians%202%3A15&amp;version=ESV">2 Thessalonians 2:15</a> also requires keeping oral apostolic teaching. An independent church must explain how it recognizes that teaching. A pastor accountable to nobody is a reason to reconsider that congregation.</p>
 <p><strong>The Catholic case:</strong> A parish can appeal beyond its own pastor to a public body of teaching and to bishops who claim continuity with the apostles. If that authority can settle disputed teachings for the whole Church, we would give the parish priority. Ask how the Church distinguishes apostolic teaching from later custom.</p>
 <div class="checks"><a href="index.html?lesson=trinity&amp;view=local">Compare a documented example</a>
 <a href="authority.html#roman-catholic">Test the Catholic case</a>
-<a href="timeline.html#map-communion">Weigh Communion</a></div></details>
+<a href="timeline.html#map-communion">Weigh Communion</a></div></section>
 <h2>Test a church’s strongest case</h2>{rows}
 <div class="checks"><a href="index.html?start=evidence">Choose a visit by topic</a><a href="index.html?start=visit">Match my own beliefs</a></div></section>'''

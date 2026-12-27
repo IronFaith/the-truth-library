@@ -40,6 +40,7 @@ def journey(titles):
                     for key, c in visits.churches.items())
     return f'''<section id="journey"><h1>My Journey</h1>
 <p id="storage-note">Your reading and choices stay in this browser.</p>
+<section id="continue"><h2>Your next step</h2><a id="continue-link" href="index.html">Read what churches believe</a></section>
 <div class="home-choice"><label for="my-church">My church</label>
 <select id="my-church" aria-describedby="church-help">
 <option value="">No selection</option>{families}
@@ -47,7 +48,6 @@ def journey(titles):
 <span id="church-help">Optional. Highlight a tradition as you read. This doesn’t change the conclusions or suggest a visit.</span>
 <a id="my-profile" hidden></a></div>
 <div class="journey-stats"><a href="#reading-log">Questions <b></b></a><a href="#reading-log">Still unsure <b></b></a><a href="#visits">Saved churches <b></b></a></div>
-<section id="continue"><h2>Your next step</h2><a id="continue-link" href="index.html?start=guide">Choose a starting point</a></section>
 <h2 id="reading-log">Questions I’ve explored</h2><p id="empty">Open a question to keep it here. Mark it “Still unsure” to revisit it first.</p>
 <button id="unsure-only" class="trace-link" hidden aria-pressed="false">Show only “Still unsure”</button>
 <ul id="readings">{readings}</ul><a href="topics.html">Browse all questions</a>
@@ -60,27 +60,6 @@ def journey(titles):
 <details class="key"><summary>Clear saved progress</summary><p>This removes your reading, choices and visit suggestions in this browser.</p>
 <button class="primary" id="forget">Clear my journey</button></details></section>'''
 
-
-# Each choice sends the reader straight to the first short answer.
-questions = {
-    'Yes': ('What would you like to work through?', [
-        ('Which church should I visit?', 'find'),
-        ('How am I saved?', 'grace'),
-        ('What about Mary and the saints?', 'prayer'),
-        ('I’d like to check the foundations', 'case'),
-    ]),
-    'I’m not sure': ('What would help you decide?', [
-        ('Read what the Bible says about Jesus', 'identity'),
-        ('Examine the historical evidence', 'history'),
-        ('Understand how Jesus and the Father can be one', 'god'),
-        ('I’m not sure where to begin', 'case'),
-    ]),
-    'No': ('Which question would you like to test?', [
-        ('Why do Christians call Jesus God?', 'identity'),
-        ('What happened after Jesus died?', 'history'),
-        ('Why take Christianity seriously at all?', 'case'),
-    ]),
-}
 
 # Name, ordered readings, conclusion, optional follow-up.
 paths = {
@@ -164,30 +143,20 @@ def identify():
         ('Babies are baptized and the service follows a printed order', 'Listen for “Book of Common Prayer” (Anglican) or “Augsburg Confession” (Lutheran). Other churches also baptize babies.', 'anglican&right=lutheran'),
         ('Elders govern and the church mentions a presbytery', 'Ask whether it uses the Westminster Confession. That is a strong clue for the Presbyterian tradition.', 'reformed'),
     ]
-    items = ''.join(f'''<details><summary>{title}</summary><p>{hint}</p>
-<a href="traditions.html?left={escape(keys)}">See the beliefs</a></details>''' for title, hint, keys in clues)
+    items = ''.join(f'''<section><h3>{title}</h3><p>{hint}
+<a href="traditions.html?left={escape(keys)}">See the beliefs</a></p></section>''' for title, hint, keys in clues)
     return f'''<section id="identify" hidden><h2 tabindex="-1">What do you remember from a service?</h2>
 <p>These are clues. Confirm the name on the church’s “About” or “Beliefs” page.</p>{items}
-<details><summary>None of these, or it says “non-denominational”</summary>
+<section><h3>None of these, or it says “non-denominational”</h3>
 <p>Ask, “Who can be baptized, and what do the bread and cup mean here?” Compare the answers even if the church has no formal affiliation.</p>
 <div class="checks"><a href="explore.html?church=independent#worksheet">Check my congregation</a>
 <a href="traditions.html?topic=infants">Who gets baptized?</a>
-<a href="traditions.html?topic=communion">What does Communion mean?</a></div></details></section>'''
+<a href="traditions.html?topic=communion">What does Communion mean?</a></div></section></section>'''
 
 
 def home(quick, preview):
-    buttons, branches = [], []
-    for n, (answer, (question, choices)) in enumerate(questions.items()):
-        buttons.append(f'<button type="button" data-step="{n}">{escape(answer)}</button>')
-        links = []
-        for label, path in choices:
-            if path == 'find':
-                links.append(f'<a href="index.html?start=find">{label}</a>')
-                continue
-            first = paths[path][1][0]
-            links.append(f'<a href="{first}.html#read-{path}">{escape(label)}</a>')
-        branches.append(f'<div data-question="{n}" hidden><h2 tabindex="-1">{escape(question)}</h2>'
-                        f'<div class="choices">{"".join(links)}</div></div>')
+    links = ''.join(f'<a href="{paths[key][1][0]}.html#read-{key}">{escape(paths[key][0])}</a>'
+                    for key in ('case', 'identity', 'history', 'god', 'grace', 'prayer'))
     hints = ['Mass, diocese', 'Divine Liturgy', 'Augsburg Confession', 'Westminster Confession',
              'Episcopal, Book of Common Prayer', 'Believers’ baptism by immersion']
     churches = ''.join(f'<a href="traditions.html?left={key}"><span>{c["name"]}<small>{hint}</small></span></a>'
@@ -223,13 +192,10 @@ def home(quick, preview):
 {identify()}
 {evidence()}
 {visits.finder()}
-<div id="opening" hidden><div class="tag">Exploring Christianity · 1 of 2</div>
-<h2 tabindex="-1">Do you believe Jesus is God?</h2>
-<p>Choose a starting point for three short readings. You can check each conclusion against the evidence.</p>
-<div class="answers">{''.join(buttons)}</div>
+<div id="opening" hidden><h2 tabindex="-1">Exploring Christianity</h2>
+<p>Christians believe Jesus is God and rose from the dead. Start with the case for Christianity or go straight to a question.</p>
+<div class="choices">{links}</div>
 <a class="case-link" href="witnesses.html">Start with the historical reports about Jesus</a>
-</div>
-<div id="followup" hidden><div class="tag">Question 2 of 2</div>{''.join(branches)}
 </div>
 </div><img src="hill.svg" alt=""></section>'''
 

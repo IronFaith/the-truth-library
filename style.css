@@ -61,9 +61,8 @@ h3{font-size:26px;letter-spacing:-.02em}
 #welcome .tag{color:var(--clay)}
 .choices small{display:block;font:15px/1.35 var(--sans);color:var(--muted);margin-top:5px}
 #church .choices a{padding-block:11px}
-#identify details{background:none;border-bottom:1px solid var(--line);padding:15px 0;border-radius:0}
-#identify summary{font-size:17px}
-#identify details p{margin:10px 0}
+#identify section{border-top:1px solid var(--line);padding:14px 0}
+#identify section h3{font-size:21px;margin:0 0 6px}
 #identify a,.checks a:not(.primary),.source-links a,.brief a:not(.primary),.ref{color:var(--pine)}
 .hero.show-result:has(#catholic:not([hidden])){max-width:960px}
 #catholic h2{margin:0 0 12px;font-size:clamp(32px,4.4vw,50px)}
@@ -115,7 +114,7 @@ h3{font-size:26px;letter-spacing:-.02em}
 .answers button:hover{background:var(--ink);color:var(--paper)}
 .choices{display:grid;margin:16px 0 18px;border-top:1px solid var(--strong)}
 .hint{padding:0;background:none}
-.hint summary{font-weight:400;color:var(--muted)}
+.hint button{padding:10px 0;text-decoration:underline;text-underline-offset:3px;color:var(--pine)}
 .choices :is(a,button){display:flex;text-align:left;justify-content:space-between;align-items:center;gap:18px;text-decoration:none;font:17px/1.4 var(--sans);padding:16px 8px 16px 2px;border-bottom:1px solid var(--strong)}
 .choices :is(a,button)::after{content:'';width:8px;height:8px;flex:none;transform:rotate(-45deg);border-right:1.5px solid;border-bottom:1.5px solid}
 .choices :is(a,button):is(:hover,:focus-visible){background:var(--oat);text-decoration:underline}
@@ -155,7 +154,6 @@ h3{font-size:26px;letter-spacing:-.02em}
 #compare.six{max-width:1184px}
 #compare #change{margin:0 0 16px}
 #change a{font-weight:600}
-#change a:first-child{display:inline-block;background:var(--pine);color:white;text-decoration:none;border-radius:var(--pill);padding:11px 22px}
 #overview{margin-bottom:24px}
 .matrix-help,.matrix+.scope,.key p{font-size:15px;color:var(--muted);margin-bottom:12px}
 .matrix{table-layout:fixed;border-spacing:0;border-collapse:separate}
@@ -209,21 +207,15 @@ input::placeholder{color:var(--muted);opacity:1}
 kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(--muted)}
 .head{justify-content:space-between;align-items:baseline;gap:16px}
 .head a,#lookup{font-size:15px}
-#browse{padding-top:36px}
-#debates{grid-template-columns:1fr}
+#debates{grid-template-columns:repeat(2,minmax(0,1fr))}
 #browse .search{width:100%;margin:16px 0 24px}
 #debates .entry{padding:14px 0}
 #debates .tag{display:none}
 #debates h3{margin:0;font-size:22px;line-height:1.25}
-#debates p{display:none}
-#browse:has(#q:not(:placeholder-shown)) .entry p{display:block;margin-top:12px}
-.filters{flex-wrap:wrap;margin:22px 0 24px;gap:8px}
-.filter-box{padding:0;margin:14px 0;background:none}
-.filter-box summary{font-weight:400;padding:8px 0}
-.filter-box .filters{margin:4px 0 18px}
-.filters button,#reset{border-radius:var(--radius);font-size:15px;padding:9px 17px;background:var(--oat)}
-.filters button:hover,#reset:hover{box-shadow:inset 0 0 0 1px var(--ink)}
-.filters button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.filter-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.filter-box select{height:42px;padding-inline:6px;text-overflow:ellipsis}
+#reset{border-radius:var(--radius);font-size:15px;background:var(--oat)}
+#reset:hover{box-shadow:inset 0 0 0 1px var(--ink)}
 #status{display:inline;color:var(--muted);font-size:15px}
 #status:empty{display:none}
 #reset{margin:0 0 20px 12px;padding:5px 12px}
@@ -243,6 +235,7 @@ kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(-
 .source-list h1{font-size:clamp(36px,5vw,48px)}
 #source-scope:not(:empty){font:22px/1.25 var(--serif);margin-top:10px}
 .source-list select,.source-list .search{max-width:100%;width:100%;margin-top:16px}
+.source-list .search,#browse .search{position:sticky;top:var(--bar);z-index:1;background:var(--card)}
 .source-list .scope{color:var(--muted);font-size:14px;margin-top:20px}
 .sources li p{margin-bottom:10px;font-size:16px}
 .sources details{padding:0;background:none}
@@ -263,13 +256,7 @@ article a:hover{color:var(--ink);text-decoration-color:currentColor}
 .brief h2.tag{margin:0 0 8px;letter-spacing:.12em}
 .brief p.conclusion{font:21px/1.4 var(--serif)}
 .evidence{margin:24px 0 14px}
-.evidence details{background:none;padding:0;border-radius:0;border-top:1px solid var(--line)}
-.evidence details:last-child{border-bottom:1px solid var(--line)}
-.evidence summary{padding:15px 4px;font-weight:400;font-size:17px;list-style:none}
-.evidence summary::-webkit-details-marker{display:none}
-.evidence summary:after{content:'+';float:right}
-.evidence details[open] summary:after{content:'−'}
-.evidence details p{margin-top:0}
+.evidence h3,.weigh h3{font:600 17px/1.4 var(--sans);margin:18px 0 6px}
 .next{background:var(--oat);margin:28px 0 16px;border-radius:12px;padding:20px 24px}
 .next a{display:flex;justify-content:space-between;gap:16px;font:23px/1.3 var(--serif);margin-top:6px;text-decoration:none}
 .next a:hover{text-decoration:underline}
@@ -295,14 +282,9 @@ footer .wrap{gap:24px;padding:22px 0}
 footer a:first-child{margin-right:auto}
 .brief .conclusion strong{display:block;font:600 15px var(--sans);color:var(--pine);margin-bottom:6px}
 .weigh h2,#journey h2{font-size:27px;margin:26px 0 14px}
-.weigh details{background:none;padding:0;border-bottom:1px solid var(--line);border-radius:0}
-.weigh summary{font:16px/1.47 var(--sans);padding:13px 0}
-.weigh .passage summary{display:grid;grid-template-columns:42% 1fr 14px;gap:10px;align-items:center;list-style:none}
-.passage summary:after{content:'+';font-size:20px}
-.passage[open] summary:after{content:'−'}
-.passage summary>span{display:flex;gap:6px 10px;flex-wrap:wrap;font-size:15px;align-items:center}
+.passage{border-bottom:1px solid var(--line);margin:12px 0}
+.passage a{display:inline-block;font-size:15px;margin:0 0 6px 6px}
 .weigh p{font:17px/1.47 var(--sans);margin:0 0 14px}
-.weigh details>a{display:inline-block;margin:0 0 14px;font-size:15px}
 .weight{font:600 13px/1.35 var(--sans);border-left:3px solid;padding-left:7px}
 .weight.text{color:#19594f}
 .weight.inference{color:#355781}
@@ -401,7 +383,8 @@ footer a:first-child{margin-right:auto}
   :is(.two,.six) .matrix thead{position:sticky;top:var(--bar);z-index:1}
   :is(.two,.six) .matrix thead th{position:static;padding-block:8px}
   :is(.two,.six) .matrix thead th:first-child{display:none}
-  .six .matrix thead a{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px}
+  .six .matrix thead{display:none}
+  .six .matrix tbody tr[data-mode]{grid-template-columns:repeat(3,minmax(0,1fr))}
   :is(.two,.six) .matrix tbody th:first-child{grid-column:1/-1;width:auto;border:0;text-align:center;padding:8px 0 0}
   :is(.two,.six) .matrix tbody td{padding:5px 0 8px}
   #compare>p{font-size:15px;margin:6px 0}
@@ -425,10 +408,6 @@ footer a:first-child{margin-right:auto}
   .brief p,article p,article li{font-size:18px}
   .brief p.conclusion{font-size:19px}
   footer .wrap{font-size:13px;gap:12px}
-  #browse{padding-top:24px}
-  .weigh .passage summary{grid-template-columns:1fr auto;gap:5px;font-size:15px}
-  .weigh .passage summary>span{grid-column:1/-1}
-  .weigh .passage summary:after{align-self:start}
   .switches{gap:5px}
   .switches button{font-size:14px;padding:8px 10px}
   .book-list{grid-template-columns:1fr}

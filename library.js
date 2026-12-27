@@ -166,7 +166,7 @@ if (guide) {
   }
 
   function render(focus) {
-    const {step, answers = []} = history.state || {};
+    const {answers = []} = history.state || {};
     const screen = history.state?.screen || new URL(location).searchParams.get('start');
     let active = guide.querySelector('#welcome');
     if (screen === 'guide') active = guide.querySelector('#start');
@@ -176,10 +176,6 @@ if (guide) {
       showCase(history.state?.priority || 0);
     }
     if (screen === 'faith') active = guide.querySelector('#opening');
-    if (screen === 'followup' && step !== undefined) {
-      active = guide.querySelector('#followup');
-      for (const el of active.querySelectorAll('[data-question]')) el.hidden = el.dataset.question !== step;
-    }
     if (screen === 'visit') {
       active = steps[answers.length] || result;
       if (active === result) recommend(answers);
@@ -187,8 +183,8 @@ if (guide) {
     for (const el of guide.querySelectorAll(':scope > div > :is(div,section)')) el.hidden = el !== active;
     navigation(active.id === 'welcome');
     markArea(active.id === 'welcome' ? '' : screen === 'catholic' ? 'traditions' :
-      ['faith', 'followup'].includes(screen) ? 'topics' : 'explore');
-    const heading = active.querySelector('[data-question]:not([hidden]) h2, :scope > h2, h1, #verdict, [for=priority]');
+      screen === 'faith' ? 'topics' : 'explore');
+    const heading = active.querySelector(':scope > h2, h1, #verdict, [for=priority]');
     if (heading) document.title = heading.textContent + ' · The Truth';
     guide.classList.toggle('show-result', active === result || ['evidence', 'identify', 'catholic'].includes(screen));
     guide.parentElement.classList.toggle('in-guide', active.id !== 'welcome');
@@ -198,43 +194,42 @@ if (guide) {
     }
   }
   function go(state) {
-    history.pushState({...state, guided:true}, '', `index.html?start=${state.screen === 'followup' ? 'faith' : state.screen}`);
+    history.pushState({...state, guided:true}, '', `index.html?start=${state.screen}`);
     render(true);
   }
   guide.onclick = event => {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.matches('[data-begin]')) {
-      steps.forEach(el => el.querySelector('.hint').open = false);
       go({screen: 'visit', answers: []});
     }
-    if (button.matches('[data-step]')) go({screen: 'followup', step: button.dataset.step});
     if (button.matches('[data-answer]')) {
       go({screen: 'visit', answers: [...(history.state?.answers || []), button.dataset.answer]});
     }
     if (button.matches('.go-back')) history.back();
   };
-  window.addEventListener('popstate', () => render(true));
+  window.addEventListener('popstate', () => {
+    if (new URL(location).searchParams.has('start') || guide.parentElement.classList.contains('in-guide')) render(true);
+  });
   render(false);
 }
 
-// The same controls page through debates, research chapters and discussion slides.
+// The entire article is readable. The section picker only scrolls.
 const reader = document.querySelector('.reader');
 if (reader) {
-  const parts = [...reader.querySelectorAll(':scope > [data-label]')];
-  const brief = !!reader.closest('.brief');
-  const controls = document.createElement('div');
-  controls.className = 'reader-controls';
-  controls.innerHTML = brief ? '<div role="group" aria-label="Question sections"></div>' :
-    '<select aria-label="Jump to section"></select><button type="button">Show all</button>';
-  reader.prepend(controls);
-  const pager = document.createElement('div');
-  pager.className = 'pager';
-  pager.innerHTML = '<button>Previous</button><span role="status"></span><button>Next</button>';
-  reader.append(pager);
-  const selector = controls.querySelector('select');
-  const buttons = [];
-  let current = 0;
+  const headings = reader.querySelectorAll(':scope > section > h2[id]');
+  if (headings.length > 1) {
+    const selector = document.createElement('select');
+    selector.className = 'section-jump';
+    selector.setAttribute('aria-label', 'Jump to section');
+    selector.add(new Option('Jump to section', ''));
+    for (const h of headings) selector.add(new Option(h.textContent, h.id));
+    selector.onchange = () => {
+      if (selector.value) location.hash = selector.value;
+      selector.selectedIndex = 0;
+    };
+    reader.prepend(selector);
+  }
   const families = reader.querySelectorAll('[data-family]');
   if (families.length) {
     function markFamily() {
@@ -243,79 +238,6 @@ if (reader) {
     markFamily();
     document.addEventListener('churchchange', markFamily);
   }
-  function show(index, move = false) {
-    current = index;
-    parts.forEach((part, n) => {
-      part.hidden = index !== -1 && n !== index;
-      buttons[n]?.setAttribute('aria-pressed', index === n);
-    });
-    if (selector) {
-      selector.value = String(index);
-      controls.querySelector('button').textContent = index < 0 ? 'One at a time' : 'Show all';
-    }
-    pager.hidden = index < 0;
-    if (!brief) {
-      const intro = reader.parentElement.querySelectorAll(':scope > p');
-      for (const paragraph of intro) paragraph.hidden = index > 0;
-    }
-    pager.firstElementChild.disabled = index <= 0;
-    pager.lastElementChild.disabled = index === parts.length - 1;
-    pager.lastElementChild.textContent = brief && parts[index+1] ? 'Next: ' + parts[index+1].dataset.label : 'Next';
-    pager.querySelector('span').textContent = `${reader.dataset.unit} ${index+1} of ${parts.length}`;
-    reader.style.setProperty('--read', `${(index+1)*100/parts.length}%`);
-    if (move) {
-      const target = new URL(location);
-      if (!brief || !target.hash.startsWith('#read-')) {
-        target.hash = index < 0 ? '' : brief ? parts[index].id : parts[index].querySelector('h2').id;
-      }
-      history.replaceState({...history.state, part:index}, '', target);
-      reader.scrollIntoView({block:'start'});
-    }
-  }
-  parts.forEach((part, n) => {
-    if (selector) selector.add(new Option(part.dataset.label, n));
-    else {
-      const button = document.createElement('button');
-      button.textContent = part.dataset.label;
-      button.setAttribute('aria-controls', part.id);
-      button.onclick = () => show(n, true);
-      controls.firstElementChild.append(button);
-      buttons.push(button);
-    }
-  });
-  if (selector) {
-    selector.add(new Option('All sections', -1));
-    selector.onchange = () => show(Number(selector.value), true);
-    controls.querySelector('button').onclick = () => show(current < 0 ? 0 : -1, true);
-  }
-  function turn(offset) {
-    show(current + offset, true);
-    (buttons[current] || selector).focus({preventScroll:true});
-  }
-  pager.firstElementChild.onclick = () => turn(-1);
-  pager.lastElementChild.onclick = () => turn(1);
-  function restorePart() {
-    const fragment = document.getElementById(location.hash.slice(1));
-    const match = parts.findIndex(part => part.contains(fragment));
-    show(match >= 0 ? match : history.state?.part ?? 0);
-    if (match >= 0) reader.scrollIntoView();
-  }
-  restorePart();
-  window.addEventListener('hashchange', restorePart);
-}
-
-const library = document.querySelector('#library');
-if (library) {
-  const buttons = [...library.querySelectorAll('.switches button')];
-  buttons.forEach((button, i) => button.onclick = () => {
-    buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
-    for (const item of library.querySelectorAll('.entry')) {
-      const discussion = item.dataset.kind.startsWith('Discussion');
-      item.hidden = i === 1 ? discussion : i === 2 && !discussion;
-    }
-    history.replaceState({...history.state, format:i}, '');
-  });
-  buttons[history.state?.format || 0].click();
 }
 
 function revealSection() {
@@ -338,43 +260,49 @@ if (compare) {
   const right = left && left !== params.get('right') && names.has(params.get('right')) ? params.get('right') : '';
   const selected = [left, right].filter(Boolean);
   const topic = document.getElementById('topic-' + params.get('topic'));
-  const choosing = params.has('pair');
+  const choosing = params.has('pair') || (!left && !topic);
   function path(values) {
     const query = new URLSearchParams(Object.entries(values).filter(([,v]) => v));
     return 'traditions.html' + (query.size ? '?' + query : '');
   }
   const title = compare.querySelector('h1');
   const overview = compare.querySelector('#overview');
-  const map = compare.querySelector('#church-map');
-  if (left) {
-    map.href += '?church=' + left;
-    map.textContent = 'Explore ' + names.get(left);
-  }
-  const guideLink = compare.querySelector('#guided-pair');
-  guideLink.hidden = !!left && !right;
-  if (right) guideLink.href += `&left=${left}&right=${right}`;
+  const start = topic ? topic.id.slice(6) : 'trinity';
+  const lesson = `index.html?lesson=${start}`;
   compare.querySelector('#pair-picker').hidden = !choosing;
   compare.querySelector('#change').hidden = choosing;
-  compare.querySelector(':scope > .scope').hidden = choosing;
-  overview.hidden = choosing || !!topic;
+  overview.hidden = !!topic;
   if (choosing) {
-    const local = !left && params.get('pair') === 'independent';
     const example = compare.querySelector('#choose-example');
-    const start = topic ? topic.id.slice(6) : 'trinity';
-    const lesson = `index.html?lesson=${start}`;
-    const withLocal = key => `${lesson}&view=independent&with=${key}`;
-    example.hidden = local;
-    if (left) example.href = withLocal(left);
-    else example.href = path({pair:'independent', topic:params.get('topic')});
-    title.textContent = local ? 'Compare a non-denominational church with…' :
-      left ? `Compare ${names.get(left)} with…` : 'Which church should we look at first?';
-    for (const link of links) {
-      link.hidden = link.dataset.key === left;
-      link.href = local ? withLocal(link.dataset.key) : left ? `${lesson}&left=${left}&right=${link.dataset.key}` :
-        path({left:link.dataset.key, pair:1, topic:params.get('topic')});
+    example.dataset.key = 'independent';
+    const choices = [...links, example];
+    const prompt = compare.querySelector('#pair-prompt');
+    const initial = prompt.textContent;
+    function pick(first) {
+      const current = choices.find(a => a.dataset.key === first);
+      prompt.textContent = current ? `Compare ${current.textContent} with…` : initial;
+      for (const link of choices) {
+        const key = link.dataset.key;
+        const active = key === first;
+        const local = first === 'independent' || key === 'independent';
+        link.setAttribute('aria-current', active ? 'true' : 'false');
+        link.href = !first || active ? path({pair:1, left:active ? '' : key, topic:params.get('topic')}) :
+          local ? `${lesson}&view=independent&with=${first === 'independent' ? key : first}` :
+          `${lesson}&left=${first}&right=${key}`;
+        if (!first && key === 'independent') link.href = path({pair:key, topic:params.get('topic')});
+        link.onclick = event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (first && !active)) return;
+          event.preventDefault();
+          pick(active ? '' : key);
+        };
+      }
     }
+    pick(left || (params.get('pair') === 'independent' ? 'independent' : ''));
   } else {
     title.textContent = selected.map(key => names.get(key)).join(' vs. ') || 'Compare churches';
+    const guideLink = compare.querySelector('#guided-pair');
+    guideLink.hidden = !right;
+    guideLink.href = `${lesson}&left=${left}&right=${right}`;
     for (const link of overview.querySelectorAll('[data-topic]')) {
       link.href = path({left, right, topic:link.dataset.topic});
     }
@@ -385,7 +313,6 @@ if (compare) {
         for (const key of selected) row.append(cells.find(cell => cell.dataset.col === key));
       }
       overview.style.setProperty('--cols', selected.length);
-      overview.querySelector('.matrix-help').textContent = 'Select a teaching to read the reasons, Bible passages and church documents.';
     }
     const change = compare.querySelector('#other-topic');
     change.hidden = !topic;
@@ -395,15 +322,17 @@ if (compare) {
     all.href = path({topic:params.get('topic')});
     const pair = compare.querySelector('#other-church');
     pair.href = path({left, pair:1, topic:params.get('topic')});
+    pair.hidden = !left;
     if (left) pair.textContent = 'Add a church to compare';
     if (right) pair.textContent = 'Change second church';
   }
-  compare.classList.toggle('six', !selected.length && !choosing && !topic);
+  compare.classList.toggle('six', (choosing || !selected.length) && !topic);
   compare.classList.toggle('two', !!right);
-  for (const section of compare.querySelectorAll('.teaching')) section.hidden = choosing || section !== topic;
+  for (const section of compare.querySelectorAll('.teaching')) section.hidden = section !== topic;
   for (const row of compare.querySelectorAll('[data-church], .profile')) {
     const index = selected.indexOf(row.dataset.church || row.id);
-    row.hidden = choosing || ((selected.length > 0 || row.classList.contains('profile')) && index < 0);
+    row.hidden = choosing ? row.classList.contains('profile') :
+      (selected.length > 0 || row.classList.contains('profile')) && index < 0;
     row.classList.toggle('first', index === 0);
     row.classList.toggle('second', index === 1);
   }
@@ -412,7 +341,6 @@ if (compare) {
     // Move the original evidence into the row. Direct topic links, including
     // links from the source index, still open their standalone comparison.
     const rows = [...overview.querySelectorAll('tbody tr')];
-    const controls = overview.querySelector('#show-rows');
     let opened;
     function closeRow() {
       if (!opened) return;
@@ -431,7 +359,7 @@ if (compare) {
       const holder = document.createElement('tr');
       holder.className = 'inline-case';
       const target = holder.insertCell();
-      target.colSpan = 1 + (selected.length || names.size);
+      target.colSpan = 1 + (choosing ? names.size : selected.length || names.size);
       target.append(section);
       section.hidden = false;
       row.after(holder);
@@ -462,25 +390,7 @@ if (compare) {
         toggleRow(row, link, section);
       };
     }
-    if (selected.length !== 1) {
-      controls.hidden = false;
-      overview.querySelector('.matrix-help').textContent = 'Select any answer to trace its evidence. Filters compare short answers, not biblical accuracy.';
-      const buttons = [...controls.querySelectorAll('button')];
-      for (const button of buttons) {
-        const mode = button.dataset.mode;
-        const matches = row => mode === 'all' || row.dataset.mode === mode;
-        button.append(` (${rows.filter(matches).length})`);
-        button.onclick = () => {
-          closeRow();
-          history.replaceState({...history.state, filter:mode, openTopic:null}, '');
-          for (const b of buttons) b.setAttribute('aria-pressed', b === button);
-          for (const row of rows) row.hidden = !matches(row);
-          overview.querySelector('table').hidden = !rows.some(matches);
-        };
-      }
-    }
-    const {filter, openTopic} = history.state || {};
-    if (filter && !controls.hidden) [...controls.children].find(b => b.dataset.mode === filter)?.click();
+    const {openTopic} = history.state || {};
     const restored = rows.find(row => row.querySelector('a').dataset.topic === openTopic);
     if (restored && !restored.hidden) toggleRow(restored, restored.querySelector('a'), document.getElementById('topic-' + openTopic), true);
   }
@@ -518,46 +428,37 @@ if (position) {
 }
 
 if (input) {
-  const filters = [...document.querySelectorAll('.filters button')];
   const cards = [...document.querySelectorAll('.entry, .sources li')];
   const status = document.querySelector('#status');
   const reset = document.querySelector('#reset');
   const list = document.querySelector(page ? '.sources' : '#debates');
   const lookup = document.querySelector('#lookup');
-  const load = document.querySelector('#load');
-  const groups = document.querySelector('#groups');
-  let allQuestions = groups && url.searchParams.get('category') === 'All';
-  let limit = 12;
+  const category = document.querySelector('#category');
+  if (category && [...category.options].some(o => o.value === url.searchParams.get('category'))) {
+    category.value = url.searchParams.get('category');
+  }
   const records = cards.map(el => ({
     el, extra: el.hasAttribute('data-extra'),
     title: normalize(el.querySelector('h3, .ref').textContent),
     visible: normalize(el.textContent + ' ' + (el.dataset.alias || '')),
     full: ''
   }));
-  let kind = filters.find(b => b.textContent === url.searchParams.get('category')) || filters[0];
   input.value = url.searchParams.get('q') || '';
   if (page && url.searchParams.get('page') === 'index') url.searchParams.set('page', 'conclusions');
   if (page && [...page.options].some(o => o.value === url.searchParams.get('page'))) {
     page.value = url.searchParams.get('page');
   }
-  function update(event) {
-    if (event?.target !== load) limit = 12;
+  function update() {
     const q = input.value.trim();
     const query = normalize(q);
     const words = query.split(' ').filter(Boolean);
-    const filtered = kind !== filters[0];
+    const selected = category.value;
     if (page) document.querySelector('#source-scope').textContent = page.value ? page.selectedOptions[0].text : '';
-    const hasFilters = !!(q || filtered || page?.value || allQuestions);
-    if (groups) {
-      groups.hidden = hasFilters;
-      document.querySelector('#debates').hidden = !hasFilters;
-      document.querySelector('#question-filters').hidden = !hasFilters || !!q;
-      reset.textContent = q ? 'Clear search' : 'Change topic';
-    }
-    filters.forEach(b => b.setAttribute('aria-pressed', b === kind));
+    const hasFilters = !!(q || selected || page?.value);
+    reset.textContent = 'Clear';
     const results = [];
     for (const {el, extra, title, visible, full} of records) {
-      const matches = (!filtered || el.dataset.kind === kind.textContent) &&
+      const matches = (!selected || el.dataset.kind === selected) &&
         (!extra || q) && (!page?.value || el.dataset.pages.split(' ').includes(page.value)) &&
         words.every(w => visible.includes(w) || full.includes(w));
       el.hidden = !matches;
@@ -570,11 +471,6 @@ if (input) {
     results.sort((a, b) => a.rank - b.rank);
     // Keep keyboard traversal in the same order as the ranked matches.
     for (const {el} of results) list.append(el);
-    if (load) {
-      results.slice(limit).forEach(({el}) => el.hidden = true);
-      load.hidden = total <= limit;
-      load.textContent = `Show ${Math.min(12, total - limit)} more sources`;
-    }
     if (lookup) {
       lookup.hidden = !q;
       lookup.href = 'sources.html?q=' + encodeURIComponent(q);
@@ -584,32 +480,22 @@ if (input) {
       `${total} ${page ? 'source' : 'page'}${total === 1 ? '' : 's'} found` :
       'No matches. Try fewer words or clear the filters.';
     reset.hidden = !hasFilters;
-    for (const [key, value] of Object.entries({q, category: (filtered || allQuestions) && kind.textContent, page: page?.value})) {
+    for (const [key, value] of Object.entries({q, category:selected, page:page?.value})) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
     if (url.search !== location.search) history.replaceState(null, '', url.pathname + url.search + location.hash);
   }
-  for (const b of filters) b.onclick = () => {
-    kind = b;
-    if (groups) allQuestions = b === filters[0];
-    update();
-  };
   reset.onclick = () => {
-    if (groups) {
-      allQuestions = false;
-    }
-    kind = filters[0];
+    category.value = '';
     input.value = '';
     if (page) page.value = '';
     update();
     input.focus();
   };
+  category.onchange = update;
   input.oninput = () => {
-    if (groups && input.value.trim()) {
-      kind = filters[0];
-      allQuestions = false;
-    }
+    if (input.form.parentElement.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
     update();
   };
   input.form.onsubmit = event => {
@@ -622,10 +508,6 @@ if (input) {
     for (const row of records) row.full = normalize(index[row.el.dataset.id]);
     update();
   }).catch(() => { input.placeholder = 'Search titles and summaries'; });
-  if (load) load.onclick = event => {
-    limit += 12;
-    update(event);
-  };
   update();
   if (location.hash === '#q') input.focus({preventScroll:true});
 }

@@ -166,10 +166,7 @@ def overview(subjects):
         rows.append(f'''<tr class="{'binary' if slug in claims else 'descriptive'}"><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{tally}</th>
 {''.join(cells)}</tr>''')
     return f'''<div id="overview">
-<div class="switches" id="show-rows" hidden aria-label="Filter by agreement">
-<button data-mode="all" aria-pressed="true">All</button><button data-mode="different">Differences</button>
-<button data-mode="same">Agreements</button></div>
-<p class="matrix-help">Choose an answer to trace its evidence, or a teaching to see the whole row explained.</p>
+<p class="matrix-help">Select a teaching for its Bible passages, history and sources.</p>
 <table class="matrix" aria-label="Beliefs in representative church documents">
 <thead><tr><th scope="col">Teaching</th>{''.join(head)}</tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
@@ -224,21 +221,18 @@ def compare(body, subjects):
         sections.append(f'''<section class="teaching" id="topic-{slug}">
 <h2>{escape(title)}</h2><div class="positions">{rows}</div>
 <div class="evidence-note">
-<details><summary>Where did this teaching come from?</summary>{history}</details>
-<details><summary>Our interpretation of the passages</summary>{scripture}</details>
-<button class="trace-link" data-trace="{slug}">Trace the evidence</button>
+{scripture}{history}
 <a href="timeline.html#map-{slug}">Teaching map</a> · <a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
-<div class="checks" id="change" hidden><a id="other-church" href="traditions.html?pair=1">Compare two churches</a>
-<a id="guided-pair" href="index.html?lesson=trinity">Go one question at a time</a>
-<a id="church-map" href="explore.html">Find my church</a>
+<div class="checks" id="change" hidden>
 <a id="other-topic" href="traditions.html">All teachings</a>
-<a id="all-churches" href="traditions.html">All six churches</a></div>
-<div id="pair-picker" hidden><div class="choices" id="choose-church">{options}
-<a id="choose-example" href="traditions.html?pair=independent"><span>Non-denominational<small>Use your congregation’s own teaching</small></span></a></div>
-<div class="checks"><a href="explore.html?church=independent#worksheet">Check my own congregation</a>
-<a href="traditions.html">See all six traditions together</a></div></div>
+<a id="all-churches" href="traditions.html">All six churches</a>
+<a id="guided-pair" href="index.html?lesson=trinity">Read with Bible passages</a>
+<a id="other-church" href="traditions.html?pair=1">Change churches</a></div>
+<div id="pair-picker" hidden><p id="pair-prompt" role="status">Choose any two churches for a closer look.</p>
+<div id="choose-church">{options}
+<a id="choose-example" href="traditions.html?pair=independent">Non-denominational</a></div></div>
 {overview(subjects)}
 <div id="comparison">{"".join(sections)}</div>
 <div id="profiles">{"".join(profiles)}</div>
@@ -260,8 +254,8 @@ def finder():
 <div class="tag">Find a church · {n+1} of {len(questions)}</div>
 <h2 tabindex="-1">{escape(title)}</h2>
 <div class="choices">{buttons}</div>
-<details class="hint"><summary>I’m not sure. Explain the choices.</summary><p>{helps[n]}</p>
-<button type="button" data-answer="skip">Skip this question</button></details>
+<div class="hint"><p>{helps[n]}</p>
+<button type="button" data-answer="skip">I’m not sure. Skip this question</button></div>
 </section>''')
     cards = []
     for key, c in churches.items():
