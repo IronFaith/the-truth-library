@@ -6,6 +6,8 @@ const journey = (() => {
   const journal = document.querySelector('#journey');
   const reflection = document.querySelector('.reflection');
   const resume = document.querySelector('#resume');
+  const picker = document.querySelector('#my-church');
+  let currentChurch;
   let saved, available = true;
   function load() {
     saved = {read:[], responses:{}, churches:[]};
@@ -25,7 +27,17 @@ const journey = (() => {
     render();
   }
   function render() {
-    if (resume) resume.hidden = !(saved.read.length || saved.churches.length || saved.match);
+    if (resume) resume.hidden = !(saved.read.length || saved.churches.length || saved.match || saved.church);
+    if (currentChurch !== saved.church) {
+      currentChurch = saved.church;
+      document.dispatchEvent(new Event('churchchange'));
+    }
+    for (const button of document.querySelectorAll('[data-mine]')) {
+      const mine = button.dataset.mine === saved.church;
+      button.setAttribute('aria-pressed', mine);
+      button.textContent = mine ? 'My church · Remove' : 'Set as my church';
+      if (!available) button.textContent += ' (this page only)';
+    }
     document.querySelectorAll('[data-save]').forEach(btn => {
       const selected = saved.churches.includes(btn.dataset.save);
       btn.setAttribute('aria-pressed', selected);
@@ -38,6 +50,13 @@ const journey = (() => {
         answer ? 'Saved in My Journey. Select again to undo.' : 'Optional. Your response stays in this browser.';
     }
     if (!journal) return;
+    picker.value = saved.church || '';
+    if (picker.selectedIndex < 0) picker.value = '';
+    const profile = document.querySelector('#my-profile');
+    profile.hidden = !picker.value;
+    profile.href = picker.value === 'unsure' ? 'index.html?start=identify' : 'explore.html?church=' + picker.value;
+    profile.textContent = picker.value === 'unsure' ? 'Identify my church by its services' :
+      picker.value === 'independent' ? 'Check what my congregation teaches' : 'Explore this tradition';
     if (!available) document.querySelector('#storage-note').textContent = 'Storage is unavailable. Changes last only on this page.';
     const readings = document.querySelector('#readings');
     const items = [...readings.children];
@@ -120,6 +139,12 @@ const journey = (() => {
     }
   }
   load();
+  function chooseChurch(value) {
+    if (value) saved.church = value;
+    else delete saved.church;
+    store();
+  }
+  if (picker) picker.onchange = () => chooseChurch(picker.value);
   if (reflection) {
     saved.read = [slug, ...saved.read.filter(id => id !== slug)];
     saved.paths ||= {};
@@ -142,6 +167,8 @@ const journey = (() => {
     };
   }
   document.addEventListener('click', event => {
+    const mine = event.target.dataset.mine;
+    if (mine) chooseChurch(saved.church === mine ? '' : mine);
     const id = event.target.dataset.save;
     if (!id) return;
     if (saved.churches.includes(id)) saved.churches = saved.churches.filter(k => k !== id);
@@ -156,13 +183,14 @@ const journey = (() => {
     document.querySelector('#continue-link').focus();
   };
   window.addEventListener('storage', event => {
-    if (event.key === key) { load(); render(); }
+    if (event.key === key || event.key === null) { load(); render(); }
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) { load(); render(); }
   });
   render();
   return {
+    get church() { return currentChurch; },
     match(value) {
       saved.match = value;
       store();

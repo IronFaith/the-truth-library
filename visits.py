@@ -225,7 +225,7 @@ def compare(body, subjects):
 <div class="evidence-note">{scripture}
 <details><summary>Where did this teaching come from?</summary>{history}</details>
 <button class="trace-link" data-trace="{slug}">Trace the evidence</button>
-<a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
+<a href="timeline.html#map-{slug}">Teaching map</a> · <a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
 <div class="checks" id="change" hidden><a id="other-church" href="traditions.html?pair=1">Compare two churches</a>

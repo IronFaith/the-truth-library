@@ -80,3 +80,5 @@
 [baptist-books]: https://founders.org/library/chapter-1-the-holy-scriptures/
 [baptist-prayer]: https://founders.org/library/chapter-22-religious-worship-and-the-sabbath-day/
 [baptist-death]: https://founders.org/library/chapter-31-state-humanity-after-death-resurrection-of-dead/
+[declaration]: https://www.vatican.va/content/paul-vi/en/speeches/1965/documents/hf_p-vi_spe_19651207_common-declaration.html
+[lateran]: https://sourcebooks.fordham.edu/basis/lateran4.asp

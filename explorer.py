@@ -35,7 +35,10 @@ def preview(subjects):
 <div class="story-content" aria-live="polite" aria-atomic="true">
 <div class="story-title"><span class="tag"></span><h2 tabindex="-1"></h2><output for="sample"></output></div>
 <div class="sample-answers"></div>
+<div data-perspective hidden></div>
 <div class="story-evidence"></div></div>
+<div class="map-links"><a class="open-map">Map this teaching</a>
+<a href="journey.html#my-church">Set my church</a></div>
 <div class="story-footer"><div class="story-controls"><button class="previous">Previous</button>
 <button class="primary onward"></button></div>
 <details class="story-check"><summary>What’s the strongest objection?</summary><div></div></details></div>
@@ -93,6 +96,7 @@ def independent(subjects, example, observations):
 <p><span id="catholic-note"><strong>Catholics</strong> look to Scripture and apostolic Tradition, interpreted by the Church’s teaching office. </span><strong>Non-denominational</strong> describes affiliation. Each congregation can have its own statement of faith.</p>
 <p class="fine">Here’s one real example: <a href="https://www.gracechurch.org/about">Grace Community Church in California</a>, founded as a non-denominational church. Both sides below affirm that Jesus is God.</p>
 <div class="pair-tools"><label>Compare <select id="against">{options}</select> with Grace</label>
+<button data-mine="independent">Set as my church</button>
 <a href="#worksheet">Check my own church</a></div>
 <div class="local-pair"><div class="line column-names"><span>Select a teaching</span><strong>Catholic</strong><strong>Grace Community</strong></div>
 {''.join(rows)}</div>'''
@@ -123,6 +127,7 @@ def explorer(render, subjects, example, observations):
 <b>{escape(values[key])}</b></button>''' for s, label, values in visits.readings())
         cards.append(f'''<section data-profile="{key}" hidden>
 <div class="tag">{path}</div><h2 tabindex="-1">{c["name"]}</h2>
+<button data-mine="{key}">Set as my church</button>
 <details class="roots"><summary>{milestone} · Explore the history</summary>{render(note)}</details>
 <a class="compare-local" href="explore.html?church=independent&amp;with={key}">Compare with a non-denominational church</a>
 <p>Select a teaching to follow the evidence. These answers represent the documents cited.</p>
@@ -132,6 +137,7 @@ def explorer(render, subjects, example, observations):
 <a href="traditions.html#{key}">Why visit?</a></div></section>''')
     return f'''<section class="atlas" id="atlas"><h1>Find my church</h1>
 <div id="branches"><div class="section-links"><a href="index.html?start=identify">Identify by service</a>
+<a href="timeline.html">Explore church history</a>
 <a href="index.html?start=find">Plan a visit</a></div>
 <p>Pick a family to explore its beliefs. The branches show broad groupings, not a complete history of church splits.</p>
 <div class="tree branch-map"><b>Christianity</b>

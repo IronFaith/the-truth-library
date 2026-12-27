@@ -1,7 +1,7 @@
 # Topic | Passage | Direct observation | Further inference | Explanation
 trinity | John 20:19-31 | Thomas addresses Jesus as God. | The Father and Son share one divine nature. | Thomas speaks directly to Jesus. The language of one nature brings together several passages.
 scripture | 2 Thessalonians 2:15 | Paul tells his readers to keep spoken and written teaching. | A later council can identify every apostolic tradition without error. | The instruction is about teaching the recipients received. A guarantee for later councils needs a further argument.
-canon | Hebrews 11:35 | Some endured suffering in hope of a better resurrection. | The author accepts both books of Maccabees as Scripture. | Compare 2 Maccabees 7. A possible echo of one story does not give us a list of books.
+canon | Hebrews 11:35 | Some endured suffering in hope of a better resurrection. | The author accepts both books of Maccabees as Scripture. | The martyrs in 2 Maccabees 7 also hope for resurrection. A possible echo of their story gives us no list of books.
 purgatory | 1 Corinthians 3:5-17 | Fire tests the quality of each builder’s work. | The fire cleanses a soul after death. | Paul distinguishes the work that burns from the builder who survives. The timing and purpose of a soul’s cleansing are separate questions.
 saints | 2 Maccabees 15:11-16 | In a vision Jeremiah prays for the people. | Living believers may ask Jeremiah for prayers. | Notice the direction of prayer. A departed person intercedes in the vision. No one on earth makes a request to him here.
 papacy | Matthew 16:13-20 | Jesus promises Peter the keys. | Each bishop of Rome inherits the keys. | Jesus addresses Peter. The passage does not identify later holders of an office.

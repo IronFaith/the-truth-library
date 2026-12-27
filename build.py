@@ -12,6 +12,7 @@ from markdown_it import MarkdownIt
 from engraving import landscape
 import explorer
 import guide
+import timeline
 import visits
 
 out = Path('_site')
@@ -66,7 +67,7 @@ def source_type(url):
                                'crivoice', 'bookofconcord', 'crcna', 'sbc.net', 'ewtn', 'founders.org')):
         return 'Church teaching'
     if any(x in url for x in ('/fathers/', 'lexundria', 'earlychristian', 'stilkunst', 'ccel.org',
-                              'augustinus', 'livius', 'sefaria', 'classics.mit', 'papalencyclicals')):
+                               'augustinus', 'livius', 'sefaria', 'classics.mit', 'papalencyclicals', 'sourcebooks.fordham.edu')):
         return 'Historical texts'
     return 'Research & editions'
 
@@ -139,6 +140,7 @@ directory = {
         ('conclusions.html', 'Our conclusions')],
     'Study the evidence': [
         ('topics.html', 'All questions'),
+        ('timeline.html', 'Church history & teaching maps'),
         ('history.html', 'Bible manuscripts'),
         ('studies.html', 'Studies & discussion guides'),
         ('sources.html', 'Source library'),
@@ -154,7 +156,7 @@ brand = '<a class="brand" href="index.html"><img src="book.svg" width="40" heigh
 def shell(slug, title, active, content, desc):
     interactive = 'data-trace=' in content or 'id="sample"' in content
     scripts = '<script defer src="explorer.js"></script>' if interactive else ''
-    area = {'history':'studies', 'sources':'studies', 'method':'studies', 'conclusions':'traditions'}.get(active, active)
+    area = {'history':'studies', 'timeline':'studies', 'sources':'studies', 'method':'studies', 'conclusions':'traditions'}.get(active, active)
     links = ''.join(f'<a href="{s}.html" data-area="{s}"' +
                     (f' aria-current="{"page" if slug == s else "true"}"' if area == s else '') +
                     f'>{label}</a>' for s, label in nav.items())
@@ -268,7 +270,9 @@ for row in read('exercises.md').splitlines():
         continue
     slug, ref, direct, inference, note = row.split(' | ')
     assert slug in subjects and slug not in exercises
-    exercises[slug] = dict(ref=ref, url=passage_url(ref), direct=direct, inference=inference, note=note)
+    url = passage_url(ref)
+    exercises[slug] = dict(ref=ref, url=url, version=parse_qs(urlsplit(url).query)['version'][0],
+                           direct=direct, inference=inference, note=note)
 assert exercises.keys() == subjects.keys() and example.keys() <= subjects.keys()
 
 
@@ -279,9 +283,17 @@ def passage_note(ref, observation, kind='In the passage'):
 
 
 observations = {s: passage_note(item['ref'], item['direct']) for s, item in exercises.items()}
+
+
+def render_note(text):
+    return md.render(re.sub(r'\{([^{}]+)\}', verse, text) + '\n\n' + refs)
+
+
 sections = {
     'explore': ('Find my church', 'Explore six traditions or compare a local church’s beliefs.',
-                 explorer.explorer(lambda text: md.render(text + '\n\n' + refs), subjects, example, observations)),
+                 explorer.explorer(render_note, subjects, example, observations)),
+    'timeline': ('Church history & teaching maps', 'Follow a timeline of Christian beliefs from the early churches through the Reformation and beyond.',
+                 timeline.render(read('timeline.md'), render_note, subjects, exercises)),
     'history': ('Bible & history', 'Explore Greek manuscripts, the canon and the books of Maccabees.', explorer.history()),
     'conclusions': ('Our conclusions', 'Where does the evidence lead? Test the reasons to visit each church.',
                     explorer.conclusions(str(BeautifulSoup(quick, 'html.parser').select_one('.verdict')))),
@@ -291,6 +303,11 @@ for slug, (title, desc, content) in sections.items():
     document = BeautifulSoup(content, 'html.parser')
     for link in document.select('a[href*="google.com/maps/"]'):
         link.decompose()
+    if slug == 'timeline':
+        timeline_targets = {}
+        for panel in document.select('section[data-subject]'):
+            for a in panel.select('a[href^="https:"]'):
+                timeline_targets.setdefault(a['href'], panel['id'])
     index_sources(slug, document)
     shell(slug, title, slug, content, desc)
 status = '<p id="status" role="status"></p><button hidden id="reset">Show all</button>'
@@ -411,7 +428,9 @@ def brief(slug, page):
         sections.append(f'<details><summary>{esc(label)}</summary>{p}</details>')
     topic = {'jesus': 'trinity', 'succession': 'scripture'}.get(slug, slug)
     church_link = f'<a href="traditions.html?topic={topic}">Compare all six churches</a>' if topic in subjects else ''
-    trace = f'<button class="trace-link" data-trace="{slug}">Trace this teaching</button>' if slug in subjects else ''
+    trace = f'''<div data-perspective="{slug}" hidden></div>
+<button class="trace-link" data-trace="{slug}">Trace this teaching</button>
+<a class="open-map" href="timeline.html#map-{slug}">View teaching map</a>''' if slug in subjects else ''
     intro = f'<p class="conclusion"><strong>Our reading</strong> {lead.decode_contents()}</p>'
     evidence = str(reason)
     application = ''
@@ -498,7 +517,8 @@ for slug, p in pages.items():
     shell(slug, p['title'], active, body, p['summary'])
 
 shell('studies', 'Library', 'studies', '''<section class="atlas" id="library"><h1>Library</h1>
-<div class="choices"><a href="history.html"><span>Explore Bible manuscripts<small>Compare three ancient copies</small></span></a>
+<div class="choices"><a href="timeline.html"><span>Church history<small>Timeline &amp; teaching maps</small></span></a>
+<a href="history.html"><span>Explore Bible manuscripts<small>Compare three ancient copies</small></span></a>
 <a href="sources.html"><span>Search sources<small>Passages, documents and historical texts</small></span></a>
 <a href="method.html"><span>Research method<small>How we weigh evidence</small></span></a></div>
 <h2>Studies &amp; discussion guides</h2><div class="switches" role="group" aria-label="Choose reading format">
@@ -559,6 +579,8 @@ names = {
 }
 records = []
 source_notes = {
+    'lateran4.asp': 'Canon 21 sets a yearly rule for confession after the age of discretion. It does not date the first practice of confession.',
+    'hf_p-vi_spe_19651207_common-declaration.html': 'Sections 2–4 recall the 1054 censures and distinguish the individuals concerned from the churches.',
     '__P2N.HTM': 'Sections 1030–32 define final purification for the saved and explain why Catholics pray for the dead.',
     '__P9H.HTM': 'Section 2683 explicitly encourages asking saints to intercede.',
     'ct04.html': 'Look for “Machabees” in the Old Testament list. Trent names both books.',
@@ -595,7 +617,9 @@ for url, data in sources.items():
     for s in data['uses']:
         if s == 'traditions':
             continue
-        if s == 'explore' and host in ('gracechurch.org', 'pewresearch.org'):
+        if s == 'timeline':
+            links.append(f'<a href="timeline.html#{timeline_targets[url]}">{esc(source_titles[s])}</a>')
+        elif s == 'explore' and host in ('gracechurch.org', 'pewresearch.org'):
             links.append('<a href="explore.html?church=independent">Non-denominational comparison</a>')
         else:
             href = 'index.html?start=catholic' if s == 'index' else s + '.html'

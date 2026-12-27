@@ -12,6 +12,36 @@
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === index));
   }
 
+  function perspective(box) {
+    const id = box.dataset.perspective;
+    const key = journey.church;
+    box.hidden = !id || !key;
+    box.replaceChildren();
+    if (box.hidden) return;
+    if (keys.includes(key)) {
+      box.innerHTML = `<strong>My church · ${churches[key]}</strong> ${topics[id].positions[key]}`;
+    } else if (key === 'independent') {
+      const ask = example[id]?.ask || topics[id].title;
+      box.innerHTML = `<strong>Ask my congregation</strong> ${ask}
+        <a href="explore.html?church=independent#worksheet">Check local beliefs</a>`;
+    } else if (key === 'unsure') {
+      box.innerHTML = '<a href="index.html?start=identify">Use clues from a service to identify my church</a>';
+    } else box.hidden = true;
+  }
+
+  function highlightChurch() {
+    const key = journey.church;
+    for (const el of document.querySelectorAll('.matrix [data-col],.positions [data-church],.fork button,.sampler [data-focus]')) {
+      el.classList.toggle('mine', (el.dataset.col || el.dataset.church || el.dataset.focus) === key);
+    }
+    for (const box of document.querySelectorAll('[data-perspective]')) {
+      if (!box.closest('#chronicle section[hidden]')) perspective(box);
+    }
+    const link = document.querySelector('.map-links a:last-child');
+    if (link) link.textContent = key ? 'Change my church' : 'Set my church';
+  }
+  document.addEventListener('churchchange', highlightChurch);
+
   function answers(id, selected = '') {
     const {readings, label} = topics[id];
     return keys.map(k => `<button data-trace="${id}" data-focus="${k}"
@@ -67,6 +97,7 @@
       view.prepend(exercise(t.exercise));
     } else if (step === 2) {
       view.innerHTML = `${t.history}${t.timeline}
+        ${document.querySelector('#chronicle') ? '' : `<a class="open-map" href="timeline.html#map-${topic}">View teaching map</a>`}
         ${topic === 'canon' ? '<a href="history.html">Look inside three ancient Bibles</a>' : ''}
         <div class="history-point">A witness tells us when a belief was recorded. It may be older.</div>`;
       const timeline = view.querySelector('details');
@@ -96,7 +127,7 @@
       return;
     }
     topic = trigger.dataset.trace;
-    church = trigger.dataset.focus || '';
+    church = trigger.dataset.focus || (keys.includes(journey.church) ? journey.church : '');
     const t = topics[topic];
     dialog.querySelector('h2').textContent = t.binary ? t.label : t.title;
     dialog.querySelector('.trace-end a').href = topic + '.html';
@@ -145,6 +176,9 @@
         summaryLine.textContent = t.binary ? summary(t) : 'Choose a church for its source';
         display.innerHTML = answers(id);
       }
+      story.querySelector('.open-map').href = `timeline.html#map-${id}`;
+      story.querySelector('[data-perspective]').dataset.perspective = local ? '' : id;
+      highlightChurch();
       const evidence = story.querySelector('.story-evidence');
       evidence.innerHTML = `<div>${t.scripture}</div><div>${t.history}</div>`;
       // Keep source links alongside the findings, even in the short view.
@@ -189,6 +223,53 @@
     window.addEventListener('popstate', restoreLesson);
     restoreLesson();
   }
+
+  const chronicle = document.querySelector('#chronicle');
+  if (chronicle) {
+    const scenes = [...chronicle.querySelectorAll('#scenes > section')];
+    const maps = [...chronicle.querySelectorAll('#maps > section')];
+    const panels = [...scenes, ...maps];
+    const switches = chronicle.querySelector('.switches');
+    const picker = chronicle.querySelector('.chapter-picker');
+    const rail = chronicle.querySelector('#epochs');
+    const plates = chronicle.querySelector('.plates');
+    let lastScene;
+    switches.hidden = picker.hidden = plates.hidden = false;
+    for (const control of picker.querySelectorAll('select')) control.onchange = () => location.hash = control.value;
+
+    function showPanel(move) {
+      const panel = panels.find(el => '#' + el.id === location.hash) || scenes[0];
+      const mapping = maps.includes(panel);
+      const topic = panel.dataset.subject;
+      const era = Number(panel.dataset.era);
+      if (!mapping) lastScene = panel;
+      const related = scenes.find(s => s.dataset.subject === topic);
+      for (const el of panels) el.hidden = panel !== el;
+      chronicle.querySelector('.folio').hidden = rail.hidden = mapping;
+      chronicle.querySelector('#maps').hidden = !mapping;
+      switches.children[0].href = '#' + (lastScene || related).id;
+      switches.children[1].href = '#map-' + topic;
+      for (const [i, link] of [...switches.children].entries()) {
+        link.setAttribute('aria-current', String(i === Number(mapping)));
+        picker.children[i].hidden = i !== Number(mapping);
+      }
+      picker.children[Number(mapping)].querySelector('select').value = panel.id;
+      for (const [i, link] of [...rail.children].entries()) {
+        link.setAttribute('aria-current', i === era ? 'step' : 'false');
+        plates.children[i].hidden = i !== era;
+      }
+      const heading = panel.querySelector('h2');
+      document.title = heading.textContent + (mapping ? ' · Teaching map' : ' · Church history') + ' · The Truth';
+      perspective(panel.querySelector('[data-perspective]'));
+      if (move) heading.focus({preventScroll:true});
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', () => {
+      if (!['#top', '#main'].includes(location.hash)) showPanel(true);
+    });
+    showPanel(false);
+  }
+  if (!sample) highlightChurch();
 
   const atlas = document.querySelector('#atlas');
   if (atlas) {

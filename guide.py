@@ -29,6 +29,7 @@ def timeline(slug):
 
 
 def journey(titles):
+    families = ''.join(f'<option value="{key}">{c["name"]}</option>' for key, c in visits.churches.items())
     readings = ''.join(f'''<li hidden data-reading="{s}"><a href="{s}.html">{escape(t)}</a>
 <span></span><button aria-label="Remove {escape(t)}">Remove</button></li>''' for s, t in titles.items())
     options = ''.join(f'<button data-save="{key}">{c["name"]}</button>' for key, c in visits.churches.items())
@@ -38,6 +39,12 @@ def journey(titles):
                     for key, c in visits.churches.items())
     return f'''<section id="journey"><h1>My Journey</h1>
 <p id="storage-note">Your reading and choices stay in this browser.</p>
+<div class="home-choice"><label for="my-church">My church</label>
+<select id="my-church" aria-describedby="church-help">
+<option value="">No selection</option>{families}
+<option value="independent">Non-denominational</option><option value="unsure">I’m not sure</option></select>
+<span id="church-help">Optional. Highlight a tradition as you read. This doesn’t change the conclusions or suggest a visit.</span>
+<a id="my-profile" hidden></a></div>
 <div class="journey-stats"><a href="#reading-log">Questions <b></b></a><a href="#reading-log">Still unsure <b></b></a><a href="#visits">Saved churches <b></b></a></div>
 <section id="continue"><h2>Your next step</h2><a id="continue-link" href="index.html?start=guide">Choose a starting point</a></section>
 <h2 id="reading-log">Questions I’ve explored</h2><p id="empty">Open a question to keep it here. Mark it “Still unsure” to revisit it first.</p>
@@ -205,6 +212,7 @@ def home(quick, preview):
 <div class="actions"><a class="primary" href="explore.html">Find my church</a>
 <a class="secondary" href="traditions.html">Compare churches</a></div>
 <div class="entry-links"><a href="index.html?start=guide">Guide me through it</a>
+<a href="timeline.html">Explore church history</a>
 <a id="resume" href="journey.html" hidden>Continue my journey</a></div>
 </div><img src="hill.svg" alt=""></div>
 {preview}

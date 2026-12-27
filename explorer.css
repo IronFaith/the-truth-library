@@ -21,7 +21,7 @@
 .jump{display:flex;align-items:center;position:relative;gap:10px;text-decoration:underline;text-underline-offset:4px}
 .jump:after{content:'';width:6px;height:6px;border-bottom:1.5px solid;border-right:1.5px solid;transform:rotate(45deg)}
 .jump:focus-within{outline:2px solid var(--focus)}
-#sample{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.jump select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .story-progress{height:2px;background:var(--line);margin:12px 0 16px}
 .story-progress:before{content:'';display:block;background:var(--pine);height:100%;width:var(--step)}
 .story-title{justify-content:flex-start;margin-bottom:12px;flex-wrap:wrap}
@@ -234,6 +234,118 @@ body:has(#trace[open]){overflow:hidden}
   .story-evidence p,.paired>div{animation:unfold .24s ease-out}
 }
 
+/* Reading perspective is separate from a selected comparison or visit. */
+.home-choice,.map-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:15px;color:var(--pine)}
+.home-choice{margin:16px 0;padding:16px;background:var(--wash);border-radius:var(--radius)}
+.home-choice label{font-weight:600}
+.home-choice select{min-width:0;max-width:100%;border:1px solid var(--strong);background:var(--paper);color:var(--ink);padding:8px 10px;height:44px;border-radius:6px;text-overflow:ellipsis}
+#church-help{color:var(--body);font-size:14px}
+[data-mine],.open-map{display:inline-block;color:var(--pine);font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+[data-mine][aria-pressed=true]{font-weight:600}
+[data-perspective]{font:15px/1.5 var(--sans);margin:14px 0;padding:10px 14px;border-left:3px solid var(--clay);background:var(--sand)}
+[data-perspective] strong{color:var(--clay);margin-right:4px}
+.mine{box-shadow:inset 0 -3px var(--clay)}
+.map-links{border-top:1px solid var(--line);margin-bottom:6px;font-size:14px}
+.map-links .open-map{font-weight:600}
+#trace-view .open-map{margin-right:14px}
+
+/* Dated witnesses and maps share one reading surface. */
+#chronicle{max-width:1020px}
+.chapter-bar,.chapter-nav,#chronicle .switches,#epochs{display:flex;align-items:center}
+.chapter-bar{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chapter-bar h1{margin:0}
+#chronicle .switches{margin:0;padding:4px;background:var(--oat);gap:0;border-radius:var(--radius)}
+#chronicle .switches a{flex:auto;text-align:center;padding:10px 16px;border-radius:6px;font-size:15px;text-decoration:none}
+#chronicle .switches [aria-current=true]{background:var(--pine);color:var(--paper)}
+#epochs{align-items:stretch;margin:22px 0 12px}
+#epochs a{flex:1;text-align:center;position:relative;padding:20px 0 6px;font-size:15px;color:var(--muted);text-decoration:none;line-height:1.2}
+#epochs a:before{content:'';position:absolute;inset:6px 0 auto;border-top:2px solid var(--strong)}
+#epochs a:first-child:before{left:50%}
+#epochs a:last-child:before{right:50%}
+#epochs a:after{content:'';position:absolute;left:calc(50% - 7px);top:0;border:2px solid var(--strong);border-radius:50%;width:10px;height:10px;background:var(--paper)}
+#epochs [aria-current=step]{color:var(--pine);font-weight:700}
+#epochs [aria-current=step]:after,#epochs a:hover:after{border-color:var(--pine);background:var(--pine);outline:4px solid var(--wash)}
+.chapter-picker{display:flex;justify-content:flex-end;margin:6px 0}
+/* Leave room for the era controls on direct fragment navigation. */
+#chronicle:has(.chapter-picker:not([hidden])) section[id]{scroll-margin-top:360px}
+.folio{display:grid;grid-template-columns:28% minmax(0,1fr);gap:5%;align-items:start}
+.folio:has(.plates[hidden]){display:block}
+.plates{color:var(--pine);text-align:center;margin-top:30px}
+.plates small{display:block;max-width:30ch;margin:14px auto;font:italic 17px/1.45 var(--serif);color:var(--muted)}
+#chronicle .date-note{display:none}
+#chronicle h2{font-size:clamp(28px,3vw,40px);margin:8px 0 16px}
+#chronicle h2:focus{outline:none}
+#scenes .tag{color:var(--clay);font-size:13px}
+#scenes section>p{font:21px/1.46 var(--serif)}
+#scenes section>p a{font:15px/1.4 var(--sans)}
+.turn{padding:16px 20px;border-radius:var(--radius);margin:20px 0;background:var(--wash);font-size:15px}
+.turn .weight,.church-fork>.weight{margin-right:10px}
+.turn p{margin:4px 0;font-size:17px}
+.turn p+p{border-top:1px solid #bdd2c8;padding-top:10px;margin-top:10px}
+.chapter-nav{gap:8px 20px;flex-wrap:wrap;border-top:1px solid var(--strong);padding-top:14px;margin-top:18px;font-size:15px}
+.chapter-nav .primary{margin-left:auto;font-size:16px}
+#chronicle .checks{justify-content:center;border-top:1px solid var(--line);padding-top:16px}
+.chain,.fork{display:flex;gap:22px}
+.chain>div,.fork>div{flex:1;position:relative;min-width:0;border-radius:var(--radius);padding:16px;background:var(--wash);font-size:15px}
+.chain>div+div{background:#e9eff4}
+.chain>div:last-child{background:var(--sand)}
+.chain>div+div:before{content:'';position:absolute;left:-22px;top:50%;width:22px;border-top:1px solid var(--strong)}
+.chain>div+div:after{content:'';position:absolute;left:-16px;top:calc(50% - 4px);width:8px;height:8px;border-right:1px solid var(--pine);border-top:1px solid var(--pine);transform:rotate(45deg)}
+.chain>div>p:first-of-type{font:20px/1.32 var(--serif)}
+.chain>div:last-child>p:first-of-type{font:inherit}
+.church-fork{text-align:center;margin-top:22px;font-size:16px}
+.fork{gap:8px;margin-top:22px;position:relative}
+.fork:before{content:'';position:absolute;height:12px;bottom:100%;left:calc(50% / var(--count));right:calc(50% / var(--count));border-top:1px solid var(--strong)}
+.fork>div{background:var(--card);padding:12px 6px;overflow-wrap:anywhere}
+.fork>div:before{content:'';position:absolute;bottom:100%;height:13px;left:50%;border-left:1px solid var(--strong)}
+.fork>div>div{display:flex;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.fork button{padding:8px;color:var(--pine);text-decoration:underline;text-underline-offset:3px;font-size:15px;min-height:40px}
+.fork button:hover{background:var(--wash)}
+@media(max-width:800px){
+  .chain{flex-direction:column}
+  .chain>div+div:before{top:-22px;left:50%;width:0;height:22px;border-top:0;border-left:1px solid var(--strong)}
+  .chain>div+div:after{top:-16px;left:calc(50% - 4px);transform:rotate(135deg)}
+  .chain>div{padding:12px 14px}
+  .chain p{margin:6px 0}
+  .fork{flex-direction:column;margin:12px 0 0 8px;padding-left:12px;border-left:1px solid var(--strong)}
+  .fork:before{display:none}
+  .fork>div:before{bottom:50%;left:-12px;height:0;width:12px;border-top:1px solid var(--strong)}
+  .fork>div{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:6px 12px;gap:4px}
+  .fork>div>div{margin:0;justify-content:flex-end}
+  .folio{grid-template-columns:22% minmax(0,1fr);gap:4%}
+  .plates small{font-size:15px}
+}
+@media(max-width:650px){
+  #chronicle .switches{width:100%}
+  #chronicle .switches a{font-size:14px;padding:10px 6px}
+  .chapter-bar h1{font-size:30px}
+  #epochs{margin:14px 0 6px}
+  #epochs a{font-size:clamp(11px,3.1vw,14px);padding-inline:1px;overflow-wrap:anywhere}
+  #epochs a:nth-child(4){flex:1.35}
+  .folio{display:block}
+  .plates{float:right;width:24%;margin:0 0 8px 10px}
+  .plates small{display:none}
+  #chronicle .date-note{display:block}
+  .chapter-picker{margin:0}
+  #scenes .tag{font-size:11px;letter-spacing:.06em}
+  #chronicle h2{font-size:26px;margin-bottom:10px}
+  #scenes section>p{font-size:18px;clear:both}
+  .turn{padding:12px;margin:12px 0}
+  .turn p,.chapter-nav .primary{font-size:15px}
+  .chapter-nav{gap:10px 14px;font-size:14px}
+  .chapter-nav .primary{padding:10px 14px}
+  .home-choice select{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .plates>div,#scenes>section,.chain>div,.fork{animation:unfold .24s ease-out both}
+  .chain>div:nth-child(2){animation-delay:.06s}
+  .chain>div:last-child{animation-delay:.12s}
+  .fork{animation-delay:.18s}
+}
+@media print{
+  .chapter-nav,.chapter-bar .switches,#epochs,.chapter-picker,.map-links,[data-mine]{display:none!important}
+}
+
 /* Shared orientation and reading controls. */
 .section-links,.pair-tools,.reader-controls,.pager{display:flex;align-items:center;gap:10px 20px;font-size:15px;color:var(--pine)}
 .pair-tools,.pager{justify-content:space-between;flex-wrap:wrap}
@@ -277,6 +389,7 @@ body:has(#trace[open]){overflow:hidden}
 .study .reader details{margin-top:20px}
 .study .reader details p{font:16px/1.5 var(--sans)}
 #library .choices,#groups,.journey-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:0}
+#library .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 #library .choices a,#groups a,.journey-stats a{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none}
 #library .choices a,#groups a{font:21px/1.2 var(--serif)}
 #library .choices a:hover,#groups a:hover,.journey-stats a:hover{border-color:var(--pine)}
