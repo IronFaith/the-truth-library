@@ -122,7 +122,7 @@ claims = {
     'trinity': ('Jesus is God', set(churches)),
     'scripture': ('Scripture alone is the final test', {'lutheran', 'reformed', 'anglican', 'baptist'}),
     'canon': ('1 & 2 Maccabees are Scripture', {'roman-catholic', 'eastern-orthodox'}),
-    'purgatory': ('Catholic teaching on purgatory', {'roman-catholic'}),
+    'purgatory': ('Affirms Catholic purgatory', {'roman-catholic'}),
     'saints': ('May ask saints in heaven to pray', {'roman-catholic', 'eastern-orthodox'}),
     'papacy': ('Pope has authority over all churches', {'roman-catholic'}),
     'infants': ('Baptizes babies', set(churches) - {'baptist'}),
@@ -139,60 +139,66 @@ summaries = {
 }
 
 
-def overview(subjects):
-    keys = ('roman-catholic', 'eastern-orthodox', 'lutheran', 'reformed', 'anglican', 'baptist')
-    labels = ('Catholic', 'Orthodox', 'Lutheran', 'Reformed', 'Anglican', 'Baptist')
-    assert set(keys) == churches.keys() and claims.keys() | summaries.keys() == subjects.keys()
-    assert all(yes <= churches.keys() for _, yes in claims.values())
-    head, totals, rows = [], [], []
-    for key, label in zip(keys, labels):
-        head.append(f'<th scope="col" data-col="{key}"><a href="traditions.html?left={key}">{label}</a></th>')
-        count = sum(key in yes for _, yes in claims.values())
-        totals.append(f'<td data-col="{key}"><b>{count}/{len(claims)}</b><meter min="0" max="{len(claims)}" value="{count}"></meter></td>')
+labels = dict(zip(churches, ('Catholic', 'Orthodox', 'Lutheran', 'Reformed', 'Anglican', 'Baptist'), strict=True))
+
+
+def readings():
     for slug, (label, yes) in claims.items():
-        cells = []
-        for key in keys:
-            answer = 'Yes' if key in yes else 'No'
-            cells.append(f'<td data-col="{key}" data-reading-key="{answer}" class="{answer.lower()}"><span>{answer}</span></td>')
-        rows.append(f'''<tr><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a></th>
-{''.join(cells)}</tr>''')
-    rest = []
+        yield slug, label, {key: 'Yes' if key in yes else 'No' for key in churches}
     for slug, (label, *values) in summaries.items():
-        assert len(values) == len(keys)
-        cells = ''.join(f'<div data-col="{key}" data-reading-key="{escape(value)}"><b>{name}</b>{escape(value)}</div>'
-                        for key, name, value in zip(keys, labels, values))
-        rest.append(f'''<div class="line"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{cells}</div>''')
+        yield slug, label, dict(zip(churches, values, strict=True))
+
+
+def overview(subjects):
+    assert claims.keys() | summaries.keys() == subjects.keys()
+    assert all(yes <= churches.keys() for _, yes in claims.values())
+    head, rows = [], []
+    for key, label in labels.items():
+        head.append(f'<th scope="col" data-col="{key}"><a href="traditions.html?left={key}">{label}</a></th>')
+    for slug, label, values in readings():
+        cells = []
+        for key, answer in values.items():
+            kind = answer.lower() if slug in claims else 'phrase'
+            cells.append(f'''<td data-col="{key}" data-reading-key="{escape(answer)}" class="{kind}">
+<button data-trace="{slug}" data-focus="{key}" aria-label="{labels[key]}: {escape(label)} — {escape(answer)}">
+<small>{labels[key]}</small><span>{escape(answer)}</span></button></td>''')
+        tally = f'<small>{list(values.values()).count("Yes")} of {len(values)} say yes</small>' if slug in claims else ''
+        rows.append(f'''<tr class="{'binary' if slug in claims else 'descriptive'}"><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{tally}</th>
+{''.join(cells)}</tr>''')
     return f'''<div id="overview">
 <div class="switches" id="show-rows" hidden aria-label="Filter by agreement">
 <button data-mode="all" aria-pressed="true">All</button><button data-mode="different">Differences</button>
 <button data-mode="same">Agreements</button></div>
-<p class="matrix-help">Choose a teaching to open the evidence here. Select a church name for its profile.</p>
+<p class="matrix-help">Choose an answer to trace its evidence, or a teaching to see the whole row explained.</p>
 <table class="matrix" aria-label="Beliefs in representative church documents">
 <thead><tr><th scope="col">Teaching</th>{''.join(head)}</tr></thead>
-<tbody>{''.join(rows)}<tr class="tally"><th scope="row">Statements affirmed</th>{''.join(totals)}</tr></tbody></table>
-<p class="scope">Counts cover these {len(claims)} statements only. More “yes” answers don’t make a church more biblical.</p>
+<tbody>{''.join(rows)}</tbody></table>
+<p class="scope">Counts show which short answers match. Churches may share a belief but express it differently. A majority does not settle what Scripture teaches.</p>
 <details class="key"><summary>Which churches and documents are represented?</summary>
 <p>Roman Catholic, Eastern Orthodox, Lutheran, Reformed (Presbyterian), Anglican and Baptist. We use Luther’s Bible for his treatment of Maccabees, the Church of England for Anglican examples, and the 1689 London confession where the Southern Baptist statement is silent. “No” includes teachings incompatible with the claim. Local practice can differ.</p>
 <p>Printing Maccabees is different from accepting it as Scripture. Luther printed both separately; the Anglican articles allow reading them for instruction. <a data-topic="canon" href="traditions.html?topic=canon">Check the book lists</a>.</p></details>
-<h2>Where a yes or no isn’t enough</h2><div class="nuance">{''.join(rest)}</div>
 {family_tree()}</div>'''
 
 
-def family_tree():
-    def branch(key, label):
-        return f'<a href="traditions.html?left={key}">{label}</a>'
+def buildings():
     drawings = [
         'M6 60V28L15 9 24 28V60M6 28H24M12 38v-5m6 5v-5M24 59V32l16-12 16 12v27M32 59V45q8-16 16 0v14M15 9V1m-4 4h8M36 32h8',
         'M7 60V35h50v25M4 35l12-8h32l12 8M20 27C12 14 30 15 32 5 34 15 52 14 44 27ZM32 8V0m-4 3h8M26 59V45q6-12 12 0v14M14 42v9m36-9v9',
         'M7 60V39l16-9V17L32 4l9 13v13l16 9v21M23 30h18M23 17h18M29 21v5m6-5v5M26 60V46q6-12 12 0v14M15 42v9m34-9v9',
     ]
-    art = [f'<svg aria-hidden="true" viewBox="0 0 64 64"><path d="{d}M2 60h60M8 63h48"/></svg>' for d in drawings]
+    return [f'<svg aria-hidden="true" viewBox="0 0 64 64"><path d="{d}M2 60h60M8 63h48"/></svg>' for d in drawings]
+
+
+def family_tree():
+    def branch(key, label):
+        return f'<a href="traditions.html?left={key}">{label}</a>'
+    art = buildings()
     return f'''<details class="key families"><summary>How are these churches related?</summary>
 <p>All six trace their faith to Jesus and the apostles. These are three broad families, not a complete history of every split.</p>
 <div class="tree"><b>Christianity</b><div>{art[0]}{branch("roman-catholic","Roman Catholic")}</div>
 <div>{art[1]}{branch("eastern-orthodox","Eastern Orthodox")}</div>
 <div>{art[2]}<b>Protestant</b>{branch("lutheran","Lutheran")}{branch("reformed","Reformed")}{branch("anglican","Anglican")}{branch("baptist","Baptist")}</div></div>
-<p>Buildings vary. The Reformed example is Presbyterian. Some Anglicans also describe themselves as Catholic.</p></details>'''
+<a href="explore.html">Explore the families and non-denominational churches</a></details>'''
 
 
 def compare(body, subjects):
@@ -218,11 +224,13 @@ def compare(body, subjects):
 <h2>{escape(title)}</h2><div class="positions">{rows}</div>
 <div class="evidence-note">{scripture}
 <details><summary>Where did this teaching come from?</summary>{history}</details>
+<button class="trace-link" data-trace="{slug}">Trace the evidence</button>
 <a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
 <div class="checks" id="change" hidden><a id="other-church" href="traditions.html?pair=1">Compare two churches</a>
 <a id="example-pair" href="traditions.html?left=roman-catholic&amp;right=lutheran">Catholic vs. Lutheran</a>
+<a id="church-map" href="explore.html">Find my church</a>
 <a id="other-topic" href="traditions.html">All teachings</a>
 <a id="all-churches" href="traditions.html">All six churches</a></div>
 <div class="choices" id="choose-church" hidden>{options}</div>

@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from engraving import landscape
+import explorer
 import guide
 import visits
 
@@ -17,7 +18,7 @@ out = Path('_site')
 if out.exists():
     shutil.rmtree(out)
 out.mkdir()
-for asset in ('style.css', 'library.js', 'journey.js', 'book.svg'):
+for asset in ('library.js', 'journey.js', 'book.svg'):
     shutil.copy(asset, out)
 
 
@@ -30,6 +31,7 @@ def read(name):
 
 
 write('hill.svg', landscape())
+write('style.css', read('style.css') + '\n' + read('explorer.css'))
 refs = read('references.md')
 md = MarkdownIt().enable('table')
 pages = {}
@@ -127,23 +129,31 @@ brand = '<a class="brand" href="index.html"><img src="book.svg" width="40" heigh
 
 
 def shell(slug, title, active, content, desc):
+    interactive = 'data-trace=' in content or 'id="sample"' in content
+    scripts = '<script defer src="explorer.js"></script>' if interactive else ''
     links = ''.join(f'<a href="{s}.html" ' + ('aria-current="page"' if active == s else '') +
                     f'>{label}</a>' for s, label in nav.items())
     write(slug + '.html', f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · The Truth</title><meta name="description" content="{esc(desc)}">
 <link rel="icon" href="book.svg"><link rel="stylesheet" href="style.css">
-<script defer src="journey.js"></script><script defer src="library.js"></script></head>
+<script defer src="journey.js"></script><script defer src="library.js"></script>{scripts}</head>
 <body id="top" data-page="{slug}"><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap">{brand}<nav aria-label="Main">
 <a id="back" hidden href="index.html">Back</a>
 <a id="home" class="main-link" href="index.html">Home</a>
+<a class="main-link" href="explore.html">Churches</a>
 <a class="main-link" href="traditions.html">Compare</a>
 <a class="main-link" href="topics.html">Questions</a>
+<a class="main-link" href="history.html">Bible &amp; history</a>
+<a class="main-link" href="conclusions.html">Conclusions</a>
 <a id="my-journey" href="journey.html">My Journey</a>
 <a href="topics.html#q" aria-label="Search">{glass}</a>
 <details id="menu"><summary>Menu</summary><div>
 <a class="mobile-link" href="index.html">Home</a>
+<a href="explore.html">Find my church</a>
+<a href="history.html">Bible &amp; history</a>
+<a href="conclusions.html">Our conclusions</a>
 <a href="index.html?start=guide">Guide me through it</a>
 <a href="index.html?start=catholic">Catholic vs. Protestant</a>
 {links}<a href="index.html?start=church">Look up a church</a>
@@ -151,7 +161,7 @@ def shell(slug, title, active, content, desc):
 <a href="index.html?start=find">Plan a church visit</a>
 <a href="method.html">How we weigh the evidence</a></div></details>
 </nav></div></header>
-<main class="wrap" id="main">{content}</main>
+<main class="wrap" id="main">{content}</main>{explorer.trace_dialog() if interactive else ''}
 <footer><div class="wrap"><a href="topics.html">All questions</a><a href="method.html">Research method</a>
 <a href="https://github.com/IronFaith/the-truth-library">GitHub</a></div></footer></body></html>''')
 
@@ -242,9 +252,25 @@ def short_answers():
 
 
 answers, quick = short_answers()
+profiles = BeautifulSoup(pages['traditions']['body'], 'html.parser')
+subjects = visits.read_subjects(profiles, pages)
+sections = {
+    'explore': ('Find my church', 'Explore non-denominational Christianity and six traditions. Compare local church beliefs.',
+                 explorer.explorer(lambda text: md.render(text + '\n\n' + refs))),
+    'history': ('Bible & history', 'Explore Greek manuscripts, the canon and the books of Maccabees.', explorer.history()),
+    'conclusions': ('Our conclusions', 'Where does the evidence lead? Test the reasons to visit each church.',
+                    explorer.conclusions(str(BeautifulSoup(quick, 'html.parser').select_one('.verdict')))),
+}
+for slug, (title, desc, content) in sections.items():
+    assert slug not in pages, slug
+    document = BeautifulSoup(content, 'html.parser')
+    for link in document.select('a[href*="google.com/maps/"]'):
+        link.decompose()
+    index_sources(slug, document)
+    shell(slug, title, slug, content, desc)
 status = '<p id="status" role="status"></p><button hidden id="reset">Show all</button>'
-home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick))
-shell('index', 'Which church follows what Jesus taught?', 'index', home,
+home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick, explorer.preview()))
+shell('index', 'What does your church believe?', 'index', home,
       'Compare six churches, read the Bible passages and check the original church documents.')
 group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches and the Bible',
                 'Salvation': 'Faith and salvation', 'Sacraments': 'Baptism, Communion and confession',
@@ -253,7 +279,7 @@ categories = ''.join(f'<a href="topics.html?category={quote(k)}">{v}</a>' for k,
 shell('topics', 'All questions', 'topics', f'''
 <section id="browse"><h1>What’s your question?</h1>
 {search_box('Search for a word or Bible verse')}
-<div class="choices" id="groups" hidden><a href="index.html?start=catholic">Catholics and other Christians</a>
+<div class="choices" id="groups" hidden><a href="explore.html">Find my church</a><a href="index.html?start=catholic">Catholics and other Christians</a>
 {categories}<a href="topics.html?category=All">Show all questions</a></div>
 <div hidden>{filters(groups)}</div>
 {status}<a id="lookup" hidden href="sources.html">Search the source library</a>
@@ -262,6 +288,7 @@ shell('topics', 'All questions', 'topics', f'''
 <div class="grid"><a class="entry" data-id="compare-faith" data-kind="Authority" href="index.html?start=catholic">
 <span class="tag">Side by side</span><h3>Why Protestant over Catholic?</h3>
 <p>Catholic vs. Protestant beliefs, our judgment and the strongest Catholic reply.</p></a>
+{''.join(f'<a class="entry" data-id="{s}" href="{s}.html"><h3>{t}</h3><p>{d}</p></a>' for s, (t,d,_) in sections.items())}
 {''.join(card(s) for s in pages if s not in debates)}</div></section>
 </section>''',
       'Read short answers, compare Christian traditions and follow the biblical and historical evidence.')
@@ -305,8 +332,37 @@ def evidence_guides():
 
 evidence_panels = evidence_guides()
 search = {s: p['text'] for s, p in pages.items()}
+for s, (t, d, content) in sections.items():
+    search[s] = t + ' ' + d + ' ' + BeautifulSoup(content, 'html.parser').get_text(' ', strip=True)
+search['explore'] += ' nondenominational non denominational independent'
 search['compare-faith'] = 'Catholics and Christians differences comparison ' + BeautifulSoup(quick, 'html.parser').get_text(' ', strip=True)
 write('search.json', json.dumps(search, ensure_ascii=False))
+
+# Only trusted, build-time markup goes into the evidence viewer. Extract the same
+# passages, qualifications and citations shown in the full static articles.
+trails = {}
+exercises = {}
+for row in read('exercises.md').splitlines():
+    if not row or row.startswith('#'):
+        continue
+    slug, ref, direct, inference, note = row.split(' | ')
+    assert slug in subjects and slug not in exercises and passage_url(ref) in sources
+    exercises[slug] = dict(ref=ref, url=passage_url(ref), direct=direct, inference=inference, note=note)
+for slug, label, readings in visits.readings():
+    title, scripture, history, positions = subjects[slug]
+    panel = BeautifulSoup(evidence_panels[slug], 'html.parser')
+    views = BeautifulSoup(answers[slug][0], 'html.parser') if slug in answers else panel
+    sides = views.select_one('.sides')
+    assert sides and len(sides.select('p')) == 2
+    for link in sides.select('a'):
+        link.decompose()
+    trails[slug] = dict(title=title, label=label, readings=readings, binary=slug in visits.claims,
+                        positions=positions, sides=str(sides), scripture=str(scripture), history=str(history),
+                        timeline=guide.timeline(slug), exercise=exercises[slug],
+                        passages=''.join(map(str, panel.select('.passage'))),
+                        challenges=''.join(map(str, panel.select('.weigh details:not(.passage)'))))
+trail_data = json.dumps(dict(churches=visits.labels, topics=trails), ensure_ascii=False)
+write('explorer.js', 'const trailData = ' + trail_data + ';\n' + read('explorer.js'))
 
 
 def brief(slug, page):
@@ -324,6 +380,7 @@ def brief(slug, page):
         sections.append(f'<details><summary>{esc(label)}</summary>{p}</details>')
     topic = {'jesus': 'trinity', 'succession': 'scripture'}.get(slug, slug)
     church_link = f'<a href="traditions.html?topic={topic}">Compare all six churches</a>' if topic in subjects else ''
+    trace = f'<button class="trace-link" data-trace="{slug}">Trace this teaching</button>' if slug in subjects else ''
     intro = f'<p class="conclusion"><strong>Our reading</strong> {lead.decode_contents()}</p>'
     evidence = str(reason)
     application = ''
@@ -332,7 +389,7 @@ def brief(slug, page):
         intro = f'<div class="short-answer">{answer}</div>'
         evidence = f'{lead}{reason}<p><strong>Compare the church statements</strong></p>{documents}'
         application = f'<details class="argument"><summary>What does this mean for my church choice?</summary>{visit}<a href="index.html?start=find">Help me choose a church</a></details>'
-    return f'''<article class="brief"><div id="position"></div><h1>{esc(page["title"])}</h1>
+    return f'''<article class="brief"><div id="position"></div><h1>{esc(page["title"])}</h1>{trace}
 {intro}{evidence_panels[slug]}{guide.timeline(slug)}
 <details class="argument" id="argument"><summary>Read the full argument</summary>
 {evidence}<div class="evidence">{"".join(sections)}</div></details>
@@ -360,8 +417,6 @@ def chapters(body):
     return str(body)
 
 
-profiles = BeautifulSoup(pages['traditions']['body'], 'html.parser')
-subjects = visits.read_subjects(profiles, pages)
 shell('journey', 'My Journey', 'journey', guide.journey({s: pages[s]['title'] for s in debates}),
       'Keep track of open questions, revisit your reading and plan a church visit on this device.')
 guide_doc = BeautifulSoup(visits.compare(profiles, subjects), 'html.parser')
@@ -484,6 +539,7 @@ source_notes = {
     'funeral-service': 'See Commendation and Farewell for the prayer entrusting the deceased to God’s mercy.',
 }
 source_titles = {'index': 'Why Protestant rather than Catholic?', **{s: p['title'] for s, p in pages.items()}}
+source_titles.update({s: item[0] for s, item in sections.items()})
 source_roles = {
     'Scripture': 'Read the surrounding verses to check the interpretation.',
     'Church teaching': 'This documents what a church teaches, not whether that teaching is biblical.',

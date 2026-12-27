@@ -61,7 +61,8 @@ if (guide) {
   const priority = guide.querySelector('#priority');
   function showCase(index) {
     priority.selectedIndex = index;
-    guide.querySelectorAll('.visit-case').forEach((el, i) => el.hidden = i !== index);
+    guide.querySelector('#first-visit').hidden = index !== 0;
+    guide.querySelectorAll('.visit-case').forEach((el, i) => el.hidden = i + 1 !== index);
   }
   priority.onchange = () => {
     history.replaceState({...history.state, priority: priority.selectedIndex}, '');
@@ -179,7 +180,7 @@ if (guide) {
     }
     for (const el of guide.querySelectorAll(':scope > div > :is(div,section)')) el.hidden = el !== active;
     navigation(active.id === 'welcome');
-    const heading = active.querySelector('[data-question]:not([hidden]) h2, :scope > h2, h1, #verdict, .visit-case:not([hidden]) h2');
+    const heading = active.querySelector('[data-question]:not([hidden]) h2, :scope > h2, h1, #verdict, [for=priority]');
     if (heading) document.title = heading.textContent + ' · The Truth';
     guide.classList.toggle('show-result', active === result || ['evidence', 'identify', 'catholic'].includes(screen));
     guide.parentElement.classList.toggle('in-guide', active.id !== 'welcome');
@@ -236,6 +237,11 @@ if (compare) {
   }
   const title = compare.querySelector('h1');
   const overview = compare.querySelector('#overview');
+  const map = compare.querySelector('#church-map');
+  if (left) {
+    map.href += '?church=' + left;
+    map.textContent = 'Explore ' + names.get(left);
+  }
   compare.querySelector('#example-pair').hidden = !!left || !!topic;
   compare.querySelector('#choose-church').hidden = !choosing;
   compare.querySelector('#change').hidden = choosing;
@@ -286,7 +292,7 @@ if (compare) {
   if (!overview.hidden) {
     // Move the original evidence into the row. Direct topic links, including
     // links from the source index, still open their standalone comparison.
-    const rows = [...overview.querySelectorAll('tbody tr:not(.tally), .nuance .line')];
+    const rows = [...overview.querySelectorAll('tbody tr')];
     const controls = overview.querySelector('#show-rows');
     let opened;
     function closeRow() {
@@ -303,11 +309,10 @@ if (compare) {
       closeRow();
       history.replaceState({...history.state, openTopic:closing ? null : link.dataset.topic}, '');
       if (closing) return;
-      const inTable = row.matches('tr');
-      const holder = document.createElement(inTable ? 'tr' : 'div');
+      const holder = document.createElement('tr');
       holder.className = 'inline-case';
-      const target = inTable ? holder.insertCell() : holder;
-      if (inTable) target.colSpan = 1 + (selected.length || names.size);
+      const target = holder.insertCell();
+      target.colSpan = 1 + (selected.length || names.size);
       target.append(section);
       section.hidden = false;
       row.after(holder);
@@ -315,7 +320,7 @@ if (compare) {
       opened = {link, section, holder};
       if (restoring) return;
       const top = row.getBoundingClientRect().top;
-      const offset = document.querySelector('header').offsetHeight + (inTable ? overview.querySelector('thead').offsetHeight : 0);
+      const offset = document.querySelector('header').offsetHeight + overview.querySelector('thead').offsetHeight;
       if (top < offset || top > innerHeight / 2) window.scrollBy(0, top - offset - 4);
     }
     for (const row of rows) {
@@ -324,8 +329,14 @@ if (compare) {
       link.setAttribute('aria-expanded', 'false');
       link.setAttribute('aria-controls', section.id);
       const values = [...row.querySelectorAll('[data-reading-key]:not([hidden])')].map(cell => cell.dataset.readingKey);
+      const count = row.querySelector('th small');
+      if (count) {
+        count.hidden = values.length === 1;
+        count.textContent = `${values.filter(v => v === 'Yes').length} of ${values.length} say yes`;
+      }
       row.dataset.mode = new Set(values).size === 1 ? 'same' : 'different';
       row.onclick = event => {
+        if (event.target.closest('button')) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         if (window.getSelection().toString() && !event.target.closest('a')) return;
@@ -334,7 +345,7 @@ if (compare) {
     }
     if (selected.length !== 1) {
       controls.hidden = false;
-      overview.querySelector('.matrix-help').textContent = 'Open a row for evidence. Counts compare short answers only. Different wording can hide shared beliefs.';
+      overview.querySelector('.matrix-help').textContent = 'Select any answer to trace its evidence. Filters compare short answers, not biblical accuracy.';
       const buttons = [...controls.querySelectorAll('button')];
       for (const button of buttons) {
         const mode = button.dataset.mode;
@@ -345,10 +356,7 @@ if (compare) {
           history.replaceState({...history.state, filter:mode, openTopic:null}, '');
           for (const b of buttons) b.setAttribute('aria-pressed', b === button);
           for (const row of rows) row.hidden = !matches(row);
-          overview.querySelector('.tally').hidden = mode !== 'all';
-          overview.querySelector('.scope').hidden = mode !== 'all';
-          overview.querySelector('h2').hidden = !rows.some(r => r.matches('.line') && matches(r));
-          overview.querySelector('table').hidden = !rows.some(r => r.matches('tr') && matches(r));
+          overview.querySelector('table').hidden = !rows.some(matches);
         };
       }
     }

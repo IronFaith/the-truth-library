@@ -172,8 +172,8 @@ h3{font-size:26px;letter-spacing:-.02em}
 .matrix thead th{position:sticky;top:var(--bar);z-index:1;background:var(--ink);color:white}
 .matrix thead a{color:inherit;text-decoration-color:#9ab6b0}
 .matrix tbody th{background:inherit}
-.matrix tbody tr[data-mode],.nuance .line{cursor:pointer}
-.matrix tbody tr[data-mode]:hover,.nuance .line:hover{background:var(--wash)}
+.matrix tbody tr[data-mode]{cursor:pointer}
+.matrix tbody tr[data-mode]:hover{background:var(--wash)}
 .matrix .inline-case>td{padding:8px 16px 18px;text-align:left;background:var(--paper)}
 .inline-case .teaching{max-width:900px;margin:auto;padding:12px 0 18px;cursor:auto}
 .inline-case .evidence-note{margin:0 0 10px}
@@ -186,20 +186,13 @@ h3{font-size:26px;letter-spacing:-.02em}
 .matrix td span{display:inline-flex;align-items:center;gap:6px}
 .matrix td span:before{content:'';display:inline-block;width:10px;height:10px;border:1.5px solid;border-radius:50%}
 .matrix .yes span:before{background:var(--pine)}
-.matrix .tally>*{font-size:15px;background:var(--oat)}
-.matrix meter{display:block;width:80%;max-width:75px;height:12px;margin:3px auto 0}
 meter::-webkit-meter-optimum-value{background:var(--pine)}
 .matrix+.scope{margin:12px 0 8px}
 .key{padding:8px 0 16px;background:none}
 .key p{margin:10px 0}
 #overview h2{margin-top:24px}
-.nuance{--columns:var(--cols,6)}
-.nuance .line{grid-template-columns:24% repeat(var(--columns),minmax(0,1fr));border-top:1px solid var(--line);border-bottom:0}
-.nuance .line>*{font-size:15px;background:none;padding:14px 10px}
-.nuance b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-#compare:not(.six) .nuance .line{grid-template-columns:30% repeat(var(--columns),minmax(0,1fr))}
-.two .nuance .line>div:nth-last-child(2),.two .positions .first{background:var(--wash)}
-.two .nuance .line>div:last-child,.two .positions .second{background:var(--sand)}
+.two .positions .first{background:var(--wash)}
+.two .positions .second{background:var(--sand)}
 .two .second{order:1}
 .two .positions{gap:0}
 .two .positions>div{padding:14px}
@@ -255,7 +248,7 @@ kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(-
 .intro h1{margin:16px 0}
 .tools{gap:16px}
 .tools .search{margin:0;flex:1}
-select{max-width:43%;text-overflow:ellipsis}
+.tools select{max-width:43%;text-overflow:ellipsis}
 .sources{list-style:none;padding:0;display:flex;flex-direction:column}
 .source-list{max-width:760px;margin:36px auto 0}
 .source-list h1{font-size:clamp(36px,5vw,48px)}
@@ -370,8 +363,6 @@ footer a:first-child{margin-right:auto}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero{padding:40px 0;grid-template-columns:1.25fr 1fr}
   .reading{grid-template-columns:minmax(0,1fr) 190px;gap:5%}
-  .six .nuance .line{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .six .nuance .line>a{grid-column:1/-1;padding-bottom:0}
   .six .matrix :is(th,td){font-size:14px;padding-inline:3px}
   #welcome .choices{column-gap:16px}
   #welcome .choices a{grid-template-columns:1fr auto;font-size:21px}
@@ -407,7 +398,7 @@ footer a:first-child{margin-right:auto}
   #catholic p:not(.tag){font-size:16px;line-height:1.4}
   .verdict{margin:14px 0;padding:12px}
   .verdict summary{font-size:15px}
-  .line,#compare:not(.six) .nuance .line{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+  .line{grid-template-columns:repeat(2,minmax(0,1fr))}
   .line>a,.row-question{grid-column:1/-1}
   .row-question{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-left:0}
   .row-question button{flex:none;max-width:80px}
@@ -446,8 +437,6 @@ footer a:first-child{margin-right:auto}
   :is(.two,.six) .matrix tbody td{padding:5px 0 8px}
   .six .matrix td span{gap:3px}
   .six .matrix td span:before{width:7px;height:7px}
-  .nuance .line>*{font-size:14px;padding:10px 5px}
-  .six .nuance .line>a,.nuance .line>a{font-size:16px;padding-left:0}
   #compare>p{font-size:15px;margin:6px 0}
   .evidence-note{font-size:14px}
   .positions,.two #profiles{gap:6px 14px}
@@ -461,7 +450,7 @@ footer a:first-child{margin-right:auto}
   .next a{font-size:21px}
   .intro{padding:32px 0 20px}
   .head,.tools{align-items:start;flex-direction:column;gap:10px}
-  .tools .search,select{width:100%;max-width:100%;flex:none}
+  .tools .search,.tools select{width:100%;max-width:100%;flex:none}
   .filters{gap:6px;margin:16px 0}
   .filters button{font-size:14px;padding:8px 13px}
   .search{gap:8px;padding:0 14px;font-size:16px}
@@ -493,7 +482,6 @@ footer a:first-child{margin-right:auto}
   .actions a{font-size:14px;padding-inline:8px}
   .switches button{font-size:13px;padding-inline:7px}
   .column-names strong{font-size:14px;padding-inline:6px}
-  .six .nuance .line{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media print{
   header,footer,aside,.crumb,.filters,.search,#reset,.tools,.skip,#next{display:none}

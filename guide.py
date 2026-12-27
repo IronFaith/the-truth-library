@@ -120,14 +120,14 @@ def evidence():
          'The historic Anglican articles allow for leaving grace and returning. {Hebrews 6:4-12} warns people who have shared in the Holy Spirit. Does that describe a final loss or a warning that helps prevent it?',
          'How do you preach both the promise and the warning without weakening either?'),
     ]
-    options, cases = [], []
-    for i, (label, first, second, topic, title, reason, test, ask) in enumerate(pairs):
+    options, cases = ['<option value="">Choose a question</option>'], []
+    for label, first, second, topic, title, reason, test, ask in pairs:
         options.append(f'<option>{label}</option>')
         other = visits.churches[second]
         pair = f'traditions.html?left={first}&amp;right={second}&amp;topic='
         links = (f'<a href="{pair}baptism">Baptism</a><a href="{pair}communion">Communion</a>'
                  if topic == 'baptism' else f'<a href="{pair}{topic}">Compare the teachings</a>')
-        cases.append(f'''<div class="visit-case" {'' if not i else 'hidden'}>
+        cases.append(f'''<div class="visit-case" hidden>
 <h2>{title}</h2><p>{reason}</p>
 <div class="checks">{visits.maps(first, 'Find nearby')}
 {links}</div>
@@ -140,6 +140,7 @@ def evidence():
     return f'''<section id="biblical-start" hidden>
 <label for="priority" class="tag" tabindex="-1">Which question matters most?</label>
 <select id="priority">{''.join(options)}</select>
+<p id="first-visit">Choose a question to see two visits and the biblical reasons for each. <a href="conclusions.html">Read our overall assessment</a>.</p>
 <div aria-live="polite">{''.join(cases)}</div>
 <div class="guide-links"><button type="button" data-begin>Match my beliefs instead</button></div></section>'''
 
@@ -177,7 +178,7 @@ def identify():
 <a href="traditions.html?topic=communion">What does Communion mean?</a></div></details></section>'''
 
 
-def home(quick):
+def home(quick, preview):
     buttons, branches = [], []
     for n, (answer, (question, choices)) in enumerate(questions.items()):
         buttons.append(f'<button type="button" data-step="{n}">{escape(answer)}</button>')
@@ -196,15 +197,18 @@ def home(quick):
                        for (key, c), hint in zip(visits.churches.items(), hints))
     return f'''<section class="hero" id="guide"><div>
 <div id="welcome">
-<div class="mast"><div><h1 tabindex="-1">Which church follows what Jesus taught?</h1>
-<p>Compare six Christian traditions with Scripture and decide which church to visit.</p>
-<div class="actions"><a class="primary" href="index.html?start=guide">Guide me through it</a>
+<div class="mast"><div><h1 tabindex="-1">What does your church believe?</h1>
+<p>Find where your church fits, see why Christians disagree and test their teachings against Scripture.</p>
+<div class="actions"><a class="primary" href="explore.html">Find my church</a>
 <a class="secondary" href="traditions.html">Compare churches</a></div>
+<div class="entry-links"><a href="explore.html?church=independent">Non-denominational?</a>
+<a href="index.html?start=guide">Guide me through it</a></div>
 <a id="resume" href="journey.html" hidden>Continue my journey</a>
 </div><img src="hill.svg" alt=""></div>
+{preview}
 <div class="choices">{starting_points()}</div>
-<div class="shortcuts"><a href="topics.html">Investigate a belief</a><a href="index.html?start=church">Look up a church</a>
-<a href="method.html">How we weigh evidence</a></div></div>
+<div class="shortcuts"><a href="topics.html">Investigate a belief</a><a href="history.html">Explore manuscripts</a>
+<a href="conclusions.html">Where does the evidence lead?</a></div></div>
 <section id="start" hidden><h2 tabindex="-1">Where are you starting?</h2>
 <p>Your choice changes the reading order. Everyone sees the same evidence.</p>
 <div class="choices">
@@ -228,8 +232,9 @@ def home(quick):
 <a href="traditions.html">Compare all six churches</a><a href="method.html">How we weigh evidence</a></div></section>
 <section id="church" hidden>
 <h2 tabindex="-1">Look up a church’s beliefs</h2>
+<a href="explore.html">Explore the church family tree</a>
 <p>Choose the name closest to yours to see its teaching on fourteen questions.</p>
-<div class="choices"><a href="index.html?start=identify">I’m not sure. Help me identify it.</a>{churches}</div></section>
+<div class="choices"><a href="explore.html?church=independent">Non-denominational Christian</a><a href="index.html?start=identify">I’m not sure. Help me identify it.</a>{churches}</div></section>
 {identify()}
 {evidence()}
 {visits.finder()}
