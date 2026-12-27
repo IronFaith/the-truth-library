@@ -17,7 +17,7 @@ out = Path('_site')
 if out.exists():
     shutil.rmtree(out)
 out.mkdir()
-for asset in ('style.css', 'library.js', 'book.svg'):
+for asset in ('style.css', 'library.js', 'journey.js', 'book.svg'):
     shutil.copy(asset, out)
 
 
@@ -133,13 +133,18 @@ def shell(slug, title, active, content, desc):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · The Truth</title><meta name="description" content="{esc(desc)}">
 <link rel="icon" href="book.svg"><link rel="stylesheet" href="style.css">
-<script defer src="library.js"></script></head>
-<body id="top"><a class="skip" href="#main">Skip to content</a>
+<script defer src="journey.js"></script><script defer src="library.js"></script></head>
+<body id="top" data-page="{slug}"><a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap">{brand}<nav aria-label="Main">
 <a id="back" hidden href="index.html">Back</a>
-<a id="home" href="index.html">Home</a>
+<a id="home" class="main-link" href="index.html">Home</a>
+<a class="main-link" href="traditions.html">Compare</a>
+<a class="main-link" href="topics.html">Questions</a>
+<a id="my-journey" href="journey.html">My Journey</a>
 <a href="topics.html#q" aria-label="Search">{glass}</a>
 <details id="menu"><summary>Menu</summary><div>
+<a class="mobile-link" href="index.html">Home</a>
+<a href="index.html?start=guide">Guide me through it</a>
 <a href="index.html?start=catholic">Catholic vs. Protestant</a>
 {links}<a href="index.html?start=church">Look up a church</a>
 <a href="index.html?start=faith">Who is Jesus?</a>
@@ -220,15 +225,18 @@ def short_answers():
         answer = f'{sides}<div class="takeaway">{assessment}</div>'
         answers[slug] = (answer, documents, visit)
         pages[slug]['text'] += f' Catholic vs Christian Protestant {label} {question} ' + fragment.get_text(' ', strip=True)
-        rows[slug] = f'''<div class="line"><a href="{slug}.html?from=catholic">{esc(question)}</a>
-<div>{esc(left)}</div><div>{esc(right)}</div></div>'''
+        rows[slug] = f'''<div class="line"><div class="row-question"><a href="{slug}.html?from=catholic">{esc(question)}</a>
+<button aria-expanded="false" aria-controls="check-{slug}">Evidence</button></div>
+<div>{esc(left)}</div><div>{esc(right)}</div></div>
+<div class="row-case" id="check-{slug}" hidden>{assessment}{documents}
+<a href="{slug}.html?from=catholic">Read the answer and objections</a></div>'''
         pages[slug]['title'] = question
     order = ('scripture', 'canon', 'purgatory', 'departed', 'saints', 'salvation')
     assert rows.keys() == set(order)
     return answers, f'''<div class="verdict">{lead}
 <details><summary>Why Protestant over Catholic?</summary>{verdict}
 <a href="sources.html?page=index">Sources for this judgment</a></details></div>
-<div class="contrast-table"><div class="line column-names"><span>See the evidence</span><strong>Catholic</strong><strong>Protestant views</strong></div>
+<div class="contrast-table"><div class="line column-names"><span>Question</span><strong>Catholic</strong><strong>Protestant views</strong></div>
 {''.join(rows[k] for k in order)}</div>
 <p class="scope">Choose a question for the passages and church documents. Protestant summaries reflect the examples here, not every congregation.</p>'''
 
@@ -236,7 +244,7 @@ def short_answers():
 answers, quick = short_answers()
 status = '<p id="status" role="status"></p><button hidden id="reset">Show all</button>'
 home = re.sub(r'\{([^{}]+)\}', lambda m: f'<a href="{esc(passage_url(m[1]))}">{esc(m[1])}</a>', guide.home(quick))
-shell('index', 'What do Christians believe?', 'index', home,
+shell('index', 'Which church follows what Jesus taught?', 'index', home,
       'Compare six churches, read the Bible passages and check the original church documents.')
 group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches and the Bible',
                 'Salvation': 'Faith and salvation', 'Sacraments': 'Baptism, Communion and confession',
@@ -257,6 +265,45 @@ shell('topics', 'All questions', 'topics', f'''
 {''.join(card(s) for s in pages if s not in debates)}</div></section>
 </section>''',
       'Read short answers, compare Christian traditions and follow the biblical and historical evidence.')
+
+
+def evidence_guides():
+    result = {}
+    colors = {'Explicit': 'text', 'Strong inference': 'inference', 'Disputed': 'disputed',
+              'Counterpoint': 'counter', 'Historical': 'history', 'Uncertain': 'uncertain'}
+    for block in re.split(r'^# ', read('evidence.md'), flags=re.M)[1:]:
+        slug, *rows, objection, test = block.strip().splitlines()
+        assert slug in debates and slug not in result
+        assert objection.startswith('Objection | ') and test.startswith('Test | ')
+        comparison = ''
+        if slug not in answers:
+            marker, left, first, right, second = rows.pop(0).split(' | ')
+            assert marker == 'Compare', slug
+            comparison = f'''<div class="short-answer"><div class="sides">
+<div><p><strong>{esc(left)}</strong>{esc(first)}</p></div>
+<div><p><strong>{esc(right)}</strong>{esc(second)}</p></div></div></div>'''
+        assert len(rows) >= 2, slug
+        passages = []
+        for row in rows:
+            kind, ref, takeaway, context = row.split(' | ')
+            url = passage_url(ref)
+            version = parse_qs(urlsplit(url).query)['version'][0]
+            passages.append(f'''<details class="passage"><summary><span>
+<b class="weight {colors[kind]}">{kind}</b> {esc(ref)}</span>{esc(takeaway)}</summary>
+<p>{esc(context)}</p><a href="{esc(url)}">Read {esc(ref)} · {version} on Bible Gateway</a></details>''')
+        panel = f'''{comparison}<section class="weigh"><h2>What does the evidence show?</h2>
+{''.join(passages)}
+<details><summary>Strongest objection</summary><p>{esc(objection.split(' | ')[1])}</p></details>
+<details><summary>What would change this reading?</summary><p>{esc(test.split(' | ')[1])}</p></details></section>'''
+        parsed = BeautifulSoup(panel, 'html.parser')
+        index_sources(slug, parsed)
+        pages[slug]['text'] += ' ' + parsed.get_text(' ', strip=True)
+        result[slug] = panel
+    assert set(result) == set(debates)
+    return result
+
+
+evidence_panels = evidence_guides()
 search = {s: p['text'] for s, p in pages.items()}
 search['compare-faith'] = 'Catholics and Christians differences comparison ' + BeautifulSoup(quick, 'html.parser').get_text(' ', strip=True)
 write('search.json', json.dumps(search, ensure_ascii=False))
@@ -277,7 +324,7 @@ def brief(slug, page):
         sections.append(f'<details><summary>{esc(label)}</summary>{p}</details>')
     topic = {'jesus': 'trinity', 'succession': 'scripture'}.get(slug, slug)
     church_link = f'<a href="traditions.html?topic={topic}">Compare all six churches</a>' if topic in subjects else ''
-    intro = str(lead)
+    intro = f'<p class="conclusion"><strong>Our reading</strong> {lead.decode_contents()}</p>'
     evidence = str(reason)
     application = ''
     if slug in answers:
@@ -285,15 +332,16 @@ def brief(slug, page):
         intro = f'<div class="short-answer">{answer}</div>'
         evidence = f'{lead}{reason}<p><strong>Compare the church statements</strong></p>{documents}'
         application = f'<details class="argument"><summary>What does this mean for my church choice?</summary>{visit}<a href="index.html?start=find">Help me choose a church</a></details>'
-    else:
-        links = reason.select('a[href^="https:"]')
-        if links:
-            intro += '<div class="read-first">' + ''.join(source_link(a) for a in links[:2]) + '</div>'
     return f'''<article class="brief"><div id="position"></div><h1>{esc(page["title"])}</h1>
-{intro}<div class="checks">{church_link}<a class="citations" href="sources.html?page={slug}">Sources for this answer</a></div>
-<details class="argument" id="argument"><summary>Check the evidence and objections</summary>
+{intro}{evidence_panels[slug]}{guide.timeline(slug)}
+<details class="argument" id="argument"><summary>Read the full argument</summary>
 {evidence}<div class="evidence">{"".join(sections)}</div></details>
 {application}
+<div class="checks">{church_link}<a class="citations" href="sources.html?page={slug}">Sources for this answer</a></div>
+<fieldset class="reflection"><legend>Where do you stand on our reading?</legend>
+<div class="switches"><button data-response="agree">I agree</button><button data-response="disagree">I disagree</button>
+<button data-response="unsure">Still unsure</button></div>
+<small role="status"></small></fieldset>
 {guide.reading(slug, pages)}</article>'''
 
 
@@ -314,6 +362,8 @@ def chapters(body):
 
 profiles = BeautifulSoup(pages['traditions']['body'], 'html.parser')
 subjects = visits.read_subjects(profiles, pages)
+shell('journey', 'My Journey', 'journey', guide.journey({s: pages[s]['title'] for s in debates}),
+      'Keep track of open questions, revisit your reading and plan a church visit on this device.')
 guide_doc = BeautifulSoup(visits.compare(profiles, subjects), 'html.parser')
 for group in guide_doc.select('.source-links'):
     links = group.select('a')
@@ -434,6 +484,13 @@ source_notes = {
     'funeral-service': 'See Commendation and Farewell for the prayer entrusting the deceased to God’s mercy.',
 }
 source_titles = {'index': 'Why Protestant rather than Catholic?', **{s: p['title'] for s, p in pages.items()}}
+source_roles = {
+    'Scripture': 'Read the surrounding verses to check the interpretation.',
+    'Church teaching': 'This documents what a church teaches, not whether that teaching is biblical.',
+    'Historical texts': 'This witnesses to a belief or event in its own setting, not necessarily its origin.',
+    'Research & editions': 'Check the edition, author and underlying evidence before drawing a conclusion.',
+    'Reading queue': 'A lead for further study. Its argument has not been verified here.',
+}
 for url, data in sources.items():
     host = urlsplit(url).netloc.removeprefix('www.')
     key = urlsplit(url).path.rstrip('/').split('/')[-1]
@@ -458,7 +515,8 @@ for url, data in sources.items():
     row = f'''<li data-kind="{esc(data['kind'])}" data-pages="{' '.join([*data['uses'], *guide_uses])}" data-alias="{esc(aliases + ' ' + host)}">
 <span class="tag">{esc(data['kind'])} · {esc(publisher(url))}</span>
 <a class="ref" href="{esc(url)}">{esc(label)}</a>{'<p>'+esc(note)+'</p>' if note else ''}
-<details><summary>Where is this used?</summary><div>{uses}</div></details></li>'''
+<details><summary>How to use this source</summary><p>{source_roles[data['kind']]}</p>
+<div>Used in: {uses}</div></details></li>'''
     records.append((label.casefold(), row))
 options = ''.join(f'<option value="{s}">{esc(title)}</option>' for s, title in source_titles.items())
 options += '<optgroup label="Church guide">' + ''.join(

@@ -3,6 +3,53 @@ from html import escape
 import visits
 
 
+def timeline(slug):
+    dates = {
+        'canon': [('Around 400', 'Augustine includes both books. Jerome distinguishes reading them from using them to settle doctrine.'),
+                  ('1545', 'Luther prints both in a separate section of his Bible.'),
+                  ('1546', 'The Council of Trent lists both as Scripture.')],
+        'purgatory': [('Early 400s', 'Augustine supports aid for the dead but leaves a purifying fire open to inquiry.'),
+                      ('1563', 'Trent reaffirms purgatory and prayers for the departed.')],
+        'saints': [('Late 300s', 'Gregory of Nazianzus asks the deceased Basil for help through his prayers.'),
+                   ('1530', 'The Augsburg Confession distinguishes remembering saints from calling on them.')],
+        'trinity': [('Early Christianity', 'The Didache describes baptism in the name of Father, Son and Holy Spirit.'),
+                    ('325', 'Nicaea confesses that the Son shares the Father’s divine nature.'),
+                    ('381', 'The creed associated with Constantinople says more about the Holy Spirit.')],
+    }
+    if slug not in dates:
+        return ''
+    items = ''.join(f'<li><b>{year}</b>{text}</li>' for year, text in dates[slug])
+    books = '''<div class="book-list"><strong>1 &amp; 2 Maccabees</strong>
+<div><b>Scripture</b>Catholic and Orthodox</div>
+<div><b>Read separately</b>Luther’s Bible and Anglican articles</div>
+<div><b>Outside the canon</b>Westminster and 1689 Baptist confessions</div></div>
+<a href="traditions.html?topic=canon">Check the six book lists and sources</a>''' if slug == 'canon' else ''
+    return f'''<details class="argument"><summary>How did this develop?</summary>
+<ol class="timeline">{items}</ol>{books}<a href="sources.html?page={slug}">Read the historical texts</a></details>'''
+
+
+def journey(titles):
+    readings = ''.join(f'''<li hidden data-reading="{s}"><a href="{s}.html">{escape(t)}</a>
+<span></span><button aria-label="Remove {escape(t)}">Remove</button></li>''' for s, t in titles.items())
+    options = ''.join(f'<button data-save="{key}">{c["name"]}</button>' for key, c in visits.churches.items())
+    plans = ''.join(f'''<section hidden data-plan="{key}"><h3>{c["name"]}</h3>
+<p>Ask: “{escape(c["ask"])}”</p><div class="checks">
+<a href="traditions.html?left={key}">Review beliefs</a>{visits.maps(key, 'Find nearby')}</div></section>'''
+                    for key, c in visits.churches.items())
+    return f'''<section id="journey"><h1>My Journey</h1>
+<p id="storage-note">Your reading and choices stay in this browser.</p>
+<section id="continue"><h2>Your next step</h2><a id="continue-link" href="index.html?start=guide">Choose a starting point</a></section>
+<h2>Questions I’ve explored</h2><p id="empty">Open a question to keep it here. Mark it “Still unsure” to revisit it first.</p>
+<ul id="readings">{readings}</ul><a href="topics.html">Browse all questions</a>
+<h2>Churches I’m considering</h2><p>Select the churches you want to visit.</p>
+<div class="switches">{options}</div><a id="compare-saved" hidden>Compare these churches</a>
+<div id="match" hidden><h2>My suggested visit</h2><p></p><ul></ul><a href="index.html?start=visit">Change answers</a></div>
+<div id="plans">{plans}</div>
+<div class="checks"><a href="index.html?start=visit">Match my beliefs</a><a href="index.html?start=evidence">See our suggested visits</a></div>
+<details class="key"><summary>Clear saved progress</summary><p>This removes your reading, choices and visit suggestions in this browser.</p>
+<button class="primary" id="forget">Clear my journey</button></details></section>'''
+
+
 # Each choice sends the reader straight to the first short answer.
 questions = {
     'Yes': ('What would you like to work through?', [
@@ -26,6 +73,10 @@ questions = {
 
 # Name, ordered readings, conclusion, optional follow-up.
 paths = {
+    'from-catholic': ('Testing Catholic claims', ['scripture', 'purgatory', 'saints'],
+                      'The apostles taught by letter and by word. When a church asks you to accept a later teaching, ask how it connects that teaching to the apostles. Try the same test on a Protestant interpretation.', 'canon'),
+    'from-protestant': ('Taking Catholic claims seriously', ['papacy', 'canon', 'departed'],
+                        'Peter has a special role. Early Christians disagreed over the books of Scripture, and 2 Maccabees commends prayer for the dead. A Protestant account needs to explain all three, even if it rejects universal papal authority.', 'scripture'),
     'case': ('The case for Christianity', ['christianity', 'resurrection', 'jesus'],
              'The earliest Christians proclaimed a risen Jesus, and John calls him God. The central question is whether God raising Jesus best explains the testimony.',
              'trinity'),
@@ -94,25 +145,18 @@ def evidence():
 
 
 def starting_points():
-    # Original line drawings: a comparison, two books, a church, an open
-    # Bible, a cross above hills and a route to a destination.
     routes = [
-        ('traditions.html', 'Compare churches', 'Six churches, fourteen teachings, one chart',
-         'M5 8h14v32H5zM25 8h14v32H25zM9 15h6m-6 7h6m-6 7h6m14-14h6m-6 7h6m-6 7h6'),
-        ('index.html?start=catholic', 'Catholic vs. Protestant', 'Purgatory, saints, Maccabees and more',
-         'M4 9h8v30H4zM4 14h8M4 34h8M15 6h8v33h-8zM15 11h8m-8 23h8M26 12l7-2 7 27-7 2zM28 17l6-2m-2 18 6-2'),
-        ('index.html?start=church', 'Look up a church', 'Find its beliefs by name or clues from a service',
-         'M4 39h36M9 39V24l13-9 13 9v15M6 26l16-12 16 12M22 4v10m-4-6h8M18 39v-8a4 4 0 0 1 8 0v8M14 30v4m16-4v4'),
-        ('topics.html', 'Bible questions', 'Browse answers and read the passages',
-         'M22 36Q14 30 3 32V10q11-2 19 4 8-6 19-4v22q-11-2-19 4V14M8 16l9 2m-9 3 9 2m-9 3 9 2m10-10 9-2m-9 7 9-2m-9 7 9-2'),
-        ('index.html?start=faith', 'Who is Jesus?', 'His identity and the evidence for the resurrection',
+        ('index.html?start=faith', 'Discover', 'Explore Christianity', 'Who is Jesus? Did he rise from the dead?',
          'M22 4v22m-7-15h14M2 35q20-18 40 0M6 38q16-14 32 0M4 13l6 3m-6 6 5-1m31-8-6 3m6 6-5-1'),
-        ('index.html?start=find', 'Plan a church visit', 'Match your beliefs or start with a Bible passage',
-         'M30 26c-1-2-9-10-9-15a9 9 0 0 1 18 0c0 5-8 13-9 15ZM27 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 18h-2a6 6 0 0 0 0 12h21a4 4 0 0 1 0 8H12M5 38a3 3 0 1 0 6 0 3 3 0 1 0-6 0'),
+        ('index.html?start=catholic', 'Compare', 'Catholic vs. Protestant', 'See both sides and why we lean Protestant.',
+         'M4 9h8v30H4zM4 14h8M4 34h8M15 6h8v33h-8zM15 11h8m-8 23h8M26 12l7-2 7 27-7 2zM28 17l6-2m-2 18 6-2'),
+        ('index.html?start=find', 'Decide', 'Plan a church visit', 'Choose a first visit and what to ask.',
+         'M4 39h36M9 39V24l13-9 13 9v15M6 26l16-12 16 12M22 4v10m-4-6h8M18 39v-8a4 4 0 0 1 8 0v8M14 30v4m16-4v4'),
     ]
     return ''.join(f'''<a href="{link}"><svg viewBox="0 0 44 44" aria-hidden="true">
 <circle cx="29" cy="16" r="13"/><path d="{drawing}"/></svg>
-<span>{title}<small>{hint}</small></span></a>''' for link, title, hint, drawing in routes)
+<span><span class="tag">{stage}</span>{title}<small>{hint}</small></span></a>'''
+                   for link, stage, title, hint, drawing in routes)
 
 
 def identify():
@@ -152,11 +196,24 @@ def home(quick):
                        for (key, c), hint in zip(visits.churches.items(), hints))
     return f'''<section class="hero" id="guide"><div>
 <div id="welcome">
-<div class="mast"><div><h1 tabindex="-1">What do Christians believe?</h1>
-<p>See where churches agree, where they differ and what the Bible says.</p>
-<form action="topics.html" role="search" class="search"><input name="q" type="search" aria-label="Search Bible questions" placeholder="Try “praying to saints”"><button>Search</button></form>
+<div class="mast"><div><h1 tabindex="-1">Which church follows what Jesus taught?</h1>
+<p>Compare six Christian traditions with Scripture and decide which church to visit.</p>
+<div class="actions"><a class="primary" href="index.html?start=guide">Guide me through it</a>
+<a class="secondary" href="traditions.html">Compare churches</a></div>
+<a id="resume" href="journey.html" hidden>Continue my journey</a>
 </div><img src="hill.svg" alt=""></div>
-<div class="choices">{starting_points()}</div></div>
+<div class="choices">{starting_points()}</div>
+<div class="shortcuts"><a href="topics.html">Investigate a belief</a><a href="index.html?start=church">Look up a church</a>
+<a href="method.html">How we weigh evidence</a></div></div>
+<section id="start" hidden><h2 tabindex="-1">Where are you starting?</h2>
+<p>Your choice changes the reading order. Everyone sees the same evidence.</p>
+<div class="choices">
+<a href="index.html?start=faith">I’m exploring Christianity</a>
+<a href="index.html?start=find">I’m Christian and looking for a church</a>
+<a href="scripture.html#read-from-catholic">I’m Catholic and questioning some teachings</a>
+<a href="papacy.html#read-from-protestant">I’m Protestant and curious about Catholicism</a>
+<a href="topics.html">I have a specific question</a></div>
+<a href="jesus.html#read-identity">Not sure? Start with what Jesus’ followers said about him.</a></section>
 <section id="find" hidden><h2 tabindex="-1">How would you like to choose a first visit?</h2>
 <div class="choices">
 <a href="index.html?start=visit">Match my beliefs in three questions</a>
@@ -201,7 +258,7 @@ def reading(slug, pages):
         target = further if last else order[n+1]
         follow = follow or target
         if last:
-            end = f'<div class="tag">What we found</div><p>{escape(takeaway)}</p>{link(further)}'
+            end = f'<div class="tag">What we found</div><p>{escape(takeaway)}</p>{link(further)}<a href="journey.html">Review my journey</a>'
         else:
             end = f'<div class="tag">Read next</div>{link(target, "#read-" + key)}'
         prev = link(order[n-1], '#read-' + key) if n else ''

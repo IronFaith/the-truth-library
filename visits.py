@@ -132,10 +132,10 @@ summaries = {
     'departed': ('Prayer for the dead', 'Encouraged', 'Encouraged', 'Not forbidden', 'Rejected', 'Funeral prayers', 'Rejected'),
     'salvation': ('Made right with God', 'Forgiven and renewed', 'Faith working through love', 'By faith alone', 'By faith alone', 'By faith alone', 'Repent and believe'),
     'baptism': ('What baptism does', 'Gives new life', 'Gives new life', 'Offers grace', 'Seals God’s promise', 'Sign of new birth', 'Pictures faith'),
-    'communion': ('Bread and wine', 'Become body and blood', 'Truly body and blood', 'Body and blood given with them', 'Receive Christ spiritually', 'Receive Christ spiritually', 'Symbols of remembrance'),
+    'communion': ('What is received at Communion?', *['Christ’s body and blood'] * 3, 'Receive Christ spiritually', 'Receive Christ spiritually', 'Symbols of remembrance'),
     'confession': ('Confession to a priest', 'Required for grave sins', 'Expected', 'Private confession kept', 'Confess to God', 'Available', 'No such rite'),
     'mary': ('Mary', 'Mother of God, assumed into heaven', 'Mother of God, glorified', *['Virgin birth affirmed'] * 4),
-    'perseverance': ('Falling away', 'Grace can be lost', 'Restoration may be needed', 'Can lose the Spirit', 'God keeps true believers', 'Can fall and return', 'True believers endure'),
+    'perseverance': ('Falling away', 'Grace can be lost', 'Restoration may be needed', 'Can lose the Spirit', 'True believers endure', 'Can fall and return', 'True believers endure'),
 }
 
 
@@ -153,17 +153,20 @@ def overview(subjects):
         cells = []
         for key in keys:
             answer = 'Yes' if key in yes else 'No'
-            cells.append(f'<td data-col="{key}" class="{answer.lower()}"><span>{answer}</span></td>')
+            cells.append(f'<td data-col="{key}" data-reading-key="{answer}" class="{answer.lower()}"><span>{answer}</span></td>')
         rows.append(f'''<tr><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a></th>
 {''.join(cells)}</tr>''')
     rest = []
     for slug, (label, *values) in summaries.items():
         assert len(values) == len(keys)
-        cells = ''.join(f'<div data-col="{key}"><b>{name}</b>{escape(value)}</div>'
+        cells = ''.join(f'<div data-col="{key}" data-reading-key="{escape(value)}"><b>{name}</b>{escape(value)}</div>'
                         for key, name, value in zip(keys, labels, values))
         rest.append(f'''<div class="line"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{cells}</div>''')
     return f'''<div id="overview">
-<p class="matrix-help">Choose a teaching to see the reasons and sources. Select a church name for its profile.</p>
+<div class="switches" id="show-rows" hidden aria-label="Filter by agreement">
+<button data-mode="all" aria-pressed="true">All</button><button data-mode="different">Differences</button>
+<button data-mode="same">Agreements</button></div>
+<p class="matrix-help">Choose a teaching to open the evidence here. Select a church name for its profile.</p>
 <table class="matrix" aria-label="Beliefs in representative church documents">
 <thead><tr><th scope="col">Teaching</th>{''.join(head)}</tr></thead>
 <tbody>{''.join(rows)}<tr class="tally"><th scope="row">Statements affirmed</th>{''.join(totals)}</tr></tbody></table>
@@ -171,7 +174,25 @@ def overview(subjects):
 <details class="key"><summary>Which churches and documents are represented?</summary>
 <p>Roman Catholic, Eastern Orthodox, Lutheran, Reformed (Presbyterian), Anglican and Baptist. We use Luther’s Bible for his treatment of Maccabees, the Church of England for Anglican examples, and the 1689 London confession where the Southern Baptist statement is silent. “No” includes teachings incompatible with the claim. Local practice can differ.</p>
 <p>Printing Maccabees is different from accepting it as Scripture. Luther printed both separately; the Anglican articles allow reading them for instruction. <a data-topic="canon" href="traditions.html?topic=canon">Check the book lists</a>.</p></details>
-<h2>Where a yes or no isn’t enough</h2><div class="nuance">{''.join(rest)}</div></div>'''
+<h2>Where a yes or no isn’t enough</h2><div class="nuance">{''.join(rest)}</div>
+{family_tree()}</div>'''
+
+
+def family_tree():
+    def branch(key, label):
+        return f'<a href="traditions.html?left={key}">{label}</a>'
+    drawings = [
+        'M6 60V28L15 9 24 28V60M6 28H24M12 38v-5m6 5v-5M24 59V32l16-12 16 12v27M32 59V45q8-16 16 0v14M15 9V1m-4 4h8M36 32h8',
+        'M7 60V35h50v25M4 35l12-8h32l12 8M20 27C12 14 30 15 32 5 34 15 52 14 44 27ZM32 8V0m-4 3h8M26 59V45q6-12 12 0v14M14 42v9m36-9v9',
+        'M7 60V39l16-9V17L32 4l9 13v13l16 9v21M23 30h18M23 17h18M29 21v5m6-5v5M26 60V46q6-12 12 0v14M15 42v9m34-9v9',
+    ]
+    art = [f'<svg aria-hidden="true" viewBox="0 0 64 64"><path d="{d}M2 60h60M8 63h48"/></svg>' for d in drawings]
+    return f'''<details class="key families"><summary>How are these churches related?</summary>
+<p>All six trace their faith to Jesus and the apostles. These are three broad families, not a complete history of every split.</p>
+<div class="tree"><b>Christianity</b><div>{art[0]}{branch("roman-catholic","Roman Catholic")}</div>
+<div>{art[1]}{branch("eastern-orthodox","Eastern Orthodox")}</div>
+<div>{art[2]}<b>Protestant</b>{branch("lutheran","Lutheran")}{branch("reformed","Reformed")}{branch("anglican","Anglican")}{branch("baptist","Baptist")}</div></div>
+<p>Buildings vary. The Reformed example is Presbyterian. Some Anglicans also describe themselves as Catholic.</p></details>'''
 
 
 def compare(body, subjects):
@@ -182,7 +203,8 @@ def compare(body, subjects):
     for key, c in churches.items():
         heading = body.find(id=key)
         explanation, challenge = heading.find_next_siblings('p', limit=2)
-        profiles.append(f'''<div id="{key}" class="profile">
+        profiles.append(f'''<div id="{key}" class="profile"><strong>{c['name']}</strong>
+<button class="save-church" data-save="{key}" aria-label="Save {c['name']} for a visit">Save for a visit</button>
 <details><summary>Why visit {escape(c["visit"])}?</summary><p>{escape(c["reason"])}</p>{explanation}{challenge}
 <p><strong>Ask:</strong> {escape(c["ask"])}</p>{maps(key, 'Find nearby')}</details></div>''')
     sections = []
@@ -196,10 +218,11 @@ def compare(body, subjects):
 <h2>{escape(title)}</h2><div class="positions">{rows}</div>
 <div class="evidence-note">{scripture}
 <details><summary>Where did this teaching come from?</summary>{history}</details>
-<a href="{slug}.html">Case and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
+<a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
 <div class="checks" id="change" hidden><a id="other-church" href="traditions.html?pair=1">Compare two churches</a>
+<a id="example-pair" href="traditions.html?left=roman-catholic&amp;right=lutheran">Catholic vs. Lutheran</a>
 <a id="other-topic" href="traditions.html">All teachings</a>
 <a id="all-churches" href="traditions.html">All six churches</a></div>
 <div class="choices" id="choose-church" hidden>{options}</div>
@@ -222,8 +245,10 @@ def finder():
                           for k, (label, _) in options.items())
         steps.append(f'''<section class="visit-step" hidden>
 <div class="tag">Find a church · {n+1} of {len(questions)}</div>
-<h2 tabindex="-1">{escape(title)}</h2><details class="hint"><summary>What does this mean?</summary><p>{helps[n]}</p></details>
-<div class="choices">{buttons}<button type="button" data-answer="skip">I’m not sure. Skip this question.</button></div>
+<h2 tabindex="-1">{escape(title)}</h2>
+<div class="choices">{buttons}</div>
+<details class="hint"><summary>I’m not sure. Explain the choices.</summary><p>{helps[n]}</p>
+<button type="button" data-answer="skip">Skip this question</button></details>
 </section>''')
     cards = []
     for key, c in churches.items():
@@ -241,4 +266,5 @@ def finder():
 <p>Each answer counts once. Some churches share more than one of these beliefs. We match the emphasis of six specific church statements and flag differences. Skips don’t count. A match helps choose a visit; it cannot tell you which claims are true.</p>
 <p>All six confess Jesus as God. Individual congregations vary. Check the local church’s beliefs and service time before you go. Ask about Communion before participating.</p></details>
 <div class="guide-links"><button class="go-back" type="button">Change answers</button>
+<a href="journey.html">My Journey</a>
 <button type="button" data-begin>Start over</button></div></section>'''

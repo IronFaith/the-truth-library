@@ -6,7 +6,9 @@ A Scripture-first discussion library for comparing the claims of Christianity an
 
 ## How the guide works
 
-`guide.py` offers search and six illustrated starting points. Compare churches opens the whole chart immediately. Looking up a church is separate from planning a visit: if the name is unknown, the [service clues](https://ironfaith.github.io/the-truth-library/index.html?start=identify) suggest how to confirm it. Back returns to the last choice and Home resets the route.
+`guide.py` organizes the homepage around Discover, Compare and Decide. [Guide me through it](https://ironfaith.github.io/the-truth-library/index.html?start=guide) offers five starting points. A reader’s background changes the reading order, never the editorial assessment. Compare churches opens the chart directly. If the name is unknown, the [service clues](https://ironfaith.github.io/the-truth-library/index.html?start=identify) suggest how to confirm it. Use the search icon or `/` to find a question.
+
+`journey.js` uses browser local storage for opened questions, reading paths, optional responses, saved churches and the last match with its reasons. [My Journey](https://ironfaith.github.io/the-truth-library/journey.html) prioritizes unresolved questions and lets a reader remove items or clear saved progress. There is no account or cross-device sync. Browser history handles Back within the guide separately.
 
 `answers.md` opens with an editorial judgment, its biblical rationale, the strongest Catholic reply and what would change it. These sources appear under `sources.html?page=index`. For the [side-by-side comparison](https://ironfaith.github.io/the-truth-library/index.html?start=catholic), use `## debate-slug | Short topic | Plain question?` followed by a `Catholic summary | Protestant summary` line and five paragraphs: Catholic view, Protestant view (name differences), assessment, church source links (Catholic first, then Protestant) and a practical question. Set the row order in `build.py` under `short_answers`. `publisher` identifies the host and `source_notes` explains what to look for in individual texts.
 
@@ -16,13 +18,15 @@ A Scripture-first discussion library for comparing the claims of Christianity an
 
 To add a teaching, use `## debate-slug | Plain-language question?` in `teachings.md`. Follow with a biblical assessment, a dated historical witness and one list item per church: `- church-key: Short answer. [Document and section][reference]`. Identify silence or variation explicitly. The build checks all six entries, adds links from the debate and indexes the exact sources under `sources.html?page=topic-debate-slug`.
 
-In `visits.py`, add a matching row in `claims` for a statement with six documented yes/no readings or `summaries` for six short phrases in `overview` key order. Never score silence as rejection. Counts describe the selected statements only. Keep the home page teaching count current. Share a profile or pair with `traditions.html?left=roman-catholic&right=eastern-orthodox`, adding `&topic=papacy` to open the supporting documents.
+In `visits.py`, add a matching row in `claims` for a statement with six documented yes/no readings or `summaries` for six short phrases in `overview` key order. Never score silence as rejection. Agreement filters compare identical short answers among the visible churches; the separate yes tally covers only the binary statements. Neither measures biblical accuracy. Open a row to read the evidence inline. Share a profile or pair with `traditions.html?left=roman-catholic&right=eastern-orthodox`, adding `&topic=papacy` to open the supporting documents.
 
 `guide.py` defines the alternative path for readers exploring Jesus. Its reading links use fragments to show progress, the next question and a concluding assessment. Direct links to the same articles retain their normal reading order. The full question index is at `topics.html`.
 
 ## Add a question
 
 Append a heading to `debates.md` using `# unique-slug | Category | Question?`. The first paragraph becomes the conclusion. The second opens the optional argument. Start each remaining paragraph with a short bold label for its expandable section. Include the strongest objection, history and discussion question. Link a full study when available.
+
+Add a matching `# unique-slug` block in `evidence.md`. Unless `answers.md` already supplies the two views, start with `Compare | First label | First explanation | Second label | Second explanation`. Add at least two `Kind | Passage | Takeaway | Context` lines using Explicit, Strong inference, Disputed, Counterpoint, Historical or Uncertain. Finish with `Objection | ...` and `Test | ...`. These passages are indexed automatically. Keep the text’s direct claims distinct from interpretations, especially when the authority of the book itself is disputed.
 
 - Write `{John 1:1-18}` for linked Scripture. Shared texts use ESV; 1 and 2 Maccabees use NABRE.
 - Use ordinary Markdown links or add a reusable definition in `references.md`. Give the author, work and section in the link. The source page is built from these links, grouped by URL, with links back to each citing page. Use `names` in `build.py` if a document needs a standalone title.

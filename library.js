@@ -11,10 +11,14 @@ const previous = document.referrer && new URL(document.referrer);
 const internal = previous && previous.origin === location.origin &&
   new URL('.', previous).href === new URL('.', location).href;
 function navigation(atHome = false) {
-  home.hidden = atHome;
+  if (atHome) home.setAttribute('aria-current','page');
+  else home.removeAttribute('aria-current');
   back.hidden = atHome;
 }
 navigation();
+for (const link of document.querySelectorAll('.main-link:not(#home), #my-journey')) {
+  if (link.pathname === location.pathname) link.setAttribute('aria-current', 'page');
+}
 back.onclick = event => {
   if (internal || history.state?.guided) {
     event.preventDefault();
@@ -32,14 +36,20 @@ document.addEventListener('keydown', event => {
   if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey ||
       event.target.matches('input,select,textarea')) return;
   event.preventDefault();
-  const search = document.querySelector('#welcome:not([hidden]) input');
-  if (search) search.focus();
-  else if (!input) location.href = 'topics.html#q';
+  if (!input) location.href = 'topics.html#q';
   else input.focus();
 });
 
 const guide = document.querySelector('#guide');
 if (guide) {
+  for (const button of guide.querySelectorAll('.row-question button')) {
+    button.onclick = () => {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      panel.hidden = !panel.hidden;
+      button.setAttribute('aria-expanded', !panel.hidden);
+      button.textContent = panel.hidden ? 'Evidence' : 'Hide evidence';
+    };
+  }
   // Preserve old search bookmarks after moving the index to Topics.
   if (url.searchParams.has('q') || url.searchParams.has('category') ||
       ['#q', '#browse'].includes(url.hash)) {
@@ -87,6 +97,7 @@ if (guide) {
     alternatives.replaceChildren();
     pick.replaceChildren();
     if (!best) {
+      journey.match(null);
       pick.innerHTML = `<h2>Start with something you can see.</h2>
         <p>At a baptism, who goes into the water? Baptists wait for someone to choose faith. The other five churches also baptize babies. Ask each church why.</p>
         <div class="choices"><a href="traditions.html?topic=infants">Compare baptism in all six churches</a>
@@ -103,6 +114,8 @@ if (guide) {
           li.prepend('Different from your answer — ');
         }
       });
+      const reasons = [...pick.querySelectorAll('[data-position]')].map(li => li.textContent);
+      journey.match({id:profile.id.slice(6), score:best, total:answered, tied:matches.length > 1, reasons});
       const usual = document.getElementById('visit-' + profile.dataset.compare);
       const authority = document.querySelector(`#visit-${answers[0] === 'pope' ? 'roman-catholic' : 'eastern-orthodox'}`);
       const other = ['pope', 'council'].includes(answers[0]) && authority !== profile ? authority : usual;
@@ -140,13 +153,16 @@ if (guide) {
         alternatives.append(pair);
       }
     }
-    display(matches.find(profile => profile.id === history.state.pick) || matches[0]);
+    const choice = matches.find(profile => profile.id === history.state.pick);
+    if (matches.length === 1 || choice) display(choice || matches[0]);
+    else journey.match(null);
   }
 
   function render(focus) {
     const {step, answers = []} = history.state || {};
     const screen = history.state?.screen || new URL(location).searchParams.get('start');
     let active = guide.querySelector('#welcome');
+    if (screen === 'guide') active = guide.querySelector('#start');
     if (['find', 'catholic', 'church', 'identify'].includes(screen)) active = document.getElementById(screen);
     if (screen === 'evidence') {
       active = guide.querySelector('#biblical-start');
@@ -163,10 +179,12 @@ if (guide) {
     }
     for (const el of guide.querySelectorAll(':scope > div > :is(div,section)')) el.hidden = el !== active;
     navigation(active.id === 'welcome');
+    const heading = active.querySelector('[data-question]:not([hidden]) h2, :scope > h2, h1, #verdict, .visit-case:not([hidden]) h2');
+    if (heading) document.title = heading.textContent + ' · The Truth';
     guide.classList.toggle('show-result', active === result || ['evidence', 'identify', 'catholic'].includes(screen));
     guide.parentElement.classList.toggle('in-guide', active.id !== 'welcome');
     if (focus) {
-      active.querySelector(':not([hidden]) > [tabindex="-1"]').focus({preventScroll: true});
+      active.querySelector(':not([hidden]) > [tabindex="-1"]')?.focus({preventScroll: true});
       window.scrollTo(0, 0);
     }
   }
@@ -177,7 +195,10 @@ if (guide) {
   guide.onclick = event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.matches('[data-begin]')) go({screen: 'visit', answers: []});
+    if (button.matches('[data-begin]')) {
+      steps.forEach(el => el.querySelector('.hint').open = false);
+      go({screen: 'visit', answers: []});
+    }
     if (button.matches('[data-step]')) go({screen: 'followup', step: button.dataset.step});
     if (button.matches('[data-answer]')) {
       go({screen: 'visit', answers: [...(history.state?.answers || []), button.dataset.answer]});
@@ -215,6 +236,7 @@ if (compare) {
   }
   const title = compare.querySelector('h1');
   const overview = compare.querySelector('#overview');
+  compare.querySelector('#example-pair').hidden = !!left || !!topic;
   compare.querySelector('#choose-church').hidden = !choosing;
   compare.querySelector('#change').hidden = choosing;
   compare.querySelector(':scope > .scope').hidden = choosing;
@@ -261,6 +283,80 @@ if (compare) {
     row.classList.toggle('second', index === 1);
   }
   if (names.has(anchor)) document.getElementById(anchor).querySelector('details').open = true;
+  if (!overview.hidden) {
+    // Move the original evidence into the row. Direct topic links, including
+    // links from the source index, still open their standalone comparison.
+    const rows = [...overview.querySelectorAll('tbody tr:not(.tally), .nuance .line')];
+    const controls = overview.querySelector('#show-rows');
+    let opened;
+    function closeRow() {
+      if (!opened) return;
+      const {link, section, holder} = opened;
+      link.setAttribute('aria-expanded', 'false');
+      section.hidden = true;
+      document.querySelector('#comparison').append(section);
+      holder.remove();
+      opened = null;
+    }
+    function toggleRow(row, link, section, restoring = false) {
+      const closing = opened?.link === link;
+      closeRow();
+      history.replaceState({...history.state, openTopic:closing ? null : link.dataset.topic}, '');
+      if (closing) return;
+      const inTable = row.matches('tr');
+      const holder = document.createElement(inTable ? 'tr' : 'div');
+      holder.className = 'inline-case';
+      const target = inTable ? holder.insertCell() : holder;
+      if (inTable) target.colSpan = 1 + (selected.length || names.size);
+      target.append(section);
+      section.hidden = false;
+      row.after(holder);
+      link.setAttribute('aria-expanded', 'true');
+      opened = {link, section, holder};
+      if (restoring) return;
+      const top = row.getBoundingClientRect().top;
+      const offset = document.querySelector('header').offsetHeight + (inTable ? overview.querySelector('thead').offsetHeight : 0);
+      if (top < offset || top > innerHeight / 2) window.scrollBy(0, top - offset - 4);
+    }
+    for (const row of rows) {
+      const link = row.querySelector('[data-topic]');
+      const section = document.getElementById('topic-' + link.dataset.topic);
+      link.setAttribute('aria-expanded', 'false');
+      link.setAttribute('aria-controls', section.id);
+      const values = [...row.querySelectorAll('[data-reading-key]:not([hidden])')].map(cell => cell.dataset.readingKey);
+      row.dataset.mode = new Set(values).size === 1 ? 'same' : 'different';
+      row.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (window.getSelection().toString() && !event.target.closest('a')) return;
+        toggleRow(row, link, section);
+      };
+    }
+    if (selected.length !== 1) {
+      controls.hidden = false;
+      overview.querySelector('.matrix-help').textContent = 'Open a row for evidence. Counts compare short answers only. Different wording can hide shared beliefs.';
+      const buttons = [...controls.querySelectorAll('button')];
+      for (const button of buttons) {
+        const mode = button.dataset.mode;
+        const matches = row => mode === 'all' || row.dataset.mode === mode;
+        button.append(` (${rows.filter(matches).length})`);
+        button.onclick = () => {
+          closeRow();
+          history.replaceState({...history.state, filter:mode, openTopic:null}, '');
+          for (const b of buttons) b.setAttribute('aria-pressed', b === button);
+          for (const row of rows) row.hidden = !matches(row);
+          overview.querySelector('.tally').hidden = mode !== 'all';
+          overview.querySelector('.scope').hidden = mode !== 'all';
+          overview.querySelector('h2').hidden = !rows.some(r => r.matches('.line') && matches(r));
+          overview.querySelector('table').hidden = !rows.some(r => r.matches('tr') && matches(r));
+        };
+      }
+    }
+    const {filter, openTopic} = history.state || {};
+    if (filter && !controls.hidden) [...controls.children].find(b => b.dataset.mode === filter)?.click();
+    const restored = rows.find(row => row.querySelector('a').dataset.topic === openTopic);
+    if (restored && !restored.hidden) toggleRow(restored, restored.querySelector('a'), document.getElementById('topic-' + openTopic), true);
+  }
 }
 revealSection();
 
