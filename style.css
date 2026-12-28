@@ -1,9 +1,9 @@
 :root{
-  --paper:#faf9f5;--card:#f3f2eb;--oat:#e8e6dc;--line:#dedcd1;--strong:#c2c0b6;
-  --ink:#192c2a;--body:#303633;--muted:#505b57;--dark:#262624;
-  --pine:#19594f;--focus:#006c60;--wash:#e5efea;--clay:#86441e;--sand:#f6ecde;--bar:53px;
+  --paper:#faf9f5;--card:#f5f4ed;--oat:#e8e6dc;--line:#dedcd1;--strong:#c2c0b6;
+  --ink:#141413;--body:#30302e;--muted:#5e5d59;--dark:#262624;
+  --pine:#19594f;--focus:var(--pine);--wash:#e5efea;--clay:var(--pine);--sand:var(--card);--bar:53px;
   --serif:Georgia,"Times New Roman",serif;--sans:"SF Pro Text",system-ui,-apple-system,sans-serif;
-  --xs:8px;--sm:12px;--md:17px;--lg:24px;--xl:32px;--xxl:48px;--radius:8px;
+  --xs:8px;--sm:12px;--md:16px;--lg:24px;--xl:32px;--xxl:48px;--radius:8px;
   --pill:9999px;--display:56px;
 }
 *{box-sizing:border-box}
@@ -18,7 +18,7 @@ button,select{cursor:pointer}
 button{background:none;border:0}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .skip{position:absolute;left:-10000px}
-.skip:focus{left:8px;top:8px;padding:12px;background:var(--paper);z-index:2}
+.skip:focus{left:8px;top:8px;padding:12px;background:var(--paper);z-index:4}
 html{scroll-padding-top:calc(var(--bar) + 15px)}
 header{position:sticky;top:0;z-index:3;background:var(--paper);border-bottom:1px solid var(--line)}
 header .wrap,nav,.brand,footer .wrap,.head,.tools,.search,.filters{display:flex;align-items:center}
@@ -77,7 +77,7 @@ h3{font-size:26px;letter-spacing:-.02em}
 .row-question{padding-left:0}
 .row-question button,.hint button,#readings button{display:block;font-size:14px;color:var(--pine);padding:7px 0;text-decoration:underline;text-underline-offset:3px}
 .row-case{padding:16px 0;border-bottom:1px solid var(--line)}
-.row-case a,.weigh a,.argument a,.tree a{color:var(--pine)}
+.row-case a,.weigh a,.argument a{color:var(--pine)}
 .line>a:hover,.matrix a:hover{text-decoration-color:currentColor}
 .line>a{padding-left:0;align-self:center}
 .contrast-table .line>div:not(:first-child),.sides>div{background:var(--card)}
@@ -231,7 +231,9 @@ kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(-
 .tools .search{margin:0;flex:1}
 .tools select{max-width:43%;text-overflow:ellipsis}
 .sources{list-style:none;padding:0;display:flex;flex-direction:column}
-.source-list{max-width:760px;margin:36px auto 0}
+.source-list{max-width:760px;margin:18px auto 0}
+#source-sample{font-size:24px;margin:12px 0}
+#show-sources{margin:0 0 0 12px}
 .source-list h1{font-size:clamp(36px,5vw,48px)}
 #source-scope:not(:empty){font:22px/1.25 var(--serif);margin-top:10px}
 .source-list select,.source-list .search{max-width:100%;width:100%;margin-top:16px}
@@ -240,9 +242,9 @@ kbd{padding:1px 7px;border:1px solid var(--strong);border-radius:4px;color:var(-
 .sources li p{margin-bottom:10px;font-size:16px}
 .sources details{padding:0;background:none}
 .sources summary{font-size:14px;font-weight:400;color:var(--muted)}
-.sources li{border-top:1px solid var(--line);padding:18px 0;overflow-wrap:anywhere}
+.sources li{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
 .sources li div{font-size:13px;color:var(--muted);max-width:100ch;line-height:1.85}
-.ref{display:block;width:fit-content;font:21px/1.35 var(--serif);margin:4px 0 8px}
+.ref{display:block;width:fit-content;font:19px/1.3 var(--serif);margin:2px 0 4px}
 article{min-width:0;overflow-wrap:anywhere}
 article h1{margin:24px 0 32px}
 article h2{margin:48px 0 20px;scroll-margin-top:20px;font-size:35px}
@@ -251,8 +253,8 @@ article p,article li{font:19px/1.6 var(--serif);color:var(--body);margin:0 0 18p
 article li{margin-bottom:10px}
 article a{text-decoration-color:var(--strong);text-underline-offset:4px}
 article a:hover{color:var(--ink);text-decoration-color:currentColor}
-.brief{max-width:752px;margin:32px auto 0}
-.brief h1{font-size:clamp(34px,4vw,48px);margin:18px 0}
+.brief{max-width:752px;margin:24px auto 0}
+.brief h1{font-size:clamp(30px,4vw,41px);margin:12px 0}
 .brief h2.tag{margin:0 0 8px;letter-spacing:.12em}
 .brief p.conclusion{font:21px/1.4 var(--serif)}
 .evidence{margin:24px 0 14px}
@@ -307,16 +309,11 @@ footer a:first-child{margin-right:auto}
 .switches button,.save-church{border-radius:var(--radius);border:1px solid var(--strong);padding:10px 15px;font-size:15px;min-height:44px}
 .switches button[aria-pressed=true],.save-church[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
 .switches button:hover,.save-church:hover{border-color:var(--pine)}
-.tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:15px 0;max-width:640px;margin:auto}
-.tree>b{grid-column:1/-1;width:67%;justify-self:center;padding-bottom:12px;border-bottom:1px solid var(--strong)}
-.tree div:before{display:block;content:'';margin:auto;width:1px;height:15px;background:var(--strong)}
-.tree svg{display:block;margin:10px auto;width:60px;stroke:var(--ink);stroke-width:1.6;fill:none}
-.tree a{display:block;padding:4px;font-size:15px;overflow-wrap:anywhere}
-#journey{width:min(100%,760px);margin:36px auto}
-#journey h1{font-size:44px;margin-bottom:8px}
+#journey{width:min(100%,760px);margin:18px auto}
+#journey h1{font-size:clamp(34px,4vw,44px);margin-bottom:8px}
 #journey a:not(.primary){color:var(--pine)}
-#continue{padding:18px 20px;background:var(--card);margin-top:20px;border-radius:var(--radius)}
-#continue h2{margin-top:0;font:600 15px var(--sans)}
+#continue{padding:12px 16px;background:var(--card);margin-top:12px;border-radius:var(--radius)}
+#continue h2{margin:0 0 6px;font:600 15px var(--sans)}
 #continue-link{font:22px/1.3 var(--serif)}
 #journey p{margin-bottom:12px}
 #plans{scroll-margin-top:28px}
@@ -394,8 +391,8 @@ footer a:first-child{margin-right:auto}
   #compare:not(.two) .positions,.two #profiles{grid-template-columns:1fr}
   .evidence-note{padding:14px}
   .evidence-note p{font-size:17px}
-  .brief{margin-top:26px}
-  .brief h1{margin:14px 0 24px}
+  .brief{margin-top:16px}
+  .brief h1{margin:10px 0 14px}
   .next{padding:16px 18px}
   .next a{font-size:21px}
   .intro{padding:32px 0 20px}
@@ -413,7 +410,6 @@ footer a:first-child{margin-right:auto}
   .book-list{grid-template-columns:1fr}
   #readings li{grid-template-columns:1fr auto;gap:4px}
   #readings button{grid-column:2;grid-row:1/3}
-  .tree a,.tree b{font-size:14px}
 }
 @media(max-width:580px){
   .grid,#debates{grid-template-columns:1fr}

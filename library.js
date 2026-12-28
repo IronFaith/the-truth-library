@@ -214,21 +214,75 @@ if (guide) {
   render(false);
 }
 
-// The entire article is readable. The section picker only scrolls.
+// Keep the selected entry in sight without shifting the whole document.
+function markReference(index, current, label) {
+  for (const link of index.querySelectorAll('a')) {
+    if (link === current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+  if (current && index.clientHeight && getComputedStyle(index).overflowY === 'auto') {
+    if (current.offsetTop < index.scrollTop ||
+        current.offsetTop + current.offsetHeight > index.scrollTop + index.clientHeight) {
+      index.scrollTop = current.offsetTop - index.clientHeight / 3;
+    }
+  }
+  let status = index.parentElement.querySelector('.reference-status');
+  if (!status) {
+    status = document.createElement('span');
+    status.className = 'reference-status';
+    status.setAttribute('role', 'status');
+    index.after(status);
+  }
+  status.textContent = label;
+}
+
+// Every study has a direct section index and a continuous reading option.
 const reader = document.querySelector('.reader');
 if (reader) {
-  const headings = reader.querySelectorAll(':scope > section > h2[id]');
+  const headings = [...reader.querySelectorAll(':scope > section > h2[id]')];
   if (headings.length > 1) {
+    const layout = document.createElement('div');
+    layout.className = 'reference-layout study-layout';
+    const outline = document.createElement('aside');
+    outline.className = 'reference-index';
+    outline.setAttribute('aria-label', 'Contents');
+    outline.innerHTML = '<strong class="tag">Contents</strong>';
     const selector = document.createElement('select');
     selector.className = 'section-jump';
     selector.setAttribute('aria-label', 'Jump to section');
-    selector.add(new Option('Jump to section', ''));
-    for (const h of headings) selector.add(new Option(h.textContent, h.id));
-    selector.onchange = () => {
-      if (selector.value) location.hash = selector.value;
-      selector.selectedIndex = 0;
+    const entries = [...headings, {id:'read-all', textContent:'Read all'}];
+    const links = entries.map(h => {
+      const link = document.createElement('a');
+      link.href = '#' + h.id;
+      link.textContent = h.textContent;
+      outline.append(link);
+      selector.add(new Option(h.textContent, h.id));
+      return link;
+    });
+    reader.before(layout);
+    layout.append(outline, selector, reader);
+    function displaySection() {
+      const target = document.getElementById(location.hash.slice(1));
+      const all = location.hash === '#read-all';
+      const index = all ? headings.length : Math.max(0, headings.findIndex(h => h.parentElement.contains(target)));
+      headings.forEach((h, i) => h.parentElement.hidden = !all && i !== index);
+      markReference(outline, links[index], entries[index].textContent);
+      selector.selectedIndex = index;
+    }
+    function jump(hash) {
+      if (hash !== location.hash) history.pushState({guided:true}, '', hash);
+      displaySection();
+      layout.scrollIntoView();
+    }
+    selector.onchange = () => jump('#' + selector.value);
+    outline.onclick = event => {
+      const link = event.target.closest('a');
+      if (!link || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      jump(link.hash);
     };
-    reader.prepend(selector);
+    displaySection();
+    window.addEventListener('popstate', displaySection);
   }
   const families = reader.querySelectorAll('[data-family]');
   if (families.length) {
@@ -237,6 +291,20 @@ if (reader) {
     }
     markFamily();
     document.addEventListener('churchchange', markFamily);
+  }
+}
+
+// Utility links should not replace the fragment that identifies the open section.
+if (document.querySelector('.reference-layout')) {
+  for (const link of document.querySelectorAll('.skip, footer a[href="#top"]')) {
+    link.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      const main = document.querySelector('main');
+      main.tabIndex = -1;
+      main.focus({preventScroll:true});
+      window.scrollTo(0, 0);
+    };
   }
 }
 
@@ -308,7 +376,7 @@ if (compare) {
     }
     if (selected.length && !topic) {
       for (const row of overview.querySelectorAll('tr, .line')) {
-        const cells = [...row.querySelectorAll('[data-col]')];
+        const cells = [...row.querySelectorAll(':scope > [data-col]')];
         cells.forEach(cell => cell.hidden = !selected.includes(cell.dataset.col));
         for (const key of selected) row.append(cells.find(cell => cell.dataset.col === key));
       }
@@ -434,6 +502,7 @@ if (input) {
   const list = document.querySelector(page ? '.sources' : '#debates');
   const lookup = document.querySelector('#lookup');
   const category = document.querySelector('#category');
+  const expand = document.querySelector('#show-sources');
   if (category && [...category.options].some(o => o.value === url.searchParams.get('category'))) {
     category.value = url.searchParams.get('category');
   }
@@ -470,40 +539,63 @@ if (input) {
     const total = results.length;
     results.sort((a, b) => a.rank - b.rank);
     // Keep keyboard traversal in the same order as the ranked matches.
-    for (const {el} of results) list.append(el);
+    // Offer a short, mixed sample before a search. Keep every hit one action away.
+    const showAll = !page || url.searchParams.get('show') === 'all';
+    if (!showAll && !hasFilters) results.sort((a, b) => Number(b.el.hasAttribute('data-sample')) - Number(a.el.hasAttribute('data-sample')));
+    const limit = showAll ? total :
+      hasFilters ? 10 : results.filter(({el}) => el.hasAttribute('data-sample')).length;
+    results.forEach(({el}, i) => {
+      el.hidden = i >= limit;
+      list.append(el);
+    });
+    if (expand) {
+      document.querySelector('#source-sample').hidden = hasFilters || showAll;
+      expand.hidden = total <= limit;
+      expand.textContent = `Show all ${total} sources`;
+      expand.onclick = () => {
+        url.searchParams.set('show', 'all');
+        update();
+        list.querySelector('li:not([hidden]) .ref').focus({preventScroll:true});
+      };
+    }
     if (lookup) {
       lookup.hidden = !q;
       lookup.href = 'sources.html?q=' + encodeURIComponent(q);
       lookup.textContent = `Find “${q}” in sources`;
     }
-    status.textContent = !hasFilters && !page ? '' : total ?
+    status.textContent = !hasFilters && !page ? '' : total > limit ?
+      `${hasFilters ? 'Showing' : 'Selection:'} ${limit} of ${total} sources` : total ?
       `${total} ${page ? 'source' : 'page'}${total === 1 ? '' : 's'} found` :
       'No matches. Try fewer words or clear the filters.';
-    reset.hidden = !hasFilters;
+    reset.hidden = !hasFilters && !(page && url.searchParams.has('show'));
     for (const [key, value] of Object.entries({q, category:selected, page:page?.value})) {
       if (value) url.searchParams.set(key, value);
       else url.searchParams.delete(key);
     }
     if (url.search !== location.search) history.replaceState(null, '', url.pathname + url.search + location.hash);
   }
+  function filter() {
+    if (page) url.searchParams.delete('show');
+    update();
+  }
   reset.onclick = () => {
     category.value = '';
     input.value = '';
     if (page) page.value = '';
-    update();
+    filter();
     input.focus();
   };
-  category.onchange = update;
+  category.onchange = filter;
   input.oninput = () => {
     if (input.form.parentElement.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
-    update();
+    filter();
   };
   input.form.onsubmit = event => {
     event.preventDefault();
     update();
     (document.querySelector('#browse') || status).scrollIntoView();
   };
-  if (page) page.onchange = update;
+  if (page) page.onchange = filter;
   else fetch('search.json').then(r => r.json()).then(index => {
     for (const row of records) row.full = normalize(index[row.el.dataset.id]);
     update();

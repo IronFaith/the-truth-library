@@ -154,7 +154,7 @@ def overview(subjects):
     assert all(yes <= churches.keys() for _, yes in claims.values())
     head, rows = [], []
     for key, label in labels.items():
-        head.append(f'<th scope="col" data-col="{key}"><a href="traditions.html?left={key}">{label}</a></th>')
+        head.append(f'<th scope="col" data-col="{key}"><a href="explore.html?church={key}">{label}</a></th>')
     for slug, label, values in readings():
         cells = []
         for key, answer in values.items():
@@ -162,8 +162,16 @@ def overview(subjects):
             cells.append(f'''<td data-col="{key}" data-reading-key="{escape(answer)}" class="{kind}">
 <button data-trace="{slug}" data-focus="{key}" aria-label="{labels[key]}: {escape(label)} — {escape(answer)}">
 <small>{labels[key]}</small><span>{escape(answer)}</span></button></td>''')
-        tally = f'<small>{list(values.values()).count("Yes")} of {len(values)} say yes</small>' if slug in claims else ''
-        rows.append(f'''<tr class="{'binary' if slug in claims else 'descriptive'}"><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{tally}</th>
+        binary = slug in claims
+        tally = f'<small>{list(values.values()).count("Yes")} of {len(values)} say yes</small>' if binary else ''
+        groups = {}
+        for key, answer in values.items():
+            groups.setdefault(answer, []).append(f'<span data-col="{key}">{labels[key]}</span>')
+        if binary:
+            groups = {k: groups[k] for k in ('Yes', 'No') if k in groups}
+        grouped = ''.join(f'<b>{escape(value)}</b><div>{", ".join(names)}</div>' for value, names in groups.items())
+        rows.append(f'''<tr class="{'binary' if binary else 'descriptive'}"><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{tally}
+<div class="by-answer">{grouped}</div></th>
 {''.join(cells)}</tr>''')
     return f'''<div id="overview">
 <p class="matrix-help">Select a teaching for its Bible passages, history and sources.</p>
@@ -174,7 +182,7 @@ def overview(subjects):
 <details class="key"><summary>Which churches and documents are represented?</summary>
 <p>Roman Catholic, Eastern Orthodox, Lutheran, Reformed (Presbyterian), Anglican and Baptist. We use Luther’s Bible for his treatment of Maccabees, the Church of England for Anglican examples, and the 1689 London confession where the Southern Baptist statement is silent. “No” includes teachings incompatible with the claim. Local practice can differ.</p>
 <p>Printing Maccabees is different from accepting it as Scripture. Luther printed both separately; the Anglican articles allow reading them for instruction. <a data-topic="canon" href="traditions.html?topic=canon">Check the book lists</a>.</p></details>
-{family_tree()}</div>'''
+<a class="case-link" href="explore.html">How are these churches related? See the family tree</a></div>'''
 
 
 def buildings():
@@ -184,18 +192,6 @@ def buildings():
         'M7 60V39l16-9V17L32 4l9 13v13l16 9v21M23 30h18M23 17h18M29 21v5m6-5v5M26 60V46q6-12 12 0v14M15 42v9m34-9v9',
     ]
     return [f'<svg aria-hidden="true" viewBox="0 0 64 64"><path d="{d}M2 60h60M8 63h48"/></svg>' for d in drawings]
-
-
-def family_tree():
-    def branch(key, label):
-        return f'<a href="traditions.html?left={key}">{label}</a>'
-    art = buildings()
-    return f'''<details class="key families"><summary>How are these churches related?</summary>
-<p>All six trace their faith to Jesus and the apostles. These are three broad families, not a complete history of every split.</p>
-<div class="tree"><b>Christianity</b><div>{art[0]}{branch("roman-catholic","Roman Catholic")}</div>
-<div>{art[1]}{branch("eastern-orthodox","Eastern Orthodox")}</div>
-<div>{art[2]}<b>Protestant</b>{branch("lutheran","Lutheran")}{branch("reformed","Reformed")}{branch("anglican","Anglican")}{branch("baptist","Baptist")}</div></div>
-<a href="explore.html">Explore the families and non-denominational churches</a></details>'''
 
 
 def compare(body, subjects):

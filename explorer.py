@@ -48,30 +48,29 @@ def case_link(slug):
 
 def preview(subjects, observations):
     assert story.keys() == subjects.keys()
-    options = ''.join(f'<option value="{s}">{escape(subjects[s][0])}</option>' for s in story)
     labels = dict(trinity='Jesus', scripture='Authority', papacy='The pope', salvation='Salvation',
                   baptism='Baptism', infants='Infant baptism', communion='Communion', confession='Confession',
-                  perseverance='Losing faith', canon='Maccabees', departed='Prayers for the dead',
+                  perseverance='Losing faith', canon='Maccabees', departed='Prayer for the dead',
                   purgatory='Purgatory', saints='Saints', mary='Mary')
     links, lessons = [], []
     for slug, text in story.items():
-        links.append(f'<a href="#belief-{slug}">{labels[slug]}</a>')
+        links.append(f'<a href="#belief-{slug}" aria-controls="belief-{slug}">{labels[slug]}</a>')
         title = 'What do Christians agree on?' if slug == 'trinity' else subjects[slug][0]
         lessons.append(f'''<section id="belief-{slug}" data-lesson="{slug}">
 <h2>{escape(title)}</h2><div class="lesson-answer"><p>{escape(text)}</p></div>
-{observations[slug]}<div data-perspective="{slug}" hidden></div>
+{observations[slug]}<div class="witness-note">{subjects[slug][2]}</div><div data-perspective="{slug}" hidden></div>
 <div class="lesson-links"><button data-trace="{slug}">Church sources</button>
-<a href="timeline.html#map-{slug}">History</a><a href="{slug}.html">Full answer</a></div></section>''')
+<a href="timeline.html#map-{slug}">Timeline</a><a href="{slug}.html">Full answer</a></div></section>''')
     return f'''<section class="sampler">
 <div class="mast"><div><h1 tabindex="-1">Why do churches disagree?</h1>
-<p>Churches read the same passages but disagree about who can settle what they mean.</p>
-<a id="resume" href="journey.html" hidden>Continue my journey</a></div><img src="hill.svg" alt=""></div>
-<div class="guide-layout"><aside><strong class="tag">In this guide</strong>{''.join(links)}</aside>
-<div class="lesson-list"><div class="lesson-bar">
-<label class="jump">Jump to a belief<select id="sample" aria-label="Jump to a belief"><option value="">All beliefs</option>{options}</select></label>
-<a class="choose-pair" href="traditions.html?pair=1">Compare two churches</a></div>
-{''.join(lessons)}
-<a class="primary finish" href="index.html?start=find">Plan a church visit</a></div></div></section>'''
+<p>Choose a belief to see what the churches teach and what Scripture says.</p></div><img src="hill.svg" alt=""></div>
+<div class="reference-layout"><aside class="reference-index" id="sample" aria-label="Beliefs">
+<strong class="tag">Beliefs</strong><div class="subject-links">{''.join(links)}
+<a href="#all-beliefs" id="all-beliefs">Read all</a></div></aside>
+<div class="lesson-list">{''.join(lessons)}
+<div class="section-links"><a class="choose-pair" href="traditions.html?pair=1">Compare two churches</a>
+<a class="finish" href="index.html?start=find">Plan a visit</a>
+<a id="resume" href="journey.html" hidden>Continue my journey</a></div></div></div></section>'''
 
 
 def trace_dialog():
@@ -111,7 +110,7 @@ def independent(example, observations):
         if slug not in example:
             continue
         entry = example[slug]
-        rows.append(f'''<details open data-example="{slug}">
+        rows.append(f'''<details data-example="{slug}">
 <summary class="line"><span>{escape(labels[slug])}</span><b></b><b>{entry['answer']}</b></summary>
 <div class="sources-pair"><p></p>
 <p>{entry['position']}</p></div>
@@ -144,41 +143,44 @@ def explorer(render, example, observations):
     }
     assert roots.keys() == visits.churches.keys()
     art = visits.buildings()
-    def branch(key):
-        name = visits.labels[key]
-        return f'<a href="explore.html?church={key}">{name}</a>'
+    def branch(key, picture=''):
+        name = visits.labels.get(key, 'Non-denominational')
+        return f'<a data-branch="{key}" aria-controls="profile-{key}" href="explore.html?church={key}">{picture}{name}</a>'
 
     protestant = ''.join(branch(key) for key in list(roots)[2:])
     cards = []
+    readings = {s: (label, values) for s, label, values in visits.readings()}
+    first = ('scripture', 'infants', 'baptism', 'communion', 'salvation', 'papacy')
+    order = [*first, *(s for s in story if s not in first)]
     for key, (origin, milestone, note) in roots.items():
         c = visits.churches[key]
-        path = f'Christianity / {"Protestant / " if key not in ("roman-catholic", "eastern-orthodox") else ""}{origin}'
-        answers = ''.join(f'''<button data-trace="{s}" data-focus="{key}"><span>{escape(label)}</span>
-<b>{escape(values[key])}</b></button>''' for s, label, values in visits.readings())
-        cards.append(f'''<section data-profile="{key}" hidden>
-<div class="tag">{path}</div><h2 tabindex="-1">{c["name"]}</h2>
-{render(f'**{milestone}.** {note}')}
-<div class="pair-tools"><button data-mine="{key}">Set as my church</button>
-<a href="traditions.html?left={key}&amp;pair=1">Compare churches</a></div>
-<div class="beliefs">{answers}</div><div class="checks">
+        answers = ''.join(f'''<button data-trace="{s}" data-focus="{key}"><span>{escape(readings[s][0])}</span>
+<b>{escape(readings[s][1][key])}</b></button>''' for s in order)
+        cards.append(f'''<section id="profile-{key}" data-profile="{key}" hidden>
+<div class="tag">{origin}</div><div class="profile-title"><h2 tabindex="-1">{c["name"]}</h2>
+<a href="traditions.html?left={key}&amp;pair=1">Compare</a></div>
+<p>{escape(c['case'])} <a href="{c['evidence']}.html">Test this reading</a></p>
+<div class="beliefs">{answers}</div>
+<div class="witness-note">{render(f'**{milestone}.** {note}')}</div>
+<div class="checks">
+<button data-mine="{key}">Set as my church</button>
 <button class="save-church" data-save="{key}">Save for a visit</button>
 <a href="authority.html#{key}">Who can correct this church?</a>
 <a href="traditions.html#{key}">Why visit?</a></div></section>''')
     return f'''<section class="atlas" id="atlas"><h1>Church families</h1>
-<div id="branches"><p>All six traditions confess Jesus as God. Choose a church to see its history and beliefs.</p>
-<div class="tree branch-map"><b>Christianity</b>
-<div>{art[0]}{branch('roman-catholic')}</div><div>{art[1]}{branch('eastern-orthodox')}</div>
-<div>{art[2]}<b>Protestant</b></div></div>
-<div class="twigs">{protestant}<a href="explore.html?church=independent">Non-denominational</a></div>
-<div class="section-links"><a href="index.html?start=identify">Not sure which church is yours?</a>
-<a href="timeline.html">Church history</a>
-<a href="index.html?start=find">Plan a visit</a></div>
-<p class="fine">These are broad families. Reformed here means Presbyterian. Some Anglicans also identify as Catholic. Independent congregations vary.</p></div>
-<div id="profiles-map" hidden><a href="explore.html">All families</a>
-<select aria-label="Change church">{''.join(f'<option value="{k}">{c["name"]}</option>' for k, c in visits.churches.items())}
-<option value="independent">Non-denominational</option></select></div>
+<div class="reference-layout"><div id="branches" role="navigation" aria-label="Church family tree">
+<div class="branch-map"><a id="profiles-map" href="explore.html">Christianity</a>
+{branch('roman-catholic', art[0])}{branch('eastern-orthodox', art[1])}
+<strong>{art[2]}Protestant</strong></div>
+<div class="twigs">{protestant}</div>
+{branch('independent')}</div>
+<div class="profiles">
+<section id="common"><h2 tabindex="-1">What they share</h2>
+{render('All six traditions confess Jesus as God the Son. In {John 20:19-31}, Thomas addresses Jesus as his Lord and God.')}
+<p>Choose a church in the tree to see its beliefs. Choose another to see what changes.</p>
+<p class="fine">These are broad families. Reformed here means Presbyterian. Some Anglicans also identify as Catholic. Non-denominational describes affiliation, not one set of beliefs.</p></section>
 {''.join(cards)}
-<section data-profile="independent" hidden>{independent(example, observations)}
+<section data-profile="independent" id="profile-independent" hidden>{independent(example, observations)}
 <details id="affiliation" class="roots"><summary>Where does my church fit?</summary>
 <p><a href="https://www.pewresearch.org/religion/2025/02/26/religious-landscape-study-religious-identity/#a-detailed-look-at-the-size-of-protestant-denominations">Pew’s US survey, “Largest Protestant denominational families”</a> groups many independent Christians with Protestants. That describes a family, not your congregation’s history. Check its founding story and current statement of faith.</p></details>
 <h3 id="worksheet" tabindex="-1">What does your church teach?</h3>
@@ -186,7 +188,10 @@ def explorer(render, example, observations):
 <a id="see-overlap" hidden href="#overlap"></a>
 <div id="local-check"></div><div id="overlap" tabindex="-1" role="status"></div>
 <button id="clear-check" class="trace-link">Start over</button>
-<a href="#profiles-map">Back to the top</a></section></section>'''
+<a href="#profiles-map">Back to the tree</a></section>
+<div class="section-links"><a href="index.html?start=identify">Not sure which church is yours?</a>
+<a href="timeline.html">Church history</a><a href="index.html?start=find">Plan a visit</a></div>
+</div></div></section>'''
 
 
 def history():
@@ -220,18 +225,19 @@ def history():
 def conclusions(judgment):
     rows = ''.join(f'''<details class="roots"><summary>{c["name"]}</summary>
 {visits.argument(key)}<a href="authority.html#{key}">Check its claim to authority</a></details>''' for key, c in visits.churches.items())
-    return f'''<section class="atlas"><div class="tag">Our conclusions · Scripture as the final test</div>
-<h1>Where does the evidence lead?</h1>{judgment}
-<p>That recommendation weighs the disputed Catholic and Protestant claims below. It’s a first visit, not a verdict on every congregation.</p>
+    return f'''<section class="atlas study"><div class="tag">Our conclusions · Scripture as the final test</div>
+<h1>Where does the evidence lead?</h1><div class="reader">
+<section><h2 id="first-visit">Which church would we visit first?</h2>{judgment}
+<p>This is a suggested first visit. Test the teaching of the congregation itself.</p>
 <div class="checks"><button class="trace-link" data-trace="purgatory">Purgatory</button>
 <button class="trace-link" data-trace="saints">Saints</button><button class="trace-link" data-trace="communion">Communion</button>
-<a href="index.html?start=catholic">Compare the arguments</a></div>
-<section id="local-choice"><h2>What if my choice is Catholic or non-denominational?</h2>
+<a href="index.html?start=catholic">Compare the arguments</a></div></section>
+<section><h2 id="local-choice">Catholic or non-denominational?</h2>
 <p>We would investigate the independent congregation first if it teaches the gospel of grace, welcomes correction from Scripture and has accountable leaders. The label alone tells us none of that. Ask who can challenge the pastor and whether members must accept any teaching the church cannot defend from Scripture.</p>
 <p>In <a href="https://www.biblegateway.com/passage/?search=Acts%2017%3A10-12&amp;version=ESV">Acts 17:10–12</a> the Bereans check preaching against Scripture. But <a href="https://www.biblegateway.com/passage/?search=2%20Thessalonians%202%3A15&amp;version=ESV">2 Thessalonians 2:15</a> also requires keeping oral apostolic teaching. An independent church must explain how it recognizes that teaching. A pastor accountable to nobody is a reason to reconsider that congregation.</p>
 <p><strong>The Catholic case:</strong> A parish can appeal beyond its own pastor to a public body of teaching and to bishops who claim continuity with the apostles. If that authority can settle disputed teachings for the whole Church, we would give the parish priority. Ask how the Church distinguishes apostolic teaching from later custom.</p>
 <div class="checks"><a href="index.html?lesson=trinity&amp;view=local">Compare a documented example</a>
 <a href="authority.html#roman-catholic">Test the Catholic case</a>
 <a href="timeline.html#map-communion">Weigh Communion</a></div></section>
-<h2>Test a church’s strongest case</h2>{rows}
-<div class="checks"><a href="index.html?start=evidence">Choose a visit by topic</a><a href="index.html?start=visit">Match my own beliefs</a></div></section>'''
+<section><h2 id="strongest-case">Test a church’s strongest case</h2>{rows}</section></div>
+<div class="section-links"><a href="index.html?start=evidence">Choose a visit by topic</a><a href="index.html?start=visit">Match my own beliefs</a></div></section>'''

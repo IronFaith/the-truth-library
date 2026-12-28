@@ -29,6 +29,38 @@ def timeline(slug):
 <ol class="timeline">{items}</ol>{books}<a href="sources.html?page={slug}">Read the historical texts</a></details>'''
 
 
+# One-line findings for the index. The full lead, qualifications and tests stay in each article.
+findings = {
+    'christianity': 'The earliest Christians staked their faith on Jesus rising from the dead.',
+    'resurrection': 'We favor bodily resurrection. The early proclamation is clearer than every detail.',
+    'churches': 'Start with who can settle a dispute about Scripture.',
+    'jesus': 'Yes. Thomas addresses Jesus as God in John 20.',
+    'trinity': 'The creeds put a biblical pattern into precise words.',
+    'salvation': 'No. Paul rejects earning salvation; James rejects fruitless faith.',
+    'scripture': 'The apostles taught orally and in writing. Who can speak for them now is disputed.',
+    'papacy': 'Peter receives the keys. Passing his authority on to Rome is a further inference.',
+    'succession': 'The New Testament calls for appointed leaders and faithful teaching.',
+    'canon': 'Churches disagreed about these books long before the Reformation.',
+    'baptism': 'Peter ties baptism to salvation through Christ’s resurrection, not washing alone.',
+    'infants': 'Adult converts are clear examples. The household accounts do not name infants.',
+    'communion': 'Paul describes both remembrance and participation in Christ.',
+    'confession': 'Jesus gives a ministry of forgiveness without specifying a private list of sins.',
+    'purgatory': 'The passages about fire and prayer do not clearly establish final cleansing.',
+    'departed': '2 Maccabees commends it. Churches disagree about that book’s authority.',
+    'saints': 'Prayer in heaven is clearer than an invitation to address departed saints.',
+    'mary': 'Luke calls her blessed and the mother of the Lord. Her later life is less clear.',
+    'icons': 'Scripture allows some sacred images but forbids worshipping them.',
+    'election': 'God takes the initiative. Christians dispute how our response fits.',
+    'perseverance': 'John promises protection; Hebrews warns against falling away.',
+    'exclusivity': 'Salvation is through Christ. What people must have heard is less clear.',
+    'filioque': 'Christians distinguish the Spirit’s eternal origin from being sent by Jesus.',
+    'ministry': 'Women minister in Scripture. The scope of pastoral authority is disputed.',
+    'gifts': 'Paul regulates gifts without giving an explicit end date.',
+    'sabbath': 'Early Christians met on Sunday. Transferring every Sabbath rule is less clear.',
+    'return': 'Resurrection and judgment are clearer than the exact order of events.',
+}
+
+
 def journey(titles):
     families = ''.join(f'<option value="{key}">{c["name"]}</option>' for key, c in visits.churches.items())
     readings = ''.join(f'''<li hidden data-reading="{s}"><a href="{s}.html">{escape(t)}</a>

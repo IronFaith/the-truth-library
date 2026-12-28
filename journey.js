@@ -28,7 +28,8 @@ const journey = (() => {
   }
   function render() {
     if (resume) {
-      resume.hidden = !saved.lesson || new URL(location).searchParams.has('lesson');
+      resume.toggleAttribute('data-saved', !!saved.lesson);
+      resume.hidden = !saved.lesson || !!location.hash || new URL(location).searchParams.has('lesson');
       if (saved.lesson) {
         resume.href = 'index.html?' + saved.lesson.query;
         resume.textContent = 'Resume ' + saved.lesson.label;

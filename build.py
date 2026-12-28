@@ -203,7 +203,7 @@ def card(slug):
     extra = ' data-extra' if slug not in debates else ''
     title = re.sub(r'^\d+[a-z]? · ', '', p['title'])
     return f'''<a class="entry" data-id="{slug}" data-kind="{esc(p['category'])}"{extra} href="{slug}.html">
-<span class="tag">{esc(p['category'])}</span><h3>{esc(title)}</h3><p>{esc(p['summary'])}</p>
+<span class="tag">{esc(p['category'])}</span><h3>{esc(title)}</h3><p>{esc(guide.findings.get(slug, p['summary']))}</p>
 </a>'''
 
 
@@ -334,6 +334,7 @@ shell('index', 'What does your church believe?', 'index', home,
 group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches and the Bible',
                 'Salvation': 'Faith and salvation', 'Sacraments': 'Baptism, Communion and confession',
                 'Prayer & worship': 'Prayer, saints and life after death'}
+assert guide.findings.keys() == set(debates)
 tools = {}
 for group, items in directory.items():
     for href, name in items:
@@ -347,7 +348,7 @@ tool_cards = ''.join(f'<a class="entry" data-extra data-id="{key}" href="{href}"
 shell('topics', 'All questions', 'topics', f'''
 <section id="browse" class="atlas"><h1>Questions</h1>
 {search_box('Search beliefs, Bible verses or tools')}
-<p class="fine">Short answers from our studies. Follow a question for the passages and competing views.</p>
+<p class="fine">Our short answers. Select a question for the evidence and opposing views.</p>
 <select id="category" aria-label="Filter questions by topic"><option value="">All {len(debates)} questions</option>
 {''.join(f'<option value="{esc(k)}">{v}</option>' for k, v in group_labels.items())}</select>
 {status}<a id="lookup" hidden href="sources.html">Search the source library</a>
@@ -383,7 +384,7 @@ def evidence_guides():
             version = parse_qs(urlsplit(url).query)['version'][0]
             passages.append(f'''<div class="passage"><b class="weight {colors[kind]}">{kind}</b>
 <a href="{esc(url)}">{esc(ref)} · {version}</a>
-<p><strong>{esc(takeaway)}</strong> {esc(context)}</p></div>''')
+<p><strong>{esc(takeaway)}</strong> <span class="context">{esc(context)}</span></p></div>''')
         panel = f'''{comparison}<section class="weigh"><h2>Bible passages and objections</h2>
 {''.join(passages)}
 <div class="challenge-note"><h3>Strongest objection</h3><p>{esc(objection.split(' | ')[1])}</p></div>
@@ -452,6 +453,9 @@ def brief(slug, page):
         application = f'{visit}<a href="index.html?start=find">Help me choose a church</a>'
     panel = BeautifulSoup(evidence_panels[slug], 'html.parser')
     passages = panel.select_one('.weigh').extract()
+    contexts = []
+    for passage in passages.select('.passage'):
+        contexts.append(f'<p>{passage.a} {passage.select_one(".context").extract()}</p>')
     extra_note = observations[slug] if slug in exercises and exercises[slug]['url'] not in [a['href'] for a in passages.select('a')] else ''
     history = subjects[slug][2] if slug in subjects else ''
     return f'''<article class="brief"><div id="position"><a class="crumb" href="topics.html?category={quote(page["category"])}">Questions / {esc(group_labels[page["category"]])}</a></div>
@@ -462,6 +466,7 @@ def brief(slug, page):
 <div class="checks">{trace}{church_link}{explorer.case_link(slug)}</div>
 {guide.timeline(slug)}
 <details class="argument" id="argument"><summary>Full study and discussion</summary>
+<h3>Passages in context</h3>{''.join(contexts)}
 {evidence}<div class="evidence">{"".join(sections)}</div></details>
 <a class="citations" href="sources.html?page={slug}">Sources for this answer</a></section>
 <section id="reflect" data-label="Reflect">{application}
@@ -639,6 +644,8 @@ source_roles = {
     'Research & editions': 'Check the edition, author and underlying evidence before drawing a conclusion.',
     'Reading queue': 'A lead for further study. Its argument has not been verified here.',
 }
+# One disputed question traced from passages to historical and confessional sources.
+source_sample = {'2 Maccabees 12:38-46', '1 Corinthians 3:5-17', '1302.htm', '__P2N.HTM', 'wcf.html'}
 for url, data in sources.items():
     host = urlsplit(url).netloc.removeprefix('www.')
     key = urlsplit(url).path.rstrip('/').split('/')[-1]
@@ -678,7 +685,9 @@ for url, data in sources.items():
             '2 Maccabees 15:11-16': 'In the vision, the departed pray for the living. Notice who speaks to whom.',
             '2 Thessalonians 2:15': 'Paul tells his readers to hold to both oral and written teaching.',
         }.get(parse_qs(urlsplit(url).query)['search'][0])
-    row = f'''<li data-kind="{esc(data['kind'])}" data-pages="{' '.join([*data['uses'], *guide_uses])}" data-alias="{esc(aliases + ' ' + host)}">
+    sample_key = parse_qs(urlsplit(url).query)['search'][0] if 'biblegateway' in host else key
+    sample = ' data-sample' if sample_key in source_sample else ''
+    row = f'''<li{sample} data-kind="{esc(data['kind'])}" data-pages="{' '.join([*data['uses'], *guide_uses])}" data-alias="{esc(aliases + ' ' + host)}">
 <span class="tag">{esc(data['kind'])} · {esc(publisher(url))}</span>
 <a class="ref" href="{esc(url)}">{esc(label)}</a>{'<p>'+esc(note)+'</p>' if note else ''}
 <details><summary>How to use this source</summary><p>{source_roles[data['kind']]}</p>
@@ -694,6 +703,8 @@ shell('sources', 'Source library', 'sources', f'''<section class="source-list">
 <select id="page" aria-label="Filter by page"><option value="">All questions</option>{options}</select>
 <select id="category" aria-label="Filter by source type"><option value="">All source types</option>
 {''.join(f'<option>{esc(k)}</option>' for k in dict.fromkeys(d['kind'] for d in sources.values()))}</select></div>{status}
+<button class="trace-link" id="show-sources" hidden></button>
+<h2 id="source-sample" hidden>Example: prayer for the dead</h2>
 <ul class="sources">{''.join(r for _, r in sorted(records))}</ul>
 <p class="scope">Multiple editions may represent one witness. Reading queue entries are leads only. <a href="collections.html">How to use these sources</a>.</p></section>''', 'Find Scripture, primary texts, church statements and scholarship by topic.')
 
@@ -719,5 +730,6 @@ for name, doc in docs.items():
         if link.fragment:
             assert docs[target].find(id=link.fragment), (name, target, link.fragment)
 assert len(docs['slides.html'].select('article details')) == 8
+assert len(docs['sources.html'].select('[data-sample]')) == len(source_sample)
 print(f'{len(docs)} pages, {len(debates)} debates, {len(sources)} unique source URLs; all internal links and anchors verified.')
 print(f'Church guide: {len(subjects)} teachings x {len(visits.churches)} profiles with church sources.')

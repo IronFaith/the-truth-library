@@ -77,11 +77,12 @@ def render(text, markdown, subjects, exercises):
     assert all(links.values()) and questions.keys() == links.keys()
     rail = ''.join(f'<a href="#{next(s[0] for s in scenes if s[1] == i)}">{escape(label)}</a>'
                    for i, label in enumerate(eras))
-    chapters, options = [], []
+    chapters, options, index = [], [], []
     for i, (key, era, date, topic, title, body, question) in enumerate(scenes):
         options.append(f'<option value="{key}">{escape(date)} · {escape(title)}</option>')
         if not i or scenes[i-1][1] != era:
-            chapters.append(f'<div class="plates">{illustration(era)}</div>')
+            chapters.append(f'<div class="plates" data-plate="{era}">{illustration(era)}</div>')
+        index.append(f'<a href="#{key}">{escape(date)} · {escape(title)}</a>')
         item = exercises[topic]
         further = explorer.case_link(topic) if key in ('corinth', 'teachers', 'trent') else ''
         chapters.append(f'''<section id="{key}" data-era="{era}" data-subject="{topic}">
@@ -91,7 +92,7 @@ def render(text, markdown, subjects, exercises):
 <a href="{escape(item['url'])}">{escape(item['ref'])} · {item['version']}</a>
 <p>{escape(item['direct'])}</p>{question}</div>
 <div data-perspective="{topic}" hidden></div>
-<div class="chapter-nav"><a href="#map-{topic}">Compare churches on this teaching</a>{further}</div></section>''')
+{further}</section>''')
 
     maps, topics = [], []
     statements = {s: (claim, values) for s, claim, values in visits.readings()}
@@ -128,9 +129,12 @@ def render(text, markdown, subjects, exercises):
 <p class="fine">Dates mark recorded examples or decisions, not necessarily when a belief began.</p>
 <div id="epochs">{rail}</div>
 <div class="chapter-picker">
-<label class="jump">Jump to an event<select aria-label="Jump to a historical event"><option value="">Events</option>{''.join(options)}</select></label>
+<label class="jump">All events<select aria-label="Jump to a historical event"><option value="">Events</option>{''.join(options)}</select></label>
 <label class="jump">Teaching maps<select aria-label="Choose a teaching map"><option value="">Teaching maps</option>{''.join(topics)}</select></label></div>
-<div id="scenes">{''.join(chapters)}</div>
-<div id="maps"><div class="tag">Teaching maps</div>{''.join(maps)}</div>
+<div class="reference-layout">
+<aside class="reference-index" aria-label="Historical events"><strong class="tag">Events</strong>{''.join(index)}</aside>
+<div class="history-reading"><div id="scenes">{''.join(chapters)}</div>
+<div id="maps">{''.join(maps)}</div>
+<div class="chapter-nav"><a id="earlier">Earlier</a><a id="later">Later</a></div></div></div>
 <div class="checks"><a href="sources.html?page=timeline">Timeline and map sources</a>
 <a href="history.html">Compare ancient Bibles</a></div></section>'''
