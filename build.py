@@ -198,12 +198,13 @@ def search_box(placeholder):
  placeholder="{placeholder}" aria-label="{placeholder}" autocomplete="off"><kbd>/</kbd></form>'''
 
 
-def card(slug):
+def card(slug, short=''):
     p = pages[slug]
     extra = ' data-extra' if slug not in debates else ''
     title = re.sub(r'^\d+[a-z]? · ', '', p['title'])
-    return f'''<a class="entry" data-id="{slug}" data-kind="{esc(p['category'])}"{extra} href="{slug}.html">
-<span class="tag">{esc(p['category'])}</span><h3>{esc(title)}</h3><p>{esc(guide.findings.get(slug, p['summary']))}</p>
+    alias = f' data-alias="{esc(title)}" title="{esc(title)}"' if short else ''
+    return f'''<a class="entry" data-id="{slug}" data-kind="{esc(p['category'])}"{extra}{alias} href="{slug}.html">
+<span class="tag">{esc(p['category'])}</span><h3>{esc(short or title)}</h3><p>{esc(guide.findings.get(slug, p['summary']))}</p>
 </a>'''
 
 
@@ -308,7 +309,7 @@ def render_note(text):
 
 sections = {
     'explore': ('Find my church', 'Explore six traditions or compare a local church’s beliefs.',
-                 explorer.explorer(render_note, example, lesson_notes)),
+                 explorer.explorer(render_note, example, lesson_notes, subjects)),
     'timeline': ('Church history & teaching maps', 'Follow a timeline of Christian beliefs from the early churches through the Reformation and beyond.',
                  timeline.render(read('timeline.md'), render_note, subjects, exercises)),
     'history': ('Bible & history', 'Explore Greek manuscripts, the canon and the books of Maccabees.', explorer.history()),
@@ -318,6 +319,9 @@ sections = {
 for slug, (title, desc, content) in sections.items():
     assert slug not in pages, slug
     document = BeautifulSoup(content, 'html.parser')
+    if slug == 'explore':
+        tree_targets = {a['href']: panel['data-lens'] for panel in document.select('[data-lens]')
+                        for a in panel.select('a[href^="https:"]')}
     for link in document.select('a[href*="google.com/maps/"]'):
         link.decompose()
     if slug == 'timeline':
@@ -335,6 +339,8 @@ group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches 
                 'Salvation': 'Faith and salvation', 'Sacraments': 'Baptism, Communion and confession',
                 'Prayer & worship': 'Prayer, saints and life after death'}
 assert guide.findings.keys() == set(debates)
+question_grid = [item for row in guide.question_rows for item in row]
+assert sorted(key for key, _ in question_grid) == sorted(debates)
 tools = {}
 for group, items in directory.items():
     for href, name in items:
@@ -346,13 +352,14 @@ for key, church in visits.churches.items():
 tool_cards = ''.join(f'<a class="entry" data-extra data-id="{key}" href="{href}"><h3>{esc(label)}</h3><p>{group}</p></a>'
                      for key, (href, label, group) in tools.items())
 shell('topics', 'All questions', 'topics', f'''
-<section id="browse" class="atlas"><h1>Questions</h1>
-{search_box('Search beliefs, Bible verses or tools')}
-<p class="fine">Our short answers. Select a question for the evidence and opposing views.</p>
-<select id="category" aria-label="Filter questions by topic"><option value="">All {len(debates)} questions</option>
+<section id="browse" class="atlas"><div class="question-heading"><h1>Questions</h1>
+<label><input type="checkbox" id="summaries" aria-controls="debates"> Short answers</label></div>
+<div class="question-tools">{search_box('Search the library')}
+<select id="category" aria-label="Filter questions by topic"><option value="">All topics</option>
 {''.join(f'<option value="{esc(k)}">{v}</option>' for k, v in group_labels.items())}</select>
+</div>
 {status}<a id="lookup" hidden href="sources.html">Search the source library</a>
-<div class="grid" id="debates">{''.join(map(card, debates))}{tool_cards}
+<div class="grid" id="debates">{''.join(card(s, short) for s, short in question_grid)}{tool_cards}
 {''.join(f'<a class="entry" data-extra data-id="{s}" href="{s}.html"><h3>{t}</h3><p>{d}</p></a>' for s, (t,d,_) in sections.items())}
 {''.join(card(s) for s in pages if s not in debates)}</div>
 </section>''',
@@ -440,7 +447,8 @@ def brief(slug, page):
             label = 'Question for discussion'
         sections.append(f'<h3>{esc(label)}</h3>{p}')
     topic = {'jesus': 'trinity', 'succession': 'scripture'}.get(slug, slug)
-    church_link = f'<a href="traditions.html?topic={topic}">Compare all six churches</a>' if topic in subjects else ''
+    church_link = (f'<a href="explore.html?topic={topic}">Family tree</a><a href="traditions.html?topic={topic}">Compare all six churches</a>'
+                   if topic in subjects else '')
     trace = f'''<div data-perspective="{slug}" hidden></div>
 <button class="trace-link" data-trace="{slug}">Church documents and history</button>''' if slug in subjects else ''
     intro = f'<p class="conclusion"><strong>Our reading</strong> {lead.decode_contents()}</p>'
@@ -666,6 +674,8 @@ for url, data in sources.items():
             links.append('<a href="explore.html?church=independent#affiliation">Non-denominational affiliation</a>')
         elif s == 'explore' and host == 'gracechurch.org':
             links.append('<a href="explore.html?church=independent#example">Non-denominational example</a>')
+        elif s == 'explore' and url in tree_targets:
+            links.append(f'<a href="explore.html?topic={tree_targets[url]}">Church family tree</a>')
         else:
             href = s + '.html'
             if chapter := data.get('chapters', {}).get(s):

@@ -29,6 +29,21 @@ def timeline(slug):
 <ol class="timeline">{items}</ol>{books}<a href="sources.html?page={slug}">Read the historical texts</a></details>'''
 
 
+# Each row of the three-column index holds related questions. Keep the complete
+# titles searchable and use the same article links in both reading densities.
+question_rows = [
+    (('christianity', 'Why Christianity?'), ('jesus', 'Is Jesus God?'), ('resurrection', 'Did Jesus rise?')),
+    (('trinity', 'Why the Trinity?'), ('filioque', 'The Spirit’s origin?'), ('exclusivity', 'Only through Jesus?')),
+    (('churches', 'Which church?'), ('scripture', 'Bible or tradition?'), ('canon', 'Maccabees in the Bible?')),
+    (('papacy', 'Why a pope?'), ('succession', 'Who follows the apostles?'), ('ministry', 'Women as pastors?')),
+    (('salvation', 'Faith or works?'), ('election', 'Does God choose us?'), ('perseverance', 'Can faith be lost?')),
+    (('baptism', 'Does baptism save?'), ('infants', 'Baptize babies?'), ('communion', 'What is Communion?')),
+    (('confession', 'Confess to a priest?'), ('purgatory', 'Is purgatory biblical?'), ('departed', 'Pray for the dead?')),
+    (('mary', 'Why honor Mary?'), ('saints', 'Ask saints to pray?'), ('icons', 'Are icons idols?')),
+    (('sabbath', 'Saturday or Sunday?'), ('gifts', 'Did gifts cease?'), ('return', 'Christ’s return: what next?')),
+]
+
+
 # One-line findings for the index. The full lead, qualifications and tests stay in each article.
 findings = {
     'christianity': 'The earliest Christians staked their faith on Jesus rising from the dead.',
@@ -36,7 +51,7 @@ findings = {
     'churches': 'Start with who can settle a dispute about Scripture.',
     'jesus': 'Yes. Thomas addresses Jesus as God in John 20.',
     'trinity': 'The creeds put a biblical pattern into precise words.',
-    'salvation': 'No. Paul rejects earning salvation; James rejects fruitless faith.',
+    'salvation': 'Paul rejects earning salvation; James rejects fruitless faith.',
     'scripture': 'The apostles taught orally and in writing. Who can speak for them now is disputed.',
     'papacy': 'Peter receives the keys. Passing his authority on to Rome is a further inference.',
     'succession': 'The New Testament calls for appointed leaders and faithful teaching.',

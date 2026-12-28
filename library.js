@@ -503,12 +503,25 @@ if (input) {
   const lookup = document.querySelector('#lookup');
   const category = document.querySelector('#category');
   const expand = document.querySelector('#show-sources');
+  const summaries = document.querySelector('#summaries');
+  if (summaries) {
+    const wide = matchMedia('(min-width: 1150px) and (min-height: 900px)');
+    const density = () => {
+      summaries.checked = url.searchParams.has('answers') ? url.searchParams.get('answers') === '1' : wide.matches;
+    };
+    wide.onchange = density;
+    density();
+    summaries.onchange = () => {
+      url.searchParams.set('answers', summaries.checked ? '1' : '0');
+      history.replaceState(history.state, '', url.pathname + url.search + location.hash);
+    };
+  }
   if (category && [...category.options].some(o => o.value === url.searchParams.get('category'))) {
     category.value = url.searchParams.get('category');
   }
   const records = cards.map(el => ({
     el, extra: el.hasAttribute('data-extra'),
-    title: normalize(el.querySelector('h3, .ref').textContent),
+    title: normalize(el.getAttribute('title') || el.querySelector('h3, .ref').textContent),
     visible: normalize(el.textContent + ' ' + (el.dataset.alias || '')),
     full: ''
   }));

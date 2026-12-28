@@ -254,6 +254,52 @@
     const profiles = [...atlas.querySelectorAll('[data-profile]')];
     const against = atlas.querySelector('#against');
     const independent = against.closest('[data-profile]');
+    const picker = atlas.querySelector('#tree-topic');
+    const reading = atlas.querySelector('#tree-reading');
+    const lenses = [...reading.querySelectorAll('[data-lens]')];
+    const overview = atlas.querySelector('#common');
+    const topicLink = (href, topic) => {
+      const url = new URL(href, location);
+      if (topic) url.searchParams.set('topic', topic);
+      else url.searchParams.delete('topic');
+      return url.href;
+    };
+    function showTeaching(profile, topic) {
+      const active = lenses.find(el => el.dataset.lens === topic);
+      const id = active?.dataset.lens || '';
+      const t = topics[id];
+      const key = profile?.dataset.profile;
+      picker.value = id;
+      reading.hidden = !active;
+      atlas.classList.toggle('by-teaching', !!active);
+      const answers = t?.binary ? ['Yes', 'No'] : [...new Set(Object.values(t?.readings || {}))];
+      const root = atlas.querySelector('#profiles-map');
+      root.href = topicLink(root.href, id);
+      for (const branch of branches) {
+        const answer = branch.querySelector('.branch-answer');
+        const value = t?.readings[branch.dataset.branch];
+        branch.href = topicLink(branch.href, id);
+        answer.hidden = !active;
+        answer.textContent = value || 'Ask locally';
+        // Equal wording gets the same tint. The label carries the meaning on its own.
+        if (value) branch.dataset.group = answers.indexOf(value);
+        else delete branch.dataset.group;
+      }
+      for (const link of atlas.querySelectorAll('.profile-title a')) link.href = topicLink(link.href, id);
+      for (const lens of lenses) lens.hidden = lens !== active;
+      if (!active) return '';
+      const local = profile === independent;
+      const anchor = local ? profile.querySelector('h2') : profile?.querySelector('.profile-title');
+      if (anchor) anchor.after(reading);
+      else overview.append(reading);
+      active.querySelector('.overall').hidden = !!profile;
+      const note = active.querySelector('.specific');
+      note.hidden = !profile;
+      note.innerHTML = local ? `<strong>Ask locally:</strong> ${t.ask}` : t.positions[key] || '';
+      active.querySelector('[data-trace]').dataset.focus = local ? '' : key || '';
+      active.querySelector('.clear-topic').href = topicLink(location.href, '');
+      return t.label + (t.readings[key] ? ': ' + t.readings[key] : '');
+    }
     function showExample() {
       const requested = new URL(location).searchParams.get('with');
       const key = keys.includes(requested) ? requested : '';
@@ -275,15 +321,18 @@
       }
     }
     function showProfile() {
-      const key = new URL(location).searchParams.get('church');
+      const params = new URL(location).searchParams;
+      const key = params.get('church');
       const profile = profiles.find(el => el.dataset.profile === key);
-      atlas.querySelector('#common').hidden = !!profile;
+      overview.hidden = !!profile;
       for (const el of profiles) el.hidden = profile !== el;
-      markArea(profile === independent && new URL(location).searchParams.has('with') ? 'traditions' : 'explore');
+      markArea(profile === independent && params.has('with') ? 'traditions' : 'explore');
       if (profile === independent) showExample();
+      const teaching = showTeaching(profile, params.get('topic'));
       const heading = profile?.querySelector('h2') || atlas.querySelector('h1');
-      markReference(atlas.querySelector('#branches'), branches.find(link => link.dataset.branch === key), heading.textContent);
-      document.title = heading.textContent + ' · The Truth';
+      const title = teaching ? `${heading.textContent} · ${teaching}` : heading.textContent;
+      markReference(atlas.querySelector('#branches'), branches.find(link => link.dataset.branch === key), title);
+      document.title = title + ' · The Truth';
     }
     function navigate(href) {
       if (location.href !== href) history.pushState({guided:true}, '', href);
@@ -296,13 +345,26 @@
       }
     }
     atlas.addEventListener('click', e => {
-      const a = e.target.closest('a[href^="explore.html"]');
+      const button = e.target.closest('[data-tree-topic]');
+      if (button) {
+        navigate(topicLink(location.href, button.dataset.treeTopic));
+        picker.focus({preventScroll:true});
+        return;
+      }
+      const a = e.target.closest('a[data-branch], #profiles-map, a.clear-topic, a[href^="explore.html"]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       navigate(a.href);
+      if (a.hidden || a.closest('[hidden]') || a.closest('.tree-examples')) picker.focus({preventScroll:true});
     });
+    picker.onchange = () => {
+      const target = new URL(location);
+      target.hash = '';
+      navigate(topicLink(target, picker.value));
+    };
     against.onchange = () => {
-      history.pushState({guided:true}, '', 'explore.html?church=independent' + (against.value ? '&with=' + against.value : '#example'));
+      const href = 'explore.html?church=independent' + (against.value ? '&with=' + against.value : '#example');
+      history.pushState({guided:true}, '', topicLink(href, picker.value));
       showProfile();
     };
     window.addEventListener('popstate', showProfile);

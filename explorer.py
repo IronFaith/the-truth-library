@@ -60,7 +60,7 @@ def preview(subjects, observations):
 <h2>{escape(title)}</h2><div class="lesson-answer"><p>{escape(text)}</p></div>
 {observations[slug]}<div class="witness-note">{subjects[slug][2]}</div><div data-perspective="{slug}" hidden></div>
 <div class="lesson-links"><button data-trace="{slug}">Church sources</button>
-<a href="timeline.html#map-{slug}">Timeline</a><a href="{slug}.html">Full answer</a></div></section>''')
+<a href="explore.html?topic={slug}">Family tree</a><a href="timeline.html#map-{slug}">Timeline</a><a href="{slug}.html">Full answer</a></div></section>''')
     return f'''<section class="sampler">
 <div class="mast"><div><h1 tabindex="-1">Why do churches disagree?</h1>
 <p>Choose a belief to see what the churches teach and what Scripture says.</p></div><img src="hill.svg" alt=""></div>
@@ -131,7 +131,7 @@ def independent(example, observations):
 <a class="case-link" id="local-verdict" hidden href="conclusions.html#local-choice">Our assessment of Catholic and independent churches</a></details>'''
 
 
-def explorer(render, example, observations):
+def explorer(render, example, observations, subjects):
     # Dated documents illustrate each family. They are not dates of origin.
     roots = {
         'roman-catholic': ('Western Christianity', 'Rome and the bishops', 'The early church at Rome carried special weight in [Irenaeus III.3.2][irenaeus]. [Vatican I, chapters 3–4][vatican1] defined universal papal jurisdiction in 1870. Whether the first implies the second is disputed.'),
@@ -142,43 +142,67 @@ def explorer(render, example, observations):
         'baptist': ('English-speaking Protestantism', 'Believers’ churches', 'Compare the [1689 London confession, chapter 1][baptist-books] with a modern American example, the [Baptist Faith and Message, VI–VII][baptist]. The modern statement links local membership and baptism after belief.'),
     }
     assert roots.keys() == visits.churches.keys()
+    # Memory cues, not exclusive beliefs. Each connects to the profile's opening example.
+    cues = {'roman-catholic': 'Peter’s keys', 'eastern-orthodox': 'Councils', 'lutheran': 'Real presence',
+            'reformed': 'Covenant', 'anglican': 'Common prayer', 'baptist': 'Believer’s baptism'}
     art = visits.buildings()
     def branch(key, picture=''):
         name = visits.labels.get(key, 'Non-denominational')
-        return f'<a data-branch="{key}" aria-controls="profile-{key}" href="explore.html?church={key}">{picture}{name}</a>'
+        cue = f'<small>{cues[key]}</small>' if key in cues else ''
+        return f'''<a data-branch="{key}" aria-controls="profile-{key}" href="explore.html?church={key}">
+{picture}<span>{name}</span>{cue}<small class="branch-answer" hidden></small></a>'''
 
     protestant = ''.join(branch(key) for key in list(roots)[2:])
     cards = []
     readings = {s: (label, values) for s, label, values in visits.readings()}
     first = ('scripture', 'infants', 'baptism', 'communion', 'salvation', 'papacy')
     order = [*first, *(s for s in story if s not in first)]
+    labels = {s: label for s, (label, _) in readings.items()}
+    labels.update(scripture='Scripture alone is final', papacy='Pope over all churches', communion='Communion',
+                  saints='May ask saints to pray', purgatory='Catholic purgatory')
+    options = ''.join(f'<option value="{s}">{escape(labels[s])}</option>' for s in order)
+    examples = {
+        'infants': ('Baptize babies?', 'M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13ZM8 15q0 3 3 4'),
+        'scripture': ('Bible alone?', 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1M5 12l4 1M19 8l-4 1M19 12l-4 1'),
+        'communion': ('Communion?', 'M5 3h14v3a7 7 0 0 1-14 0ZM6 7h12M12 13v4q0 3-5 4h10q-5-1-5-4'),
+    }
+    links = ''.join(f'''<a href="explore.html?topic={s}"><svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="{path}"/></svg>{label}</a>''' for s, (label, path) in examples.items())
+    lenses = ''.join(f'''<section data-lens="{s}" hidden><h3>{escape(subjects[s][0])}</h3>
+<p class="overall">{escape(story[s])}</p><p class="specific" hidden></p>{observations[s]}
+<div class="lesson-links"><button data-trace="{s}">Church sources</button>
+<a href="{s}.html">Full answer</a><a href="explore.html" class="clear-topic">Clear topic</a></div></section>''' for s in order)
     for key, (origin, milestone, note) in roots.items():
         c = visits.churches[key]
-        answers = ''.join(f'''<button data-trace="{s}" data-focus="{key}"><span>{escape(readings[s][0])}</span>
+        answers = ''.join(f'''<button data-tree-topic="{s}" aria-controls="tree-reading"><span>{escape(labels[s])}</span>
 <b>{escape(readings[s][1][key])}</b></button>''' for s in order)
         cards.append(f'''<section id="profile-{key}" data-profile="{key}" hidden>
 <div class="tag">{origin}</div><div class="profile-title"><h2 tabindex="-1">{c["name"]}</h2>
 <a href="traditions.html?left={key}&amp;pair=1">Compare</a></div>
+<div class="profile-detail">
 <p>{escape(c['case'])} <a href="{c['evidence']}.html">Test this reading</a></p>
-<div class="beliefs">{answers}</div>
+<p class="fine">Select a teaching to compare it on the tree.</p><div class="beliefs">{answers}</div>
 <div class="witness-note">{render(f'**{milestone}.** {note}')}</div>
-<div class="checks">
+</div><div class="checks">
 <button data-mine="{key}">Set as my church</button>
 <button class="save-church" data-save="{key}">Save for a visit</button>
 <a href="authority.html#{key}">Who can correct this church?</a>
 <a href="traditions.html#{key}">Why visit?</a></div></section>''')
     return f'''<section class="atlas" id="atlas"><h1>Church families</h1>
 <div class="reference-layout"><div id="branches" role="navigation" aria-label="Church family tree">
+<label class="tree-picker">Show on tree<select id="tree-topic"><option value="">Key differences</option>{options}</select></label>
 <div class="branch-map"><a id="profiles-map" href="explore.html">Christianity</a>
 {branch('roman-catholic', art[0])}{branch('eastern-orthodox', art[1])}
 <strong>{art[2]}Protestant</strong></div>
 <div class="twigs">{protestant}</div>
 {branch('independent')}</div>
 <div class="profiles">
-<section id="common"><h2 tabindex="-1">What they share</h2>
+<section id="common"><div class="profile-detail"><h2 tabindex="-1">What they share</h2>
 {render('All six traditions confess Jesus as God the Son. In {John 20:19-31}, Thomas addresses Jesus as his Lord and God.')}
-<p>Choose a church in the tree to see its beliefs. Choose another to see what changes.</p>
-<p class="fine">These are broad families. Reformed here means Presbyterian. Some Anglicans also identify as Catholic. Non-denominational describes affiliation, not one set of beliefs.</p></section>
+<h3>Where do they differ?</h3><div class="tree-examples">{links}</div>
+<p class="fine">Each label highlights one emphasis. Other churches may share it. Reformed here means Presbyterian. Some Anglicans also identify as Catholic.</p></div></section>
+<div id="tree-reading" hidden>{lenses}
+<p class="fine">Matching colors group similar answers. Choose a church to read its source.</p></div>
 {''.join(cards)}
 <section data-profile="independent" id="profile-independent" hidden>{independent(example, observations)}
 <details id="affiliation" class="roots"><summary>Where does my church fit?</summary>

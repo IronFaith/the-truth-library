@@ -132,7 +132,7 @@ summaries = {
     'departed': ('Prayer for the dead', 'Encouraged', 'Encouraged', 'Not forbidden', 'Rejected', 'Funeral prayers', 'Rejected'),
     'salvation': ('Made right with God', 'Forgiven and renewed', 'Faith working through love', 'By faith alone', 'By faith alone', 'By faith alone', 'Repent and believe'),
     'baptism': ('What baptism does', 'Gives new life', 'Gives new life', 'Offers grace', 'Seals God’s promise', 'Sign of new birth', 'Pictures faith'),
-    'communion': ('What is received at Communion?', *['Christ’s body and blood'] * 3, 'Receive Christ spiritually', 'Receive Christ spiritually', 'Symbols of remembrance'),
+    'communion': ('What is received at Communion?', *['Christ’s body and blood'] * 3, 'Receive Christ spiritually', 'Receive Christ spiritually', 'Memorial symbols'),
     'confession': ('Confession to a priest', 'Required for grave sins', 'Expected', 'Private confession kept', 'Confess to God', 'Available', 'No such rite'),
     'mary': ('Mary', 'Mother of God, assumed into heaven', 'Mother of God, glorified', *['Virgin birth affirmed'] * 4),
     'perseverance': ('Falling away', 'Grace can be lost', 'Restoration may be needed', 'Can lose the Spirit', 'True believers endure', 'Can fall and return', 'True believers endure'),
@@ -218,7 +218,7 @@ def compare(body, subjects):
 <h2>{escape(title)}</h2><div class="positions">{rows}</div>
 <div class="evidence-note">
 {scripture}{history}
-<a href="timeline.html#map-{slug}">Teaching map</a> · <a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
+<a href="explore.html?topic={slug}">Family tree</a> · <a href="timeline.html#map-{slug}">Teaching map</a> · <a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>
 </section>''')
     return f'''<section id="compare"><h1>Compare churches</h1>
 <div class="checks" id="change" hidden>
