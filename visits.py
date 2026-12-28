@@ -1,6 +1,7 @@
 """Short practical comparisons based on the six sourced profiles in traditions.md."""
 from html import escape
 from urllib.parse import quote, quote_plus
+from reference import icon
 
 
 # Match only the specific confessions compared in the library. Codes correspond
@@ -132,9 +133,9 @@ summaries = {
     'departed': ('Prayer for the dead', 'Encouraged', 'Encouraged', 'Not forbidden', 'Rejected', 'Funeral prayers', 'Rejected'),
     'salvation': ('Made right with God', 'Forgiven and renewed', 'Faith working through love', 'By faith alone', 'By faith alone', 'By faith alone', 'Repent and believe'),
     'baptism': ('What baptism does', 'Gives new life', 'Gives new life', 'Offers grace', 'Seals God’s promise', 'Sign of new birth', 'Pictures faith'),
-    'communion': ('What is received at Communion?', *['Christ’s body and blood'] * 3, 'Receive Christ spiritually', 'Receive Christ spiritually', 'Memorial symbols'),
+    'communion': ('Communion', *['Bread and wine become body and blood'] * 2, 'Body and blood with bread and wine', 'Receive Christ spiritually', 'Receive Christ spiritually', 'Memorial symbols'),
     'confession': ('Confession to a priest', 'Required for grave sins', 'Expected', 'Private confession kept', 'Confess to God', 'Available', 'No such rite'),
-    'mary': ('Mary', 'Mother of God, assumed into heaven', 'Mother of God, glorified', *['Virgin birth affirmed'] * 4),
+    'mary': ('Mary taken bodily to heaven', 'Defined as doctrine', 'Celebrated in worship', *['Not required here'] * 4),
     'perseverance': ('Falling away', 'Grace can be lost', 'Restoration may be needed', 'Can lose the Spirit', 'True believers endure', 'Can fall and return', 'True believers endure'),
 }
 
@@ -170,7 +171,7 @@ def overview(subjects):
         if binary:
             groups = {k: groups[k] for k in ('Yes', 'No') if k in groups}
         grouped = ''.join(f'<b>{escape(value)}</b><div>{", ".join(names)}</div>' for value, names in groups.items())
-        rows.append(f'''<tr class="{'binary' if binary else 'descriptive'}"><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{escape(label)}</a>{tally}
+        rows.append(f'''<tr class="{'binary' if binary else 'descriptive'}"><th scope="row"><a data-topic="{slug}" href="traditions.html?topic={slug}">{icon(slug)}{escape(label)}</a>{tally}
 <div class="by-answer">{grouped}</div></th>
 {''.join(cells)}</tr>''')
     return f'''<div id="overview">
@@ -215,7 +216,7 @@ def compare(body, subjects):
             rows += f'''<div data-church="{key}"><strong>{churches[key]["name"]}</strong>
 <div>{claim.strip()}</div><div class="source-links"><a {citations}</div></div>'''
         sections.append(f'''<section class="teaching" id="topic-{slug}">
-<h2>{escape(title)}</h2><div class="positions">{rows}</div>
+<h2>{icon(slug)}{escape(title)}</h2><div class="positions">{rows}</div>
 <div class="evidence-note">
 {scripture}{history}
 <a href="explore.html?topic={slug}">Family tree</a> · <a href="timeline.html#map-{slug}">Teaching map</a> · <a href="{slug}.html">Full answer and objections</a> · <a href="sources.html?page=topic-{slug}">All sources</a></div>

@@ -12,10 +12,18 @@ Shared biblical references use the ESV. References to 1 and 2 Maccabees use the 
 
 ## Grade the inference
 
+The labels are our editorial judgments about individual claims. Apply the same tests to every tradition. A statement can be explicit in a book whose authority is disputed. The label then describes what the book says, not whether everyone accepts it.
+
 - **Explicit:** the author says it. Paul identifies a testing of work in {1 Corinthians 3:5-17}.
+- **Strong inference:** connected passages give good reasons to draw this conclusion, though they do not state it in those words.
+- **Disputed:** more than one reading has a serious case.
+- **Unestablished:** the evidence given does not establish this specific claim. This is not a finding that the claim is false.
+- **Historical:** a witness reports an event or shows that a belief existed. One report naming many people is not many independent reports.
+
+Further distinctions matter when testing an argument. A counterpoint is a challenge to a reading, not a grade of its own.
+
 - **Necessary:** denying it contradicts the text. If some builders suffer loss yet are saved, loss is not always condemnation.
 - **Possible:** it fits but is not required. Reading that fire as a process after death needs an argument about timing and purpose.
-- **Historical:** an earlier witness shows that a belief existed. One report naming many people is not many independent reports.
 - **Confessional:** a church document establishes what that body teaches. It cannot by itself settle whether the doctrine is apostolic.
 
 ## Test each side

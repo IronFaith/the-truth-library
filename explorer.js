@@ -68,14 +68,15 @@
     const selected = keys.includes(church);
     const focus = selected ? side(churches[church], t.positions[church]) : '';
     const claims = keys.filter(k => k !== church).map(k => side(churches[k], t.positions[k]));
-    const opinion = `<div class="weigh">${t.scripture}${t.challenges}</div>`;
+    const opinion = `<div class="weigh">${t.assessment}${t.challenges}</div>`;
     const reading = trigger.dataset.stage === '3';
     view.innerHTML = `<div class="story-evidence">${focus}</div>
-      ${reading ? opinion : `<div class="passage-note"><a href="${t.exercise.url}">${t.exercise.ref} · ${t.exercise.version}</a> ${t.exercise.direct}</div>`}
+      ${t.observation}${reading ? opinion : ''}
       ${t.history}
       <div class="story-evidence">${claims.join('')}</div>
       ${reading ? '' : opinion}
-      <details class="argument"><summary>More passages and context</summary><div class="weigh">${t.passages}</div></details>
+      <details class="argument"><summary>More passages and context</summary><div class="weigh">${t.scripture}${t.passages}</div></details>
+      <a class="case-link" href="method.html#grade-the-inference">How we judge each claim</a>
       <div class="checks"><a href="${topic}.html">Full question</a>
       <a href="timeline.html#map-${topic}">Teaching map</a>${t.related}
       <a href="sources.html?page=topic-${topic}">All sources</a></div>`;
@@ -104,6 +105,7 @@
     const paired = independent || local || (keys.includes(left) && keys.includes(right) && left !== right);
     const sections = [...story.querySelectorAll('[data-lesson]')];
     const title = story.querySelector('h1');
+    const directory = story.querySelector('.directory');
     const route = new URLSearchParams();
     if (paired) {
       if (independent || local) {
@@ -135,7 +137,7 @@
           continue;
         }
         const t = topics[id];
-        section.querySelector('h2').textContent = t.title;
+        section.querySelector('h2 span').textContent = t.title;
         section.querySelector('[data-perspective]').remove();
         const display = section.querySelector('.lesson-answer');
         display.classList.add('paired');
@@ -145,6 +147,22 @@
         if (independent && example[id]) display.lastElementChild.insertAdjacentHTML('beforeend',
           `<a href="index.html?lesson=${id}&view=local&with=${left}">One example: Grace Community</a>`);
         if (!independent) display.insertAdjacentHTML('afterend', `<p class="ask-both"><strong>Ask both:</strong> ${t.ask}</p>`);
+      }
+      if (!local && !independent) {
+        const list = sample.querySelector('.subject-links');
+        sample.querySelector('.tag').remove();
+        const groups = pairGroups(left, right, (id, key) => topics[id].readings[key]);
+        for (const [mode, ids] of Object.entries(groups)) {
+          if (!ids.length) continue;
+          const label = document.createElement('strong');
+          label.textContent = pairLabels[mode];
+          list.append(label);
+          for (const id of ids) list.append(list.querySelector(`[href="#belief-${id}"]`));
+        }
+        list.append(list.querySelector('#all-beliefs'));
+        const order = Object.values(groups).flat();
+        sections.sort((a,b) => order.indexOf(a.dataset.lesson) - order.indexOf(b.dataset.lesson));
+        story.querySelector('.lesson-list').prepend(...sections);
       }
     }
     navigation(!paired && !params.has('lesson'));
@@ -158,6 +176,9 @@
     const resume = story.querySelector('#resume');
     function displayLesson() {
       const all = location.hash === '#all-beliefs';
+      directory.hidden = paired || params.has('lesson') || all || location.hash.startsWith('#belief-');
+      story.classList.toggle('home-index', !directory.hidden);
+      if (!paired) story.querySelector('.mast').classList.toggle('reference-status', directory.hidden);
       const target = sections.find(el => el.isConnected && '#' + el.id === location.hash) ||
         sections.find(el => el.isConnected && el.dataset.lesson === params.get('lesson')) || sections.find(el => el.isConnected);
       sections.forEach(el => el.hidden = !all && el !== target);
@@ -165,7 +186,7 @@
       markReference(sample, current, all ? 'All beliefs' : target.querySelector('h2').textContent);
       if (!all && (params.has('lesson') || location.hash.startsWith('#belief-'))) remember(target);
       resume.hidden = paired || params.has('lesson') || !!location.hash || !resume.hasAttribute('data-saved');
-      if (all) story.querySelector('.choose-pair').href = 'traditions.html?pair=1';
+      if (all || !directory.hidden) story.querySelector('.choose-pair').href = 'traditions.html?pair=1';
       else story.querySelector('.choose-pair').href = `traditions.html?pair=1&topic=${target.dataset.lesson}`;
       if (paired) markArea('traditions');
     }
@@ -258,8 +279,10 @@
     const reading = atlas.querySelector('#tree-reading');
     const lenses = [...reading.querySelectorAll('[data-lens]')];
     const overview = atlas.querySelector('#common');
+    const moments = [...atlas.querySelectorAll('[data-moment]')];
     const topicLink = (href, topic) => {
       const url = new URL(href, location);
+      url.searchParams.delete('era');
       if (topic) url.searchParams.set('topic', topic);
       else url.searchParams.delete('topic');
       return url.href;
@@ -323,15 +346,19 @@
     function showProfile() {
       const params = new URL(location).searchParams;
       const key = params.get('church');
-      const profile = profiles.find(el => el.dataset.profile === key);
-      overview.hidden = !!profile;
+      const moment = moments.find(el => el.dataset.moment === params.get('era'));
+      const profile = moment ? null : profiles.find(el => el.dataset.profile === key);
+      overview.hidden = !!profile || !!moment;
+      for (const el of moments) el.hidden = el !== moment;
       for (const el of profiles) el.hidden = profile !== el;
       markArea(profile === independent && params.has('with') ? 'traditions' : 'explore');
       if (profile === independent) showExample();
-      const teaching = showTeaching(profile, params.get('topic'));
-      const heading = profile?.querySelector('h2') || atlas.querySelector('h1');
+      const teaching = showTeaching(profile, moment ? '' : params.get('topic'));
+      const heading = (moment || profile)?.querySelector('h2') || atlas.querySelector('h1');
       const title = teaching ? `${heading.textContent} · ${teaching}` : heading.textContent;
-      markReference(atlas.querySelector('#branches'), branches.find(link => link.dataset.branch === key), title);
+      const current = moment ? atlas.querySelector(`[data-era-link="${moment.dataset.moment}"]`) :
+        branches.find(link => link.dataset.branch === key);
+      markReference(atlas.querySelector('#branches'), current, title);
       document.title = title + ' · The Truth';
     }
     function navigate(href) {

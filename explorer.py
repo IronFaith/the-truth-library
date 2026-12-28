@@ -1,6 +1,7 @@
 """Small interactive views over the same records as the comparison chart."""
 from html import escape
 import visits
+from reference import icon, directory, badge
 
 
 # Explain the point of disagreement before introducing church documents.
@@ -57,20 +58,21 @@ def preview(subjects, observations):
         links.append(f'<a href="#belief-{slug}" aria-controls="belief-{slug}">{labels[slug]}</a>')
         title = 'What do Christians agree on?' if slug == 'trinity' else subjects[slug][0]
         lessons.append(f'''<section id="belief-{slug}" data-lesson="{slug}">
-<h2>{escape(title)}</h2><div class="lesson-answer"><p>{escape(text)}</p></div>
+<h2>{icon(slug)}<span>{escape(title)}</span></h2><div class="lesson-answer"><p>{escape(text)}</p></div>
 {observations[slug]}<div class="witness-note">{subjects[slug][2]}</div><div data-perspective="{slug}" hidden></div>
 <div class="lesson-links"><button data-trace="{slug}">Church sources</button>
 <a href="explore.html?topic={slug}">Family tree</a><a href="timeline.html#map-{slug}">Timeline</a><a href="{slug}.html">Full answer</a></div></section>''')
     return f'''<section class="sampler">
 <div class="mast"><div><h1 tabindex="-1">Why do churches disagree?</h1>
-<p>Choose a belief to see what the churches teach and what Scripture says.</p></div><img src="hill.svg" alt=""></div>
+<p>Understand what your church believes, where those beliefs came from, and whether Scripture supports them.</p></div><img src="hill.svg" alt=""></div>
+{directory()}
+<a id="resume" href="journey.html" hidden>Continue my journey</a>
 <div class="reference-layout"><aside class="reference-index" id="sample" aria-label="Beliefs">
 <strong class="tag">Beliefs</strong><div class="subject-links">{''.join(links)}
 <a href="#all-beliefs" id="all-beliefs">Read all</a></div></aside>
 <div class="lesson-list">{''.join(lessons)}
 <div class="section-links"><a class="choose-pair" href="traditions.html?pair=1">Compare two churches</a>
-<a class="finish" href="index.html?start=find">Plan a visit</a>
-<a id="resume" href="journey.html" hidden>Continue my journey</a></div></div></div></section>'''
+<a class="finish" href="index.html?start=find">Plan a visit</a></div></div></div></section>'''
 
 
 def trace_dialog():
@@ -131,6 +133,31 @@ def independent(example, observations):
 <a class="case-link" id="local-verdict" hidden href="conclusions.html#local-choice">Our assessment of Catholic and independent churches</a></details>'''
 
 
+def turning_points(render):
+    events = [
+        ('early', 'Early church', 'First centuries', 'What did the first churches share?',
+         'Paul passed on a message about Jesus’ death, burial, resurrection and appearances in {1 Corinthians 15:1-22}. The churches also faced disputes. In {Acts 15:1-29}, apostles and elders met over whether Gentile converts had to keep the law of Moses.',
+         'All six families claim continuity with these communities. Which teachings can we trace back to them?', 'corinth', 'trinity'),
+        ('east-west', 'East and West', '1054', 'Why did East and West separate?',
+         'Rome and Constantinople disagreed over authority and grew apart over centuries. In 1054 the censures targeted individuals, not two entire churches. See the [joint declaration §§2–4][declaration]. The Western addition to the creed about the [Holy Spirit](filioque.html) was another dispute.',
+         'Does Peter’s role in {Matthew 16:13-20} imply authority for all bishops of Rome? Compare the shared decision in {Acts 15:1-29}.', 'east-west', 'papacy'),
+        ('reformation', 'Reformation', '1500s', 'Why did Western Christians divide?',
+         'Reformers challenged how the Western Church taught forgiveness and who could settle doctrine. [Augsburg IV][ac4] teaches justification through faith for Christ’s sake. [Trent VI, chapters 7–8][trent6] rejects earning initial grace but includes inner renewal in justification.',
+         'In {Ephesians 2:1-10}, are good works the basis or the result of salvation? How does {James 2:14-26} challenge a faith without works?', 'augsburg', 'salvation'),
+        ('branches', 'Protestant branches', '1500s–1600s', 'Why several Protestant families?',
+         'These movements overlapped. Lutherans retained [infant baptism][ac9]. The Reformed [Westminster XXVIII][wcf] treated baptism as a covenant sign. The English [Articles XXVII and XXXVII][anglican] retained infant baptism while rejecting Roman jurisdiction. The [1689 Baptist confession, XXIX.2][baptist-water] required a profession of faith first.',
+         'How does the convert in {Acts 8:26-39} compare with the promise to children in {Acts 2:37-42}? See the [Baptist statement, VII][baptist] for a modern example.', 'london', 'infants'),
+    ]
+    links, panels = {}, []
+    for key, name, date, title, account, prompt, scene, topic in events:
+        links[key] = f'<a data-era-link="{key}" href="explore.html?era={key}" aria-controls="era-{key}">{name} <small>{date}</small></a>'
+        panels.append(f'''<section id="era-{key}" data-moment="{key}" hidden>
+{badge('Historical')} <small>{date}</small><h2>{icon(topic)}{title}</h2>{render(account)}{render(prompt)}
+<div class="lesson-links"><a href="timeline.html#{scene}">Dated evidence</a>
+<a href="timeline.html#map-{topic}">Teaching map</a><a href="explore.html?topic={topic}">Compare on tree</a></div></section>''')
+    return links, ''.join(panels)
+
+
 def explorer(render, example, observations, subjects):
     # Dated documents illustrate each family. They are not dates of origin.
     roots = {
@@ -146,6 +173,7 @@ def explorer(render, example, observations, subjects):
     cues = {'roman-catholic': 'Peter’s keys', 'eastern-orthodox': 'Councils', 'lutheran': 'Real presence',
             'reformed': 'Covenant', 'anglican': 'Common prayer', 'baptist': 'Believer’s baptism'}
     art = visits.buildings()
+    eras, moments = turning_points(render)
     def branch(key, picture=''):
         name = visits.labels.get(key, 'Non-denominational')
         cue = f'<small>{cues[key]}</small>' if key in cues else ''
@@ -159,22 +187,17 @@ def explorer(render, example, observations, subjects):
     order = [*first, *(s for s in story if s not in first)]
     labels = {s: label for s, (label, _) in readings.items()}
     labels.update(scripture='Scripture alone is final', papacy='Pope over all churches', communion='Communion',
-                  saints='May ask saints to pray', purgatory='Catholic purgatory')
+                  saints='May ask saints to pray', purgatory='Catholic purgatory', mary='Mary taken up bodily?')
     options = ''.join(f'<option value="{s}">{escape(labels[s])}</option>' for s in order)
-    examples = {
-        'infants': ('Baptize babies?', 'M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13ZM8 15q0 3 3 4'),
-        'scripture': ('Bible alone?', 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1M5 12l4 1M19 8l-4 1M19 12l-4 1'),
-        'communion': ('Communion?', 'M5 3h14v3a7 7 0 0 1-14 0ZM6 7h12M12 13v4q0 3-5 4h10q-5-1-5-4'),
-    }
-    links = ''.join(f'''<a href="explore.html?topic={s}"><svg aria-hidden="true" viewBox="0 0 24 24">
-<path d="{path}"/></svg>{label}</a>''' for s, (label, path) in examples.items())
-    lenses = ''.join(f'''<section data-lens="{s}" hidden><h3>{escape(subjects[s][0])}</h3>
+    examples = dict(infants='Baptize babies?', scripture='Bible alone?', communion='Communion?')
+    links = ''.join(f'<a href="explore.html?topic={s}">{icon(s)}{label}</a>' for s, label in examples.items())
+    lenses = ''.join(f'''<section data-lens="{s}" hidden><h3>{icon(s)}{escape(subjects[s][0])}</h3>
 <p class="overall">{escape(story[s])}</p><p class="specific" hidden></p>{observations[s]}
 <div class="lesson-links"><button data-trace="{s}">Church sources</button>
 <a href="{s}.html">Full answer</a><a href="explore.html" class="clear-topic">Clear topic</a></div></section>''' for s in order)
     for key, (origin, milestone, note) in roots.items():
         c = visits.churches[key]
-        answers = ''.join(f'''<button data-tree-topic="{s}" aria-controls="tree-reading"><span>{escape(labels[s])}</span>
+        answers = ''.join(f'''<button data-tree-topic="{s}" aria-controls="tree-reading"><span>{icon(s)}{escape(labels[s])}</span>
 <b>{escape(readings[s][1][key])}</b></button>''' for s in order)
         cards.append(f'''<section id="profile-{key}" data-profile="{key}" hidden>
 <div class="tag">{origin}</div><div class="profile-title"><h2 tabindex="-1">{c["name"]}</h2>
@@ -191,16 +214,17 @@ def explorer(render, example, observations, subjects):
     return f'''<section class="atlas" id="atlas"><h1>Church families</h1>
 <div class="reference-layout"><div id="branches" role="navigation" aria-label="Church family tree">
 <label class="tree-picker">Show on tree<select id="tree-topic"><option value="">Key differences</option>{options}</select></label>
-<div class="branch-map"><a id="profiles-map" href="explore.html">Christianity</a>
-{branch('roman-catholic', art[0])}{branch('eastern-orthodox', art[1])}
-<strong>{art[2]}Protestant</strong></div>
+<div class="origins"><a id="profiles-map" href="explore.html">Christianity</a>{eras['early']}</div>
+<div class="branch-map">{eras['east-west']}
+{branch('eastern-orthodox', art[1])}{eras['reformation']}{branch('roman-catholic', art[0])}
+{eras['branches']}</div>
 <div class="twigs">{protestant}</div>
 {branch('independent')}</div>
-<div class="profiles">
+<div class="profiles">{moments}
 <section id="common"><div class="profile-detail"><h2 tabindex="-1">What they share</h2>
 {render('All six traditions confess Jesus as God the Son. In {John 20:19-31}, Thomas addresses Jesus as his Lord and God.')}
 <h3>Where do they differ?</h3><div class="tree-examples">{links}</div>
-<p class="fine">Each label highlights one emphasis. Other churches may share it. Reformed here means Presbyterian. Some Anglicans also identify as Catholic.</p></div></section>
+<p class="fine">Choose a date to explore a division. This is a simplified history of six families. Labels highlight shared or distinctive emphases. Reformed here means Presbyterian. Some Anglicans also identify as Catholic.</p></div></section>
 <div id="tree-reading" hidden>{lenses}
 <p class="fine">Matching colors group similar answers. Choose a church to read its source.</p></div>
 {''.join(cards)}

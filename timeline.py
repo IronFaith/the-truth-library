@@ -4,6 +4,7 @@ import re
 
 import explorer
 import visits
+from reference import icon, badge, assessment
 
 
 # Ask the reader to test the inference rather than leading with it as a fact.
@@ -87,8 +88,8 @@ def render(text, markdown, subjects, exercises):
         further = explorer.case_link(topic) if key in ('corinth', 'teachers', 'trent') else ''
         chapters.append(f'''<section id="{key}" data-era="{era}" data-subject="{topic}">
 <div class="tag">{escape(date)} · {escape(eras[era])}</div>
-<h2 tabindex="-1">{escape(title)}</h2>{body}
-<div class="turn"><b class="weight text">In the text</b>
+<h2 tabindex="-1">{icon(topic)}{escape(title)}</h2>{body}
+<div class="turn">{badge('Explicit')}
 <a href="{escape(item['url'])}">{escape(item['ref'])} · {item['version']}</a>
 <p>{escape(item['direct'])}</p>{question}</div>
 <div data-perspective="{topic}" hidden></div>
@@ -110,16 +111,17 @@ def render(text, markdown, subjects, exercises):
                          for value, buttons in branches.items())
         caveat = ' Churches differ on whether this book is Scripture.' if item['version'] == 'NABRE' else ''
         maps.append(f'''<section id="map-{topic}" data-subject="{topic}">
-<h2 tabindex="-1">{escape(title)}</h2>
+<h2 tabindex="-1">{icon(topic)}{escape(title)}</h2>
 <div class="chain">
-<div><b class="weight text">Direct observation</b><p>{escape(item['direct'])}{caveat}</p>
+<div>{badge('Explicit')}<p>{escape(item['direct'])}{caveat}</p>
 <a href="{escape(item['url'])}">{escape(item['ref'])} · {item['version']}</a></div>
-<div><b class="weight inference">Inference to test</b>
+<div><b class="weight">Question to test</b>
 {markdown(questions[topic])}<p>{escape(item['note'])}</p></div>
-<div><b class="weight history">Historical testimony</b><p>{testimony}</p>
+<div>{badge('Historical')}<p>{testimony}</p>
 <div class="dates">Timeline: {' · '.join(links[topic])}</div></div></div>
 <div class="church-fork"><b class="weight">Church teaching</b> {escape(claim)}
 <div class="fork" style="--count:{len(branches)}">{groups}</div></div>
+{assessment(topic)}
 <div data-perspective="{topic}" hidden></div>
 <div class="chapter-nav"><a href="traditions.html?topic={topic}">All six sources</a>
 <a href="{topic}.html#evidence">Weigh the objections</a>{explorer.case_link(topic)}

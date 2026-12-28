@@ -59,8 +59,8 @@
 **Historical evidence.** In the second century [Ignatius, Smyrnaeans 7][smyrna] identifies the Eucharist with the flesh that suffered. [Justin, First Apology 66][justin] distinguishes it from ordinary bread. Neither defines the precise later Catholic explanation.
 
 - roman-catholic: The substance of bread and wine becomes Christ’s body and blood. [Trent XIII, chapters 1, 4][trent13]
-- eastern-orthodox: Truly Christ’s body and blood, received as a mystery. [OCA: Holy Eucharist][supper]
-- lutheran: Christ’s body and blood are truly present and given to those who eat. [Augsburg X][ac10]
+- eastern-orthodox: Truly Christ’s body and blood. The Synod of Jerusalem affirms a change of substance without claiming to explain how. [OCA: Holy Eucharist][supper] and [Jerusalem 1672, decree 17][jerusalem]
+- lutheran: Christ’s body and blood are truly given with the bread and wine, which retain their substance. [Augsburg X][ac10] and [Formula of Concord, Solid Declaration VII.35, 108][solid7]
 - reformed: By faith, believers really feed on Christ spiritually. [Westminster XXIX.7][wcf]
 - anglican: Christ is received in a heavenly and spiritual manner by faith. [Article XXVIII][anglican]
 - baptist: A symbolic meal remembering Christ’s death and anticipating his return. [Baptist Faith and Message VII][baptist]

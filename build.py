@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from engraving import landscape
+import reference
 import explorer
 import guide
 import timeline
@@ -204,7 +205,7 @@ def card(slug, short=''):
     title = re.sub(r'^\d+[a-z]? · ', '', p['title'])
     alias = f' data-alias="{esc(title)}" title="{esc(title)}"' if short else ''
     return f'''<a class="entry" data-id="{slug}" data-kind="{esc(p['category'])}"{extra}{alias} href="{slug}.html">
-<span class="tag">{esc(p['category'])}</span><h3>{esc(short or title)}</h3><p>{esc(guide.findings.get(slug, p['summary']))}</p>
+<span class="tag">{esc(p['category'])}</span><h3>{reference.icon(slug) if short else ''}{esc(short or title)}</h3><p>{esc(guide.findings.get(slug, p['summary']))}</p>
 </a>'''
 
 
@@ -287,20 +288,20 @@ for row in read('exercises.md').splitlines():
 assert exercises.keys() == subjects.keys() and example.keys() <= subjects.keys()
 
 
-def passage_note(ref, observation, kind='In the passage'):
+def passage_note(ref, observation, kind='Explicit'):
     version = 'NABRE' if 'Maccabees' in ref else 'ESV'
-    return f'''<div class="passage-note"><strong>{esc(kind)}</strong>
+    return f'''<div class="passage-note">{reference.badge(kind)}
 <a href="{esc(passage_url(ref))}">{esc(ref)} · {version}</a><span>{esc(observation)}</span></div>'''
 
 
 observations = {s: passage_note(item['ref'], item['direct']) for s, item in exercises.items()}
 lesson_notes = dict(observations)
-lesson_notes['canon'] = passage_note('Hebrews 11:35', 'The hope of resurrection may echo the martyrs in 2 Maccabees 7. The verse gives no list of biblical books.', 'Possible link')
-lesson_notes['perseverance'] += passage_note('Hebrews 6:4-12', 'The writer also warns about falling away.', 'Read alongside')
-lesson_notes['scripture'] += passage_note('Acts 17:10-12', 'The Bereans check Paul’s message against Scripture.', 'Read alongside')
-lesson_notes['departed'] += passage_note('2 Maccabees 12:38-46', 'The writer approves of prayer for the dead. Churches disagree on this book’s authority.', 'Disputed book')
+lesson_notes['canon'] = passage_note('Hebrews 11:35', 'The hope of resurrection may echo the martyrs in 2 Maccabees 7. The verse gives no list of biblical books.', 'Disputed')
+lesson_notes['perseverance'] += passage_note('Hebrews 6:4-12', 'The writer also warns about falling away.')
+lesson_notes['scripture'] += passage_note('Acts 17:10-12', 'The Bereans check Paul’s message against Scripture.')
+lesson_notes['departed'] += passage_note('2 Maccabees 12:38-46', 'The writer approves of prayer for the dead. Churches disagree on this book’s authority.')
 lesson_notes['saints'] = passage_note('1 Timothy 2:1-6', 'Paul calls for prayer for others and names Christ as the one mediator.') + passage_note(
-    exercises['saints']['ref'], exercises['saints']['direct'], 'Disputed book')
+    exercises['saints']['ref'], exercises['saints']['direct'] + ' Churches disagree on this book’s authority.')
 
 
 def render_note(text):
@@ -320,6 +321,8 @@ for slug, (title, desc, content) in sections.items():
     assert slug not in pages, slug
     document = BeautifulSoup(content, 'html.parser')
     if slug == 'explore':
+        era_targets = {a['href']: panel['data-moment'] for panel in document.select('[data-moment]')
+                       for a in panel.select('a[href^="https:"]')}
         tree_targets = {a['href']: panel['data-lens'] for panel in document.select('[data-lens]')
                         for a in panel.select('a[href^="https:"]')}
     for link in document.select('a[href*="google.com/maps/"]'):
@@ -338,7 +341,7 @@ shell('index', 'What does your church believe?', 'index', home,
 group_labels = {'Foundations': 'Jesus and Christianity', 'Authority': 'Churches and the Bible',
                 'Salvation': 'Faith and salvation', 'Sacraments': 'Baptism, Communion and confession',
                 'Prayer & worship': 'Prayer, saints and life after death'}
-assert guide.findings.keys() == set(debates)
+assert guide.findings.keys() == reference.symbols.keys() == reference.summaries.keys() == set(debates)
 question_grid = [item for row in guide.question_rows for item in row]
 assert sorted(key for key, _ in question_grid) == sorted(debates)
 tools = {}
@@ -368,8 +371,6 @@ shell('topics', 'All questions', 'topics', f'''
 
 def evidence_guides():
     result = {}
-    colors = {'Explicit': 'text', 'Strong inference': 'inference', 'Disputed': 'disputed',
-              'Counterpoint': 'counter', 'Historical': 'history', 'Uncertain': 'uncertain'}
     for block in re.split(r'^# ', read('evidence.md'), flags=re.M)[1:]:
         slug, *rows, objection, test = block.strip().splitlines()
         assert slug in debates and slug not in result
@@ -385,15 +386,23 @@ def evidence_guides():
         passages = []
         for row in rows:
             kind, ref, takeaway, context = row.split(' | ')
+            counter = kind == 'Counterpoint'
+            if counter:
+                kind = 'Explicit'
             if slug not in observations:
                 observations[slug] = passage_note(ref, takeaway, kind)
             url = passage_url(ref)
             version = parse_qs(urlsplit(url).query)['version'][0]
-            passages.append(f'''<div class="passage"><b class="weight {colors[kind]}">{kind}</b>
+            passages.append(f'''<div class="passage">{reference.badge(kind)}
 <a href="{esc(url)}">{esc(ref)} · {version}</a>
-<p><strong>{esc(takeaway)}</strong> <span class="context">{esc(context)}</span></p></div>''')
-        panel = f'''{comparison}<section class="weigh"><h2>Bible passages and objections</h2>
+<p>{'<em>Counterpoint:</em> ' if counter else ''}<strong>{esc(takeaway)}</strong> <span class="context">{esc(context)}</span></p></div>''')
+        definition, voices, _, _ = reference.summaries[slug]
+        panel = f'''{comparison}<section class="weigh">
+<div class="definition"><strong>What is it?</strong> {esc(definition)}</div>
+<div class="voices"><strong>{"Who teaches it?" if slug in subjects else "Who holds these views?"}</strong> {esc(voices)}</div>
+<div class="evidence-heading"><h2>Biblical evidence</h2><a href="method.html#grade-the-inference">How we judge each claim</a></div>
 {''.join(passages)}
+{reference.assessment(slug)}
 <div class="challenge-note"><h3>Strongest objection</h3><p>{esc(objection.split(' | ')[1])}</p></div>
 <div class="challenge-note"><h3>What would change this reading?</h3><p>{esc(test.split(' | ')[1])}</p></div></section>'''
         parsed = BeautifulSoup(panel, 'html.parser')
@@ -425,6 +434,7 @@ for slug, label, readings in visits.readings():
     title, scripture, history, positions = subjects[slug]
     panel = BeautifulSoup(evidence_panels[slug], 'html.parser')
     trails[slug] = dict(title=title, label=label, readings=readings, binary=slug in visits.claims,
+                        assessment=reference.assessment(slug), observation=lesson_notes[slug],
                         ask=questions[slug], positions=positions, scripture=str(scripture), history=str(history),
                         exercise=exercises[slug], related=explorer.case_link(slug),
                         passages=''.join(map(str, panel.select('.passage'))),
@@ -434,7 +444,7 @@ write('explorer.js', 'const trailData = ' + trail_data + ';\n' + read('explorer.
 
 
 def brief(slug, page):
-    # Only the short answer is required reading.
+    # The detailed case and the short reference use the same passage records.
     body = BeautifulSoup(page['body'], 'html.parser')
     paragraphs = body.find_all('p', recursive=False)
     lead, reason, *rest = paragraphs
@@ -451,30 +461,28 @@ def brief(slug, page):
                    if topic in subjects else '')
     trace = f'''<div data-perspective="{slug}" hidden></div>
 <button class="trace-link" data-trace="{slug}">Church documents and history</button>''' if slug in subjects else ''
-    intro = f'<p class="conclusion"><strong>Our reading</strong> {lead.decode_contents()}</p>'
-    evidence = str(reason)
+    evidence = f'{lead}{reason}'
     application = ''
     if slug in answers:
         answer, documents, visit = answers[slug]
-        intro = f'<div class="short-answer">{answer}</div>'
-        evidence = f'{lead}{reason}<p><strong>Compare the church statements</strong></p>{documents}'
+        evidence = f'<div class="short-answer">{answer}</div>{evidence}<p><strong>Compare the church statements</strong></p>{documents}'
         application = f'{visit}<a href="index.html?start=find">Help me choose a church</a>'
     panel = BeautifulSoup(evidence_panels[slug], 'html.parser')
     passages = panel.select_one('.weigh').extract()
     contexts = []
     for passage in passages.select('.passage'):
         contexts.append(f'<p>{passage.a} {passage.select_one(".context").extract()}</p>')
-    extra_note = observations[slug] if slug in exercises and exercises[slug]['url'] not in [a['href'] for a in passages.select('a')] else ''
+    if slug in exercises and exercises[slug]['url'] not in [a['href'] for a in passages.select('a')]:
+        passages.select_one('.assessment').insert_before(BeautifulSoup(lesson_notes[slug], 'html.parser'))
     history = subjects[slug][2] if slug in subjects else ''
     return f'''<article class="brief"><div id="position"><a class="crumb" href="topics.html?category={quote(page["category"])}">Questions / {esc(group_labels[page["category"]])}</a></div>
-<h1>{esc(page["title"])}</h1>
+<h1>{reference.icon(slug)}{esc(page["title"])}</h1>
 <div class="reader" data-unit="Part">
-<section id="answer" data-label="Answer">{intro}{panel}{extra_note}</section>
-<section id="evidence" data-label="Evidence">{passages}{history}
+<section id="answer" data-label="Answer"><div id="evidence">{passages}</div>{history}
 <div class="checks">{trace}{church_link}{explorer.case_link(slug)}</div>
 {guide.timeline(slug)}
 <details class="argument" id="argument"><summary>Full study and discussion</summary>
-<h3>Passages in context</h3>{''.join(contexts)}
+{panel}<h3>Passages in context</h3>{''.join(contexts)}
 {evidence}<div class="evidence">{"".join(sections)}</div></details>
 <a class="citations" href="sources.html?page={slug}">Sources for this answer</a></section>
 <section id="reflect" data-label="Reflect">{application}
@@ -676,6 +684,8 @@ for url, data in sources.items():
             links.append('<a href="explore.html?church=independent#example">Non-denominational example</a>')
         elif s == 'explore' and url in tree_targets:
             links.append(f'<a href="explore.html?topic={tree_targets[url]}">Church family tree</a>')
+        elif s == 'explore' and url in era_targets:
+            links.append(f'<a href="explore.html?era={era_targets[url]}">Family history</a>')
         else:
             href = s + '.html'
             if chapter := data.get('chapters', {}).get(s):

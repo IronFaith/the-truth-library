@@ -318,6 +318,42 @@ function revealSection() {
 }
 window.addEventListener('hashchange', revealSection);
 
+// Compare the named claims in teachings.md. A third group keeps differences in
+// emphasis or scope from turning into invented yes/no disagreements.
+const pairLabels = {different:'What changes?', nuance:'Different emphasis or scope', same:'Common ground'};
+function pairGroups(left, right, reading) {
+  const pair = [left, right];
+  const includes = key => pair.includes(key);
+  const both = (...keys) => pair.every(key => keys.includes(key));
+  const one = (...keys) => keys.includes(left) !== keys.includes(right);
+  const ancient = ['roman-catholic', 'eastern-orthodox'];
+  const priority = ['infants','baptism','communion','perseverance','scripture','papacy','salvation',
+                    'confession','canon','departed','purgatory','saints','mary','trinity'];
+  function mode(id) {
+    // The Communion readings distinguish change of substance, sacramental
+    // union, spiritual reception by faith and memorial signs.
+    if (reading(id, left) === reading(id, right)) return 'same';
+    switch (id) {
+      case 'salvation':
+        if (both(...ancient)) return 'nuance';
+        return one(...ancient) ? 'different' : 'same';
+      case 'baptism': return includes('baptist') ? 'different' : 'nuance';
+      case 'perseverance':
+        if (includes('eastern-orthodox') || includes('anglican')) return 'nuance';
+        return one('reformed','baptist') ? 'different' : 'same';
+      case 'departed': return one('reformed','baptist') ? 'different' : 'nuance';
+      case 'confession':
+        if (one(...ancient)) return 'different';
+        return both('reformed','baptist') || both('anglican','lutheran') ? 'same' : 'nuance';
+      case 'mary': return both(...ancient) ? 'same' : 'different';
+      default: return 'different';
+    }
+  }
+  const groups = {different:[], nuance:[], same:[]};
+  for (const id of priority) groups[mode(id)].push(id);
+  return groups;
+}
+
 const compare = document.querySelector('#compare');
 if (compare) {
   const links = [...compare.querySelectorAll('[data-key]')];
@@ -335,7 +371,9 @@ if (compare) {
   }
   const title = compare.querySelector('h1');
   const overview = compare.querySelector('#overview');
-  const start = topic ? topic.id.slice(6) : 'trinity';
+  const groups = right && !choosing ? pairGroups(left, right, (id, key) =>
+    overview.querySelector(`[data-trace="${id}"][data-focus="${key}"]`).parentElement.dataset.readingKey) : null;
+  const start = topic ? topic.id.slice(6) : groups ? groups.different[0] : 'trinity';
   const lesson = `index.html?lesson=${start}`;
   compare.querySelector('#pair-picker').hidden = !choosing;
   compare.querySelector('#change').hidden = choosing;
@@ -356,7 +394,7 @@ if (compare) {
         link.setAttribute('aria-current', active ? 'true' : 'false');
         link.href = !first || active ? path({pair:1, left:active ? '' : key, topic:params.get('topic')}) :
           local ? `${lesson}&view=independent&with=${first === 'independent' ? key : first}` :
-          `${lesson}&left=${first}&right=${key}`;
+          path({left:first, right:key, topic:topic?.id.slice(6)});
         if (!first && key === 'independent') link.href = path({pair:key, topic:params.get('topic')});
         link.onclick = event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (first && !active)) return;
@@ -449,7 +487,7 @@ if (compare) {
         count.hidden = values.length === 1;
         count.textContent = `${values.filter(v => v === 'Yes').length} of ${values.length} say yes`;
       }
-      row.dataset.mode = new Set(values).size === 1 ? 'same' : 'different';
+      row.dataset.mode = 'overview';
       row.onclick = event => {
         if (event.target.closest('button')) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -458,9 +496,56 @@ if (compare) {
         toggleRow(row, link, section);
       };
     }
+    if (groups) {
+      const table = overview.querySelector('.matrix');
+      const help = overview.querySelector('.matrix-help');
+      help.textContent = 'Choose a teaching to read both documents and the Bible passages.';
+      const heading = document.createElement('h2');
+      heading.textContent = pairLabels.different;
+      help.before(heading);
+      for (const [mode, ids] of Object.entries(groups)) {
+        if (!ids.length) continue;
+        if (mode === 'nuance') {
+          const label = table.tBodies[0].insertRow();
+          label.className = 'group-label';
+          const cell = document.createElement('th');
+          cell.colSpan = 3;
+          cell.textContent = pairLabels.nuance;
+          label.append(cell);
+        }
+        const shared = document.createElement('div');
+        if (mode === 'same') {
+          shared.className = 'common-ground';
+          shared.innerHTML = `<h2>${pairLabels.same}</h2>`;
+          table.after(shared);
+        }
+        for (const id of ids) {
+          const link = table.querySelector(`[data-topic="${id}"]`);
+          const row = link.closest('tr');
+          if (mode !== 'same') {
+            row.dataset.mode = mode;
+            table.tBodies[0].append(row);
+            continue;
+          }
+          const values = [...row.querySelectorAll('td:not([hidden])')].map(el => el.dataset.readingKey);
+          const common = {
+            confession:[left,right].includes('lutheran') ? 'Private absolution offered' : 'No required priestly confession',
+            salvation:'Acquittal by faith, not earned', perseverance:'Grace can be lost',
+            mary:'Affirmed'
+          };
+          const value = values[0] === values[1] ? values[0] : common[id];
+          const item = document.createElement('a');
+          item.href = link.href;
+          item.textContent = `${link.textContent}: ${value || values.join(' / ')}`;
+          shared.append(item);
+          row.remove();
+        }
+      }
+      overview.querySelector('.scope').textContent = 'Common ground refers only to the point named. Open a link to check qualifications in both documents.';
+    }
     const {openTopic} = history.state || {};
     const restored = rows.find(row => row.querySelector('a').dataset.topic === openTopic);
-    if (restored && !restored.hidden) toggleRow(restored, restored.querySelector('a'), document.getElementById('topic-' + openTopic), true);
+    if (restored?.isConnected && !restored.hidden) toggleRow(restored, restored.querySelector('a'), document.getElementById('topic-' + openTopic), true);
   }
 }
 revealSection();

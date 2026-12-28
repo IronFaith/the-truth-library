@@ -35,6 +35,7 @@
 [ac6]: https://www.bookofconcord.org/augsburg-confession/of-new-obedience/
 [ac9]: https://www.bookofconcord.org/augsburg-confession/of-baptism/
 [ac10]: https://www.bookofconcord.org/augsburg-confession/of-the-lords-supper/
+[solid7]: https://bookofconcord.org/solid-declaration/the-holy-supper/
 [ac11]: https://www.bookofconcord.org/augsburg-confession/of-confession/
 [ac12]: https://www.bookofconcord.org/augsburg-confession/of-repentance/
 [ac21]: https://www.bookofconcord.org/augsburg-confession/of-worship-of-saints/
@@ -78,6 +79,7 @@
 [visitation]: https://www.churchofengland.org/liturgy/book-of-common-prayer/visitation-sick
 [funeral]: https://www.churchofengland.org/liturgy/common-worship/funerals-death-and-dying/funeral-service
 [baptist-books]: https://founders.org/library/chapter-1-the-holy-scriptures/
+[baptist-water]: https://founders.org/library/chapter-29-baptism/
 [baptist-prayer]: https://founders.org/library/chapter-22-religious-worship-and-the-sabbath-day/
 [baptist-death]: https://founders.org/library/chapter-31-state-humanity-after-death-resurrection-of-dead/
 [declaration]: https://www.vatican.va/content/paul-vi/en/speeches/1965/documents/hf_p-vi_spe_19651207_common-declaration.html

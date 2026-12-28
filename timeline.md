@@ -43,7 +43,7 @@ The practice is older than this rule. Does Jesus specify how often to confess or
 
 # Reformation
 augsburg | 1530 | baptism | Reformers keep infant baptism
-At Augsburg the Lutheran reformers say that God offers grace through baptism. They defend baptizing children and reject the view that children should not be baptized. Being Protestant does not imply waiting for an adult profession of faith. [Augsburg Confession IX][ac9]
+The Lutheran reformers teach [justification by faith][ac4] and say that God offers grace through baptism. They defend baptizing children and reject the view that children should not be baptized. Being Protestant does not imply waiting for an adult profession of faith. [Augsburg Confession IX][ac9]
 When Peter connects baptism with salvation, what does he rule out about the outward washing?
 
 trent | 1545–1546 | canon | Two Bibles on the same shelf
@@ -62,6 +62,10 @@ Compare {Hebrews 6:4-12}. Does a warning show someone could finally fall away, o
 jerusalem | 1672 | departed | An Orthodox answer from Jerusalem
 The Synod of Jerusalem says prayers can benefit certain departed believers. The Reformed Westminster Confession explicitly rules out prayer for the dead. Neither document speaks for every Christian. [Jerusalem, decree 18][jerusalem] · [Westminster XXI.4][wcf]
 Paul asks for mercy for Onesiphorus. Do we know whether he had died? Compare the more direct case in {2 Maccabees 12:38-46}.
+
+london | 1689 | infants | Who should receive baptism?
+The [Second London Baptist Confession, XXIX.2][baptist-water] requires a personal profession of repentance and faith. The [Westminster Confession, XXVIII.4][wcf] also includes infants of believing parents. These Protestant confessions draw different conclusions about who belongs in the baptized community.
+When Peter speaks of the promise to children, does that tell us when to baptize them? Compare the baptism of a convert in {Acts 8:26-39}.
 
 rome | 1870 | papacy | Rome defines the pope’s authority
 The First Vatican Council affirms the pope’s authority over the whole Church. It also defines specific conditions for a teaching to be infallible. A claim about who governs is different from a claim about when a teaching cannot be wrong. [Vatican I, chapters 3–4][vatican1]
